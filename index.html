@@ -184,7 +184,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="font-bold text-base tracking-tight text-white truncate">PS-SMS <span class="text-xs font-normal text-amber-400">PDCA</span></h1>
-          <p class="text-[11px] text-slate-400 leading-tight truncate">POONSUB TELECOM SALES & SERVICES CO., LTD.</p>
+          <p class="text-[8px] text-slate-400 leading-tight truncate">POONSUB TELECOM SALES & SERVICES CO., LTD.</p>
         </div>
       </div>
       <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800">
@@ -2960,7 +2960,7 @@
               <thead>
                 <tr class="bg-slate-100 text-slate-700 border-b">
                   <th class="py-2.5 px-3">หลักสูตร (Module)</th>
-                  <th class="py-2.5 px-3 whitespace-nowrap">หลักสูตร (Module)</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap">Module</th>
                   <th class="py-2.5 px-3 whitespace-nowrap">เลขที่ใบเซอร์</th>
                   <th class="py-2.5 px-3 whitespace-nowrap">วันที่อบรม</th>
                   <th class="py-2.5 px-3 whitespace-nowrap">วันหมดอายุ</th>
@@ -2972,11 +2972,14 @@
                   const expVal = getCol(r, 'Expiry Date', 'Expiry_Date');
                   const stVal = getCol(r, 'Certificate Status', 'Certificate_Status');
                   const bInfo = getCertExpiryBadgeInfo(expVal, stVal);
+                  const modCode = getCol(r, 'Module') || '-';
                   return `
                     <tr>
-                      <td class="py-2.5 px-3">
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200 font-bold mr-1">${getCol(r, 'Module') || '-'}</span>
+                      <td class="py-2.5 px-3 font-medium text-slate-900">
                         ${getCol(r, 'Course') || '-'}
+                      </td>
+                      <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">${modCode}</span>
                       </td>
                       <td class="py-2.5 px-3 font-mono whitespace-nowrap">${getCol(r, 'Certificate No.') || '-'}</td>
                       <td class="py-2.5 px-3 whitespace-nowrap">${formatDateDisplay(getCol(r, 'Training Date'))}</td>
