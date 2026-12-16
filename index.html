@@ -105,148 +105,14 @@
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- ==================== 1. LOGIN / ROLE SELECTION GATE ==================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
-    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-white/10">
-      <!-- Left Info Panel -->
-      <div class="lg:col-span-5 bg-gradient-to-b from-blue-700 to-blue-900 text-white p-6 sm:p-8 flex flex-col justify-between">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur border border-white/20 text-xs font-semibold">
-            <i data-lucide="shield-check" class="w-4 h-4 text-sky-300"></i>
-            <span>PS-SMS • ISO 45001 &amp; Master DB</span>
-          </div>
-          <h1 class="text-xl sm:text-2xl font-bold leading-snug">
-            Poonsub Safety Management System
-          </h1>
-          <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-            บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด<br/>
-            ระบบบริหารจัดการความปลอดภัยหน้างาน การแจ้งสถานะปฏิบัติงาน การตรวจ DSI, Vehicle VH-CHK-01..15 และการสอบสวนอุบัติเหตุ
-          </p>
-        </div>
-
-        <div class="space-y-2.5 pt-6 border-t border-white/15 text-xs text-blue-100">
-          <div class="flex items-center gap-2">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0"></i>
-            <span>รองรับ Highest Risk Rule &amp; Override Priority</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0"></i>
-            <span>เงื่อนไขบันไดอัตโนมัติตามทีม (ไม้ไผ่ / อะลูมิเนียม)</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0"></i>
-            <span>ตรวจรถ VH-CHK-01 ถึง 15 ตามลูกค้า &amp; โหมดตรวจ</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Login Form -->
-      <div class="lg:col-span-7 p-6 sm:p-8 space-y-5">
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900">เข้าสู่ระบบปฏิบัติงานความปลอดภัย</h2>
-          <p class="text-xs sm:text-sm text-slate-500">เลือกบทบาท ทีมงาน ประเภททีม และโครงการลูกค้า หรือใช้ปุ่มเข้าใช้งานด่วน</p>
-        </div>
-
-        <!-- Quick Role Access Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" onclick="quickLogin('ADMIN')" class="p-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-left transition flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="crown" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-indigo-950">Admin Mode (เข้าด่วน)</div>
-              <div class="text-[11px] text-indigo-700">จป. / ผู้บริหาร / จัดการทุกทีม</div>
-            </div>
-          </button>
-
-          <button type="button" onclick="quickLogin('USER')" class="p-3 rounded-2xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-left transition flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="hard-hat" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-blue-950">หัวหน้าทีม / User (เข้าด่วน)</div>
-              <div class="text-[11px] text-blue-700">ส่งสถานะ, ตรวจ DSI, ตรวจรถ</div>
-            </div>
-          </button>
-        </div>
-
-        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3.5 pt-2 border-t border-slate-100">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">สิทธิ์การใช้งาน (Role)</label>
-              <select id="login-role" onchange="handleRolePresetChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="USER">User / หัวหน้าทีมภาคสนาม</option>
-                <option value="ADMIN">Admin / เจ้าหน้าที่ความปลอดภัย (จป.)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเข้าสู่ระบบ</label>
-              <input type="password" id="login-password" placeholder="PSuser@2026 หรือ PSadmin@2026" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสทีมงาน (Team Code)</label>
-              <select id="login-team-code" onchange="syncTeamCategoryFromCode()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="PS-NR-CMI-NOD-001">PS-NR-CMI-NOD-001</option>
-                <option value="PS-NR-LPN-OFC-001">PS-NR-LPN-OFC-001</option>
-                <option value="PS-CMI-B2B-001">PS-CMI-B2B-001</option>
-                <option value="PS-PM-001">PS-PM-001</option>
-                <option value="PS-NR-RIGGER-005">PS-NR-RIGGER-005</option>
-                <option value="PS-SPECIAL-001">PS-SPECIAL-001</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภททีม (Team Type)</label>
-              <select id="login-team-type" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="CM/NOD">CM/NOD</option>
-                <option value="OFC">OFC</option>
-                <option value="B2B">B2B</option>
-                <option value="PM">PM</option>
-                <option value="Rigger">Rigger</option>
-                <option value="Special">Special</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ลูกค้า / โครงการ</label>
-              <select id="login-customer" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="BBTEC">BBTEC</option>
-                <option value="True">True</option>
-                <option value="Ericsson">Ericsson</option>
-                <option value="W&W">W&amp;W</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ปฏิบัติงาน / หัวหน้าทีม</label>
-              <input type="text" id="login-fullname" value="นายสมชาย ใจดี (หัวหน้าทีมภาคสนาม)" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ทะเบียนรถประจำทีม</label>
-              <input type="text" id="login-plate" value="ผข 4821 เชียงใหม่" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-          </div>
-
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>เข้าสู่ระบบ PS-SMS</span>
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+  <!-- ==================== MAIN APPLICATION SHELL (DIRECT ACCESS - NO LOGIN) ==================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
 
     <!-- Sticky Header -->
     <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-2xs">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-center justify-between gap-2.5 py-2.5">
-          <!-- Brand & Active Session Info -->
+          <!-- Brand & Active Team Selector -->
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-sky-500 text-white flex items-center justify-center shadow-sm shrink-0">
               <i data-lucide="shield-check" class="w-5 h-5"></i>
@@ -254,10 +120,17 @@
             <div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-sm sm:text-base font-bold text-slate-900">PS-SMS</span>
-                <span id="header-role-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">USER</span>
-                <span id="header-team-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-700">PS-NR-CMI-NOD-001 • CM/NOD • BBTEC</span>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">ISO 45001 • FULL ACCESS</span>
+                <select id="header-team-switcher" onchange="handleGlobalTeamChange()" class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 focus:outline-none">
+                  <option value="PS-NR-CMI-NOD-001|CM/NOD|BBTEC">PS-NR-CMI-NOD-001 • CM/NOD • BBTEC</option>
+                  <option value="PS-NR-LPN-OFC-001|OFC|True">PS-NR-LPN-OFC-001 • OFC • True</option>
+                  <option value="PS-CMI-B2B-001|B2B|Ericsson">PS-CMI-B2B-001 • B2B • Ericsson</option>
+                  <option value="PS-PM-001|PM|BBTEC">PS-PM-001 • PM • BBTEC</option>
+                  <option value="PS-NR-RIGGER-005|Rigger|W&W">PS-NR-RIGGER-005 • Rigger • W&amp;W</option>
+                  <option value="PS-SPECIAL-001|Special|True">PS-SPECIAL-001 • Special • True</option>
+                </select>
               </div>
-              <p class="text-[11px] text-slate-500 line-clamp-1">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด</p>
+              <p class="text-[11px] text-slate-500 line-clamp-1">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด • จป.ผู้ดูแล: นาย ณัฐพล แก้วกันทา</p>
             </div>
           </div>
 
@@ -293,7 +166,7 @@
             </button>
           </nav>
 
-          <!-- Session Switcher / Logout -->
+          <!-- Google Sheet Sync & Export -->
           <div class="flex items-center gap-1.5">
             <button id="sync-status-btn" onclick="openApiConfigModal()" title="ตั้งค่าเชื่อมต่อ Google Sheets" class="px-2.5 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition flex items-center gap-1">
               <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
@@ -302,10 +175,6 @@
             <button onclick="exportAllToCsv()" title="ส่งออก CSV/Excel" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition flex items-center gap-1">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">Export CSV</span>
-            </button>
-            <button onclick="logoutSession()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
-              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>เปลี่ยนทีม/ออก</span>
             </button>
           </div>
         </div>
@@ -1240,7 +1109,15 @@
     let API_URL = localStorage.getItem(KEYS.API_URL) || '';
 
     const appState = {
-      session: null,
+      session: {
+        role: 'ADMIN',
+        teamCode: 'PS-NR-CMI-NOD-001',
+        teamType: 'CM/NOD',
+        customer: 'BBTEC',
+        fullName: 'นาย ณัฐพล แก้วกันทา (จป.วิชาชีพ / หัวหน้างาน)',
+        plate: 'ผข 4821 เชียงใหม่'
+      },
+      masterTeams: [],
       statuses: [],
       dsis: [],
       vehicles: [],
@@ -1260,133 +1137,47 @@
     };
 
     function seedInitialData() {
-      const today = new Date().toISOString().slice(0, 10);
-      const compactDate = today.replace(/-/g, '');
-
       if (!localStorage.getItem(KEYS.STATUS)) {
-        saveStore(KEYS.STATUS, [
-          {
-            id: 'st-init-1',
-            date: today,
-            teamCode: 'PS-NR-CMI-NOD-001',
-            teamType: 'CM/NOD',
-            customer: 'BBTEC',
-            code: 'WORK-FIELD',
-            kpiEffect: 'COUNT_AS_REQUIRED',
-            priority: 1,
-            gps: '18.78830, 98.98530',
-            evidence: 'https://drive.google.com/drive/folders/ps-sms-daily',
-            note: 'เข้าปฏิบัติงานแก้ไข Node CMI-014 ตามใบงาน'
-          },
-          {
-            id: 'st-init-2',
-            date: today,
-            teamCode: 'PS-NR-LPN-OFC-001',
-            teamType: 'OFC',
-            customer: 'True',
-            code: 'EXEMPT-VEHICLE',
-            kpiEffect: 'EXEMPT',
-            priority: 2,
-            gps: '18.57450, 99.00870',
-            evidence: 'https://drive.google.com/drive/folders/ps-sms-exempt',
-            note: 'นำรถเข้าศูนย์เช็กระยะ 100,000 กม. งดออกหน้างานทั้งวัน'
-          }
-        ]);
+        saveStore(KEYS.STATUS, []);
       }
-
       if (!localStorage.getItem(KEYS.DSI)) {
-        saveStore(KEYS.DSI, [
-          {
-            id: 'dsi-init-1',
-            docNo: `PS-DSI-${compactDate}-001`,
-            date: today,
-            teamCode: 'PS-NR-CMI-NOD-001',
-            teamType: 'CM/NOD',
-            customer: 'BBTEC',
-            gps: '18.78830, 98.98530',
-            site: 'Site CMI-014 ต.ช้างเผือก อ.เมือง จ.เชียงใหม่',
-            inspector: 'นายสมชาย ใจดี',
-            ladderRule: 'บันไดอะลูมิเนียม (Aluminum Ladder)',
-            overallResult: 'ผ่านเกณฑ์ (PASS)',
-            items: (DSI_TEMPLATES['CM/NOD'] || []).map(it => ({
-              code: it.code,
-              title: it.title,
-              level: it.level,
-              status: 'PASS',
-              note: 'ตรวจสอบเรียบร้อย พร้อมปฏิบัติงาน'
-            })),
-            photos: []
-          }
-        ]);
+        saveStore(KEYS.DSI, []);
       }
-
       if (!localStorage.getItem(KEYS.VEHICLE)) {
-        saveStore(KEYS.VEHICLE, [
-          {
-            id: 'vh-init-1',
-            docNo: `PS-VH-${compactDate}-001`,
-            mode: 'MONTHLY',
-            date: today,
-            teamCode: 'PS-NR-CMI-NOD-001',
-            teamType: 'CM/NOD',
-            customer: 'BBTEC',
-            plate: 'ผข 4821 เชียงใหม่',
-            inspector: 'นายสมชาย ใจดี',
-            gps: '18.78830, 98.98530',
-            score: 100,
-            defects: [],
-            items: VEHICLE_CHECKLIST_MASTER.map(m => ({
-              code: m.code,
-              title: m.title,
-              level: m.level,
-              status: 'PASS',
-              remark: ''
-            })),
-            photos: []
-          }
-        ]);
+        saveStore(KEYS.VEHICLE, []);
       }
-
       if (!localStorage.getItem(KEYS.INCIDENTS)) {
-        saveStore(KEYS.INCIDENTS, [
-          {
-            id: 'inc-init-1',
-            docNo: `PS-INC-${compactDate}-${compactDate}-001`,
-            incidentDate: today,
-            investigationDate: today,
-            type: 'Near Miss',
-            team: 'OFC',
-            customer: 'True',
-            title: 'พบสายสื่อสารหย่อนต่ำบริเวณทางร่วมก่อนเริ่มพาดบันไดไม้ไผ่',
-            location: 'อ.สารภี จ.เชียงใหม่ (18.71240, 99.03510)',
-            description: 'ทีมงานตรวจพบสายสื่อสารหย่อนต่ำและตรวจวัดไฟรั่วพบแรงดันไฟฟ้ารั่วค้าง จึงหยุดงานและประสานการไฟฟ้าตัดไฟก่อนปฏิบัติงาน',
-            fourMCategory: 'Media',
-            capaStatus: 'ปิดงานแล้ว (Closed)',
-            rootCause: 'สายสื่อสารเก่าเสื่อมสภาพพาดใกล้สายไฟแรงต่ำ',
-            capaAction: 'แจ้งการไฟฟ้าเข้าแก้ไขและเน้นย้ำทุกทีมใช้ Voltage Detector วัดไฟรั่วก่อนพาดบันไดไม้ไผ่ทุกครั้ง',
-            photos: []
-          }
-        ]);
+        saveStore(KEYS.INCIDENTS, []);
       }
-
       if (!localStorage.getItem(KEYS.CAPA)) {
         saveStore(KEYS.CAPA, []);
       }
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function openApiConfigModal() {
+      const modal = document.getElementById('api-config-modal');
       const input = document.getElementById('api-url-input');
-      if (input) input.value = API_URL;
-      document.getElementById('api-config-modal').classList.remove('hidden');
-      lucide.createIcons();
+      if (input) input.value = API_URL || '';
+      if (modal) modal.classList.remove('hidden');
     }
 
     function closeApiConfigModal() {
-      document.getElementById('api-config-modal').classList.add('hidden');
+      const modal = document.getElementById('api-config-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function saveApiUrlSetting() {
-      const val = (document.getElementById('api-url-input')?.value || '').trim();
+      const input = document.getElementById('api-url-input');
+      const val = input ? input.value.trim() : '';
       if (!val || !val.startsWith('http')) {
         showToast('กรุณาระบุลิงก์ Web App URL ที่ขึ้นต้นด้วย https:// ให้ถูกต้อง', 'error');
         return;
@@ -1400,23 +1191,25 @@
     function clearApiUrlSetting() {
       API_URL = '';
       localStorage.removeItem(KEYS.API_URL);
-      updateSyncBadge('unconfigured');
+      const input = document.getElementById('api-url-input');
+      if (input) input.value = '';
       closeApiConfigModal();
-      showToast('ล้างค่าลิงก์ Google Sheets แล้ว (ทำงานในโหมดออฟไลน์)', 'info');
+      updateSyncBadge('unconfigured');
+      showToast('ล้างการเชื่อมต่อ Google Sheets แล้ว', 'info');
     }
 
     function updateSyncBadge(state) {
       const btn = document.getElementById('sync-status-btn');
       const label = document.getElementById('sync-status-label');
       if (!btn || !label) return;
-      if (state === 'syncing') {
+      if (state === 'connected') {
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition flex items-center gap-1';
+        label.textContent = 'ซิงค์ Google Sheet แล้ว';
+      } else if (state === 'syncing') {
         btn.className = 'px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold transition flex items-center gap-1';
         label.textContent = 'กำลังซิงค์...';
-      } else if (state === 'connected') {
-        btn.className = 'px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition flex items-center gap-1';
-        label.textContent = 'ซิงค์ออนไลน์แล้ว';
       } else if (state === 'error') {
-        btn.className = 'px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition flex items-center gap-1';
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition flex items-center gap-1';
         label.textContent = 'ซิงค์ไม่สำเร็จ (ตั้งค่า)';
       } else {
         btn.className = 'px-2.5 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition flex items-center gap-1';
@@ -1435,14 +1228,100 @@
         const res = await fetch(`${API_URL}${sep}refresh=1`);
         const payload = await res.json();
         if (payload && payload.status === 'success' && payload.data) {
+          const remote = payload.data;
+          if (Array.isArray(remote.Team_Master) && remote.Team_Master.length > 0) {
+            appState.masterTeams = remote.Team_Master;
+            populateHeaderTeamSwitcher();
+          }
+          if (Array.isArray(remote.Daily_Safety_Inspection_Log) && remote.Daily_Safety_Inspection_Log.length > 0) {
+            appState.dsis = remote.Daily_Safety_Inspection_Log.map((r, idx) => ({
+              id: r.Daily_Inspect_ID || `dsi-sheet-${idx}`,
+              docNo: r.Daily_Inspect_ID || `PS-DSI-${idx + 1}`,
+              date: r.Inspect_Date || new Date().toISOString().slice(0, 10),
+              teamCode: r.Team_Code || '-',
+              teamType: r.Team_Type || 'CM/NOD',
+              customer: r.Client_Project || 'BBTEC',
+              gps: r.GPS_Location || '-',
+              site: r.Mission_Note || '-',
+              inspector: r.Inspector_Name || '-',
+              ladderRule: LADDER_RULES[r.Team_Type]?.type || 'มาตรฐาน',
+              overallResult: r.Overall_Result || 'PASS',
+              items: [],
+              photos: []
+            }));
+            saveStore(KEYS.DSI, appState.dsis);
+          }
+          if (Array.isArray(remote.Vehicle_Inspection_Log) && remote.Vehicle_Inspection_Log.length > 0) {
+            appState.vehicles = remote.Vehicle_Inspection_Log.map((v, idx) => ({
+              id: v.Inspect_ID || `vh-sheet-${idx}`,
+              docNo: v.Inspect_ID || `PS-VH-${idx + 1}`,
+              mode: v.Inspection_Mode || 'MONTHLY',
+              date: v.Inspect_Date || new Date().toISOString().slice(0, 10),
+              teamCode: v.Team_Code || '-',
+              teamType: v.Team_Type || 'CM/NOD',
+              customer: v.Client_Project || 'BBTEC',
+              plate: v.License_Plate || '-',
+              inspector: v.Inspector_Name || '-',
+              gps: v.GPS_Location || '-',
+              score: Number(v.Score_Percent || 100),
+              defects: v.Defect_Detail ? [{ code: 'DEFECT', title: v.Defect_Detail, level: 'MAJOR', remark: v.Defect_Detail }] : [],
+              items: [],
+              photos: []
+            }));
+            saveStore(KEYS.VEHICLE, appState.vehicles);
+          }
+          if (Array.isArray(remote.App_Incidents) && remote.App_Incidents.length > 0) {
+            appState.incidents = remote.App_Incidents.map((inc, idx) => ({
+              id: inc.Incident_ID || `inc-sheet-${idx}`,
+              docNo: inc.Incident_ID || `PS-INC-${idx + 1}`,
+              incidentDate: inc.Incident_Date || '',
+              investigationDate: inc.Investigation_Date || inc.Incident_Date || '',
+              type: inc.Incident_Type || 'Near Miss',
+              team: inc.Team_Type || inc.Team_Code || 'CM/NOD',
+              customer: 'BBTEC',
+              title: inc.Incident_Description || '-',
+              location: inc.Location_Name || '-',
+              description: inc.Incident_Description || '-',
+              fourMCategory: inc.Root_Cause || 'Man',
+              capaStatus: inc.Status || 'กำลังดำเนินการ (In Progress)',
+              rootCause: inc.Root_Cause || '-',
+              capaAction: inc.Preventive_Measure || '-',
+              photos: []
+            }));
+            saveStore(KEYS.INCIDENTS, appState.incidents);
+          }
+
           updateSyncBadge('connected');
-          if (notify) showToast('เชื่อมต่อและดึงข้อมูลจาก Google Sheets สำเร็จ', 'success');
+          renderDashboard();
+          renderStatusTable();
+          renderDsiTable();
+          renderVehicleTable();
+          renderIncidentsTable();
+          if (notify) showToast('เชื่อมต่อและซิงค์ข้อมูลจาก Google Sheets สำเร็จ', 'success');
         } else {
           throw new Error(payload?.message || 'ไม่สามารถอ่านข้อมูลได้');
         }
       } catch (err) {
         updateSyncBadge('error');
         if (notify) showToast('เชื่อมต่อ Google Sheets ไม่สำเร็จ กรุณาตรวจสอบลิงก์และสิทธิ์ Deploy', 'error');
+      }
+    }
+
+    async function pushRecordToGoogleSheet(sheetName, record, imageUploads = {}, refPrefix = '') {
+      if (!API_URL || !API_URL.startsWith('http')) return;
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'append',
+            sheetName,
+            record,
+            imageUploads,
+            refPrefix
+          })
+        });
+      } catch (err) {
+        console.warn('Sheet sync post warning:', err);
       }
     }
 
@@ -1456,8 +1335,11 @@
 
       const savedSession = localStorage.getItem(KEYS.SESSION);
       if (savedSession) {
-        appState.session = JSON.parse(savedSession);
-        enterAppShell();
+        appState.session = { ...appState.session, ...JSON.parse(savedSession) };
+      }
+      initDirectWorkspace();
+      if (API_URL) {
+        syncWithGoogleSheets(false);
       }
     }
 
@@ -1487,73 +1369,37 @@
     }
 
     /**
-     * 1. LOGIN & ROLE SELECTION LOGIC
+     * 1. DIRECT WORKSPACE INITIALIZATION (NO LOGIN REQUIRED)
      */
-    function handleRolePresetChange() {
-      const role = document.getElementById('login-role').value;
-      document.getElementById('login-password').value = role === 'ADMIN' ? 'PSadmin@2026' : 'PSuser@2026';
+    function populateHeaderTeamSwitcher() {
+      const sel = document.getElementById('header-team-switcher');
+      if (!sel || !appState.masterTeams.length) return;
+      sel.innerHTML = appState.masterTeams.map(t => {
+        const code = t.Team_Code || 'TEAM';
+        const type = t.Team_Type || 'CM/NOD';
+        const cust = t.Client_Project || t.Customer || 'BBTEC';
+        return `<option value="${escapeHtml(code)}|${escapeHtml(type)}|${escapeHtml(cust)}">${escapeHtml(code)} • ${escapeHtml(type)} • ${escapeHtml(cust)}</option>`;
+      }).join('');
+      handleGlobalTeamChange();
     }
 
-    function syncTeamCategoryFromCode() {
-      const code = document.getElementById('login-team-code').value;
-      const typeSel = document.getElementById('login-team-type');
-      if (code.includes('NOD')) typeSel.value = 'CM/NOD';
-      else if (code.includes('OFC')) typeSel.value = 'OFC';
-      else if (code.includes('B2B')) typeSel.value = 'B2B';
-      else if (code.includes('PM')) typeSel.value = 'PM';
-      else if (code.includes('RIGGER')) typeSel.value = 'Rigger';
-      else typeSel.value = 'Special';
-    }
-
-    function quickLogin(role) {
-      const teamCode = document.getElementById('login-team-code').value || 'PS-NR-CMI-NOD-001';
-      const teamType = document.getElementById('login-team-type').value || 'CM/NOD';
-      const customer = document.getElementById('login-customer').value || 'BBTEC';
-      const fullName = role === 'ADMIN' ? 'นายวิชัย ปลอดภัย (จป.วิชาชีพ / Admin)' : (document.getElementById('login-fullname').value || 'นายสมชาย ใจดี');
-      const plate = document.getElementById('login-plate').value || 'ผข 4821 เชียงใหม่';
-
-      appState.session = { role, teamCode, teamType, customer, fullName, plate };
+    function handleGlobalTeamChange() {
+      const sel = document.getElementById('header-team-switcher');
+      if (!sel) return;
+      const [teamCode, teamType, customer] = (sel.value || 'PS-NR-CMI-NOD-001|CM/NOD|BBTEC').split('|');
+      appState.session.teamCode = teamCode;
+      appState.session.teamType = teamType;
+      appState.session.customer = customer;
       localStorage.setItem(KEYS.SESSION, JSON.stringify(appState.session));
-      enterAppShell();
-      showToast(`เข้าสู่ระบบในสิทธิ์ ${role} (${teamCode}) เรียบร้อยแล้ว`, 'success');
+      applySessionToForms();
     }
 
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const role = document.getElementById('login-role').value;
-      const pwd = document.getElementById('login-password').value.trim();
-
-      if (pwd && role === 'ADMIN' && pwd !== 'PSadmin@2026') {
-        showToast('รหัสผ่าน Admin ไม่ถูกต้อง (ใช้ PSadmin@2026 หรือคลิกปุ่มเข้าด่วน)', 'error');
-        return;
-      }
-      if (pwd && role === 'USER' && pwd !== 'PSuser@2026') {
-        showToast('รหัสผ่าน User ไม่ถูกต้อง (ใช้ PSuser@2026 หรือคลิกปุ่มเข้าด่วน)', 'error');
-        return;
-      }
-
-      quickLogin(role);
-    }
-
-    function enterAppShell() {
+    function applySessionToForms() {
       const s = appState.session;
-      if (!s) return;
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-
-      const roleBadge = document.getElementById('header-role-badge');
-      roleBadge.textContent = s.role;
-      roleBadge.className = s.role === 'ADMIN'
-        ? 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200'
-        : 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200';
-
-      document.getElementById('header-team-badge').textContent = `${s.teamCode} • ${s.teamType} • ${s.customer}`;
-
-      // Pre-fill forms with active session context
       const today = new Date().toISOString().slice(0, 10);
       ['status-date', 'dsi-date', 'vh-date'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = today;
+        if (el && !el.value) el.value = today;
       });
       ['status-team-code', 'dsi-team-code', 'vh-team-code'].forEach(id => {
         const el = document.getElementById(id);
@@ -1571,177 +1417,141 @@
       if (document.getElementById('vh-inspector')) document.getElementById('vh-inspector').value = s.fullName;
       if (document.getElementById('vh-plate')) document.getElementById('vh-plate').value = s.plate;
 
-      renderStatusCodeOptions();
       renderDsiChecklistForm();
       renderVehicleChecklist();
+    }
+
+    function initDirectWorkspace() {
+      applySessionToForms();
+      renderStatusCodeOptions();
       renderMasterRulesReference();
       switchTab('dashboard');
       lucide.createIcons();
     }
 
-    function logoutSession() {
-      localStorage.removeItem(KEYS.SESSION);
-      appState.session = null;
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    /**
-     * Navigation Switcher
-     */
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tab}`);
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = active
-          ? 'nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-2xs'
-          : 'nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:bg-slate-100';
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-xs';
+        } else {
+          btn.className = 'nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:bg-slate-100';
+        }
       });
 
-      if (tab === 'dashboard') renderDashboard();
-      if (tab === 'status') renderStatusTable();
-      if (tab === 'dsi') renderDsiTable();
-      if (tab === 'vehicle') renderVehicleTable();
-      if (tab === 'incidents') renderIncidentsTable();
-      if (tab === 'official') populateOfficialSelector();
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'status') renderStatusTable();
+      if (tabName === 'dsi') renderDsiTable();
+      if (tabName === 'vehicle') renderVehicleTable();
+      if (tabName === 'incidents') renderIncidentsTable();
+      if (tabName === 'official') populateOfficialReportSelect();
       lucide.createIcons();
     }
 
-    /**
-     * GPS Capture Helper (Real Geolocation with Instant Simulated Fallback)
-     */
     function captureGps(inputId) {
       const input = document.getElementById(inputId);
       if (!input) return;
-
-      if (navigator.geolocation) {
-        showToast('กำลังดึงพิกัด GPS...', 'info');
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            input.value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-            showToast('ดึงพิกัด GPS สำเร็จ', 'success');
-          },
-          () => {
-            // Simulated realistic Northern Thailand telecom coordinates fallback
-            const lat = (18.75 + Math.random() * 0.08).toFixed(5);
-            const lng = (98.95 + Math.random() * 0.08).toFixed(5);
-            input.value = `${lat}, ${lng}`;
-            showToast('ดึงพิกัด GPS หน้างานสำเร็จ (Simulated GPS)', 'success');
-          },
-          { timeout: 3500 }
-        );
-      } else {
-        input.value = '18.78830, 98.98530';
-        showToast('บันทึกพิกัด GPS สำเร็จ', 'success');
-      }
-    }
-
-    /**
-     * 2. DAILY WORK STATUS & HIGHEST RISK RULE
-     */
-    function renderStatusCodeOptions() {
-      const container = document.getElementById('status-code-options');
-      const selected = document.getElementById('status-code').value || 'WORK-FIELD';
-
-      container.innerHTML = WORK_STATUS_MASTER.map(st => {
-        const isSel = st.code === selected;
-        const kpiTag = st.kpiEffect === 'COUNT_AS_REQUIRED'
-          ? '<span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">นับ KPI (บังคับตรวจ)</span>'
-          : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">EXEMPT (ตัดตัวหาร KPI)</span>';
-
-        return `
-          <div onclick="selectWorkStatusCode('${st.code}')" class="cursor-pointer p-3 rounded-xl border transition ${isSel ? 'border-blue-600 bg-blue-50/70 ring-2 ring-blue-500/20' : 'border-slate-200 bg-white hover:bg-slate-50'}">
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-xs font-bold text-slate-900">${st.code}</span>
-              ${kpiTag}
-            </div>
-            <div class="text-xs font-medium text-slate-700">${st.title}</div>
-            <div class="text-[10px] text-slate-500 mt-1">ลำดับความสำคัญ: ระดับ ${st.priority}</div>
-          </div>
-        `;
-      }).join('');
-
-      updateStatusDynamicRequirements(selected);
-    }
-
-    function selectWorkStatusCode(code) {
-      document.getElementById('status-code').value = code;
-      renderStatusCodeOptions();
-    }
-
-    function updateStatusDynamicRequirements(code) {
-      const ruleObj = WORK_STATUS_MASTER.find(s => s.code === code) || WORK_STATUS_MASTER[0];
-      document.getElementById('status-rule-alert').textContent = `เงื่อนไขสถานะ ${ruleObj.code}: ${ruleObj.ruleText}`;
-
-      const gpsInput = document.getElementById('status-gps');
-      const evInput = document.getElementById('status-evidence');
-      const noteInput = document.getElementById('status-note');
-      const evLabel = document.getElementById('status-evidence-label');
-      const noteLabel = document.getElementById('status-note-label');
-
-      gpsInput.required = false;
-      evInput.required = false;
-      noteInput.required = false;
-
-      if (code === 'WORK-FIELD') {
-        gpsInput.required = true;
-        evInput.required = true;
-        evLabel.textContent = 'ลิงก์หลักฐานหน้างาน *';
-        noteLabel.textContent = 'รายละเอียดงานที่ปฏิบัติ';
-      } else if (code === 'WORK-PARTIAL') {
-        gpsInput.required = true;
-        noteInput.required = true;
-        evLabel.textContent = 'ลิงก์หลักฐาน (ถ้ามี)';
-        noteLabel.textContent = 'หมายเหตุภารกิจช่วงเช้า/บ่าย + งานหน้างาน (บังคับ) *';
-      } else if (code === 'EXEMPT-VEHICLE') {
-        gpsInput.required = true;
-        evInput.required = true;
-        noteInput.required = true;
-        evLabel.textContent = 'ลิงก์รูปใบรับรถ / รูปที่ศูนย์ซ่อม (บังคับ) *';
-        noteLabel.textContent = 'หมายเหตุการนำรถเข้าศูนย์/ซ่อมบำรุง (บังคับ) *';
-      } else if (code === 'EXEMPT-LOGISTICS') {
-        gpsInput.required = true;
-        evInput.required = true;
-        evLabel.textContent = 'เลขที่ใบเบิกวัสดุ-อุปกรณ์ / รายละเอียด (บังคับ) *';
-        noteLabel.textContent = 'รายละเอียดการติดต่อสำนักงาน/คลัง';
-      } else if (code === 'EXEMPT-STANDBY') {
-        noteInput.required = true;
-        evLabel.textContent = 'เอกสารอ้างอิง (ถ้ามี)';
-        noteLabel.textContent = 'เหตุผลการสแตนด์บาย / สภาพอากาศ (บังคับ) *';
-      } else if (code === 'DAY-OFF') {
-        evLabel.textContent = 'หลักฐาน (ไม่บังคับสำหรับวันหยุด)';
-        noteLabel.textContent = 'หมายเหตุวันหยุด/ลาหยุดทั้งทีม (ไม่บังคับ)';
-      }
-    }
-
-    function handleStatusSubmit(e) {
-      e.preventDefault();
-      const editId = document.getElementById('status-edit-id').value;
-      const date = document.getElementById('status-date').value;
-      const teamCode = document.getElementById('status-team-code').value.trim();
-      const teamType = document.getElementById('status-team-type').value;
-      const customer = document.getElementById('status-customer').value;
-      const code = document.getElementById('status-code').value;
-      const meta = WORK_STATUS_MASTER.find(m => m.code === code);
-
-      // Highest Risk Rule Check: if same team & same date already has WORK-FIELD or WORK-PARTIAL, prevent downgrading to EXEMPT/DAY-OFF unless editing that record
-      const sameDayRecords = appState.statuses.filter(s => s.date === date && s.teamCode === teamCode && s.id !== editId);
-      const hasPriority1 = sameDayRecords.some(s => s.priority === 1);
-      if (hasPriority1 && meta.priority > 1) {
-        showToast(`ไม่สามารถบันทึก ${code} ทับสถานะปฏิบัติงานหน้างาน (Priority 1) ของวันที่ ${date} ได้ตามกฎ Highest Risk Rule`, 'error');
+      if (!navigator.geolocation) {
+        input.value = '18.7883, 98.9853';
+        showToast('เบราว์เซอร์ไม่รองรับ GPS ใส่พิกัดเริ่มต้นให้แล้ว', 'warning');
         return;
       }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          input.value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+          showToast('ดึงพิกัด GPS สำเร็จ', 'success');
+        },
+        () => {
+          input.value = '18.7883, 98.9853';
+          showToast('ไม่สามารถเข้าถึงตำแหน่งปัจจุบัน ใช้พิกัดตัวอย่างแทน', 'warning');
+        }
+      );
+    }
 
+    function handlePhotoUpload(event, bucket) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          appState.tempPhotos[bucket].push({
+            name: file.name,
+            dataUrl: e.target.result
+          });
+          renderTempPhotoGrid(bucket);
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function renderTempPhotoGrid(bucket) {
+      const grid = document.getElementById(`${bucket}-photo-grid`);
+      if (!grid) return;
+      const list = appState.tempPhotos[bucket] || [];
+      grid.innerHTML = list.map((p, idx) => `
+        <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-white">
+          <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover" />
+          <button type="button" onclick="removeTempPhoto('${bucket}', ${idx})" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold">ลบ</button>
+        </div>
+      `).join('');
+    }
+
+    function removeTempPhoto(bucket, idx) {
+      appState.tempPhotos[bucket].splice(idx, 1);
+      renderTempPhotoGrid(bucket);
+    }
+
+    function renderStatusCodeOptions() {
+      const box = document.getElementById('status-code-options');
+      if (!box) return;
+      const selected = document.getElementById('status-code')?.value || 'WORK-FIELD';
+      box.innerHTML = WORK_STATUS_MASTER.map(st => {
+        const active = st.code === selected;
+        return `
+          <button type="button" onclick="selectWorkStatus('${st.code}')" class="text-left p-3 rounded-xl border transition ${active ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500/20' : 'border-slate-200 bg-slate-50 hover:bg-white'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${st.badgeClass}">${st.code}</span>
+              <span class="text-[10px] font-semibold text-slate-500">Priority ${st.priority}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-800 mt-1.5">${st.title}</div>
+          </button>
+        `;
+      }).join('');
+      selectWorkStatus(selected, false);
+    }
+
+    function selectWorkStatus(code, reRenderCards = true) {
+      const input = document.getElementById('status-code');
+      if (input) input.value = code;
+      const meta = WORK_STATUS_MASTER.find(s => s.code === code) || WORK_STATUS_MASTER[0];
+      const alertBox = document.getElementById('status-rule-alert');
+      if (alertBox) alertBox.textContent = `กติกาของสถานะ ${meta.code}: ${meta.ruleText}`;
+      if (reRenderCards) renderStatusCodeOptions();
+    }
+
+    function resetStatusForm() {
+      document.getElementById('status-edit-id').value = '';
+      document.getElementById('status-gps').value = '';
+      document.getElementById('status-evidence').value = '';
+      document.getElementById('status-note').value = '';
+      selectWorkStatus('WORK-FIELD');
+    }
+
+    function handleStatusSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('status-edit-id').value;
+      const code = document.getElementById('status-code').value;
+      const meta = WORK_STATUS_MASTER.find(s => s.code === code) || WORK_STATUS_MASTER[0];
       const record = {
-        id: editId || ('st-' + Date.now()),
-        date,
-        teamCode,
-        teamType,
-        customer,
+        id: editId || `STS-${Date.now()}`,
+        date: document.getElementById('status-date').value,
+        teamCode: document.getElementById('status-team-code').value.trim(),
+        teamType: document.getElementById('status-team-type').value,
+        customer: document.getElementById('status-customer').value,
         code,
         kpiEffect: meta.kpiEffect,
         priority: meta.priority,
@@ -1749,12 +1559,6 @@
         evidence: document.getElementById('status-evidence').value.trim(),
         note: document.getElementById('status-note').value.trim()
       };
-
-      // If new record is Priority 1 (WORK-FIELD / WORK-PARTIAL), override any lower-priority EXEMPT/DAY-OFF on the same day
-      if (meta.priority === 1 && sameDayRecords.length > 0) {
-        appState.statuses = appState.statuses.filter(s => !(s.date === date && s.teamCode === teamCode && s.priority > 1));
-        showToast('ใช้กฎ Highest Risk Rule: สถานะปฏิบัติงานหน้างานทับสถานะยกเว้นของวันเดียวกันแล้ว', 'warning');
-      }
 
       if (editId) {
         const idx = appState.statuses.findIndex(s => s.id === editId);
@@ -1766,236 +1570,146 @@
       }
 
       saveStore(KEYS.STATUS, appState.statuses);
+      pushRecordToGoogleSheet('Daily_Safety_Inspection_Log', {
+        Daily_Inspect_ID: record.id,
+        Timestamp: new Date().toISOString(),
+        Inspect_Date: record.date,
+        Team_Code: record.teamCode,
+        Team_Type: record.teamType,
+        Work_Status_Code: record.code,
+        Work_Status_Display: meta.title,
+        Mission_Note: record.note,
+        Is_Effective_Record: meta.kpiEffect === 'COUNT_AS_REQUIRED' ? 'YES' : 'NO',
+        Inspector_Name: appState.session.fullName,
+        GPS_Location: record.gps,
+        Overall_Result: meta.kpiEffect === 'EXEMPT' ? 'EXEMPT' : 'PENDING_DSI',
+        Photo_Link_Evidence: record.evidence
+      });
       resetStatusForm();
       renderStatusTable();
       renderDashboard();
     }
 
-    function editStatusRecord(id) {
-      const rec = appState.statuses.find(s => s.id === id);
-      if (!rec) return;
-      document.getElementById('status-edit-id').value = rec.id;
-      document.getElementById('status-date').value = rec.date;
-      document.getElementById('status-team-code').value = rec.teamCode;
-      document.getElementById('status-team-type').value = rec.teamType;
-      document.getElementById('status-customer').value = rec.customer;
-      selectWorkStatusCode(rec.code);
-      document.getElementById('status-gps').value = rec.gps || '';
-      document.getElementById('status-evidence').value = rec.evidence || '';
-      document.getElementById('status-note').value = rec.note || '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetStatusForm() {
-      document.getElementById('status-edit-id').value = '';
-      document.getElementById('status-gps').value = '';
-      document.getElementById('status-evidence').value = '';
-      document.getElementById('status-note').value = '';
-      selectWorkStatusCode('WORK-FIELD');
-    }
-
     function renderStatusTable() {
       const tbody = document.getElementById('status-table-body');
+      if (!tbody) return;
       if (!appState.statuses.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลสถานะประจำวัน</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีรายการแจ้งสถานะปฏิบัติงานประจำวัน</td></tr>';
         return;
       }
-
-      tbody.innerHTML = appState.statuses.map(st => {
-        const isReq = st.kpiEffect === 'COUNT_AS_REQUIRED';
-        return `
-          <tr class="hover:bg-slate-50 align-top">
-            <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(st.date)}</td>
-            <td class="py-3 px-4">
-              <div class="font-bold text-blue-800">${escapeHtml(st.teamCode)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(st.teamType)} • ${escapeHtml(st.customer)}</div>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isReq ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-                ${escapeHtml(st.code)} (P${st.priority})
-              </span>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              ${isReq
-                ? '<span class="text-emerald-700 font-semibold">นับเป็นตัวหาร KPI</span>'
-                : '<span class="text-slate-500 font-medium">ตัดออกจากตัวหาร KPI</span>'}
-            </td>
-            <td class="py-3 px-4 max-w-xs">
-              <div class="text-[11px] text-slate-600">GPS: ${escapeHtml(st.gps || '-')}</div>
-              <div class="text-[11px] text-blue-700 truncate">${escapeHtml(st.evidence || '-')}</div>
-              <div class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(st.note || '')}</div>
-            </td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <button onclick="editStatusRecord('${st.id}')" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold mr-1">แก้ไข</button>
-              <button onclick="promptDelete('status', '${st.id}', '${escapeJs(st.teamCode + ' (' + st.date + ')')}')" class="px-2.5 py-1 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 font-semibold">ลบ</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = appState.statuses.map(st => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(st.date)}</td>
+          <td class="py-3 px-4">${escapeHtml(st.teamCode)} • ${escapeHtml(st.teamType)} • ${escapeHtml(st.customer)}</td>
+          <td class="py-3 px-4 font-bold text-blue-800">${escapeHtml(st.code)}</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${st.kpiEffect === 'COUNT_AS_REQUIRED' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">
+              ${escapeHtml(st.kpiEffect)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(st.gps || '-')} ${st.note ? `• ${escapeHtml(st.note)}` : ''}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteRecord('status', '${st.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold">ลบ</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    /**
-     * 3. DAILY SAFETY INSPECTION (DSI) BY TEAM TYPE & LADDER RULES
-     */
-    function getDsiChecklistForTeam(teamType) {
-      if (DSI_TEMPLATES[teamType]) return DSI_TEMPLATES[teamType];
-      const ladderText = LADDER_RULES[teamType]?.type || 'บันไดมาตรฐาน';
-      return [
-        { code: `DSI-${teamType.toUpperCase()}-001`, title: 'ความปลอดภัยด้านไฟฟ้าและเครื่องมือไฟฟ้า (Electrical Safety)', level: 'CRITICAL', criteria: 'ตรวจฉนวนสายไฟ ปลั๊กพ่วง ELCB และวัดไฟรั่วก่อนสัมผัสโครงโลหะ', photoRule: 'บังคับถ่ายภาพจุดเชื่อมต่อไฟฟ้า' },
-        { code: `DSI-${teamType.toUpperCase()}-002`, title: `งานบนที่สูงและการใช้${ladderText} (Working at Height)`, level: 'CRITICAL', criteria: `ใช้ "${ladderText}" สวมชุดกันตก Full Body Harness เมื่อทำงานสูง >= 2 ม.`, photoRule: 'บังคับถ่ายภาพการตั้งบันไดและ PPE' },
-        { code: `DSI-${teamType.toUpperCase()}-003`, title: 'การกั้นเขตพื้นที่และควบคุมจราจร (Barricade & Traffic)', level: 'MAJOR', criteria: 'จัดวางกรวยสะท้อนแสงและป้ายเตือนก่อนเริ่มปฏิบัติงาน', photoRule: 'ถ่ายภาพพื้นที่กั้นเขต' },
-        { code: `DSI-${teamType.toUpperCase()}-004`, title: 'ชุดปฐมพยาบาลและถังดับเพลิงประจำทีม (Emergency Kit)', level: 'MAJOR', criteria: 'ชุดปฐมพยาบาลครบถ้วนและถังดับเพลิงเข็มสีเขียวพร้อมใช้งาน', photoRule: 'ถ่ายภาพอุปกรณ์ฉุกเฉิน' }
-      ];
-    }
-
-    function renderDsiChecklistForm(existingItems = null) {
-      const teamType = document.getElementById('dsi-team-type').value;
+    function renderDsiChecklistForm() {
+      const teamType = document.getElementById('dsi-team-type')?.value || 'CM/NOD';
       const ladder = LADDER_RULES[teamType] || LADDER_RULES['CM/NOD'];
-
-      // Update Ladder Banner
       const banner = document.getElementById('dsi-ladder-banner');
-      banner.className = `rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${ladder.color}`;
-      banner.innerHTML = `
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/80 flex items-center justify-center shrink-0 border border-black/5">
-            <i data-lucide="arrow-up-right" class="w-5 h-5 ${ladder.iconColor}"></i>
-          </div>
+      if (banner) {
+        banner.className = `rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${ladder.color}`;
+        banner.innerHTML = `
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wide">กฎการใช้บันไดประจำทีม ${escapeHtml(teamType)}:</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white text-xs font-bold shadow-2xs">${escapeHtml(ladder.type)}</span>
-            </div>
+            <div class="text-xs font-bold uppercase tracking-wide">กฎการใช้บันไดสำหรับทีม ${escapeHtml(teamType)}</div>
+            <div class="text-sm sm:text-base font-bold mt-0.5">${escapeHtml(ladder.type)}</div>
             <p class="text-xs mt-1 opacity-90">${escapeHtml(ladder.detail)}</p>
           </div>
-        </div>
-      `;
-
-      const items = getDsiChecklistForTeam(teamType);
-      const container = document.getElementById('dsi-items-container');
-
-      container.innerHTML = items.map((it, idx) => {
-        const saved = existingItems ? existingItems.find(x => x.code === it.code) : null;
-        const currentVal = saved ? saved.status : 'PASS';
-        const currentNote = saved ? (saved.note || '') : '';
-        const levelBadge = it.level === 'CRITICAL'
-          ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">CRITICAL • Stop Work If Fail</span>'
-          : it.level === 'CONDITIONAL'
-            ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">เฉพาะเมื่อปีนจริง</span>'
-            : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">${it.level}</span>`;
-
-        return `
-          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5" data-dsi-code="${it.code}" data-dsi-level="${it.level}" data-dsi-title="${escapeHtml(it.title)}">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-bold text-blue-800">${it.code}</span>
-                  <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(it.title)}</span>
-                  ${levelBadge}
-                </div>
-                <p class="text-xs text-slate-600 mt-1"><strong>เกณฑ์ยอมรับ:</strong> ${escapeHtml(it.criteria)}</p>
-                <p class="text-[11px] text-blue-700 mt-0.5"><strong>เงื่อนไขภาพถ่าย:</strong> ${escapeHtml(it.photoRule)}</p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <select onchange="checkDsiStopWork()" class="dsi-status-sel rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold">
-                  <option value="PASS" ${currentVal === 'PASS' ? 'selected' : ''}>ผ่าน (PASS)</option>
-                  <option value="FAIL" ${currentVal === 'FAIL' ? 'selected' : ''}>ไม่ผ่าน (FAIL)</option>
-                  <option value="N/A" ${currentVal === 'N/A' ? 'selected' : ''}>ไม่เกี่ยวข้องวันนี้ (N/A)</option>
-                </select>
-              </div>
-            </div>
-            <input type="text" value="${escapeHtml(currentNote)}" placeholder="บันทึกผลการตรวจ / ข้อสังเกตสำหรับหมวด ${it.code}..." class="dsi-note-input w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs" />
-          </div>
         `;
-      }).join('');
+      }
 
+      const items = DSI_TEMPLATES[teamType] || DSI_TEMPLATES['CM/NOD'];
+      const container = document.getElementById('dsi-items-container');
+      if (!container) return;
+      container.innerHTML = items.map(it => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] font-bold text-blue-800">${it.code}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${it.level === 'CRITICAL' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${it.level}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(it.title)}</div>
+            <p class="text-[11px] text-slate-600">${escapeHtml(it.criteria)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select data-dsi-code="${it.code}" data-dsi-level="${it.level}" data-dsi-title="${escapeHtml(it.title)}" onchange="checkDsiStopWork()" class="dsi-item-select rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold">
+              <option value="PASS">PASS (ผ่าน)</option>
+              <option value="FAIL">FAIL (ไม่ผ่าน)</option>
+              <option value="N/A">N/A (ไม่เกี่ยวข้อง)</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
       checkDsiStopWork();
-      lucide.createIcons();
     }
 
     function markAllDsiPass() {
-      document.querySelectorAll('.dsi-status-sel').forEach(sel => {
+      document.querySelectorAll('.dsi-item-select').forEach(sel => {
         sel.value = 'PASS';
       });
       checkDsiStopWork();
-      showToast('ตั้งค่าทุกรายการ DSI เป็น PASS แล้ว', 'info');
     }
 
     function checkDsiStopWork() {
-      let hasCriticalFail = false;
-      document.querySelectorAll('#dsi-items-container > div').forEach(card => {
-        const level = card.dataset.dsiLevel;
-        const val = card.querySelector('.dsi-status-sel')?.value;
-        if (level === 'CRITICAL' && val === 'FAIL') {
-          hasCriticalFail = true;
-          card.classList.add('border-rose-400', 'bg-rose-50/70');
-        } else {
-          card.classList.remove('border-rose-400', 'bg-rose-50/70');
+      let criticalFail = false;
+      document.querySelectorAll('.dsi-item-select').forEach(sel => {
+        if (sel.value === 'FAIL' && sel.dataset.dsiLevel === 'CRITICAL') {
+          criticalFail = true;
         }
       });
-
-      const stopBanner = document.getElementById('dsi-stop-work-banner');
-      if (hasCriticalFail) {
-        stopBanner.classList.remove('hidden');
-      } else {
-        stopBanner.classList.add('hidden');
-      }
-      return hasCriticalFail;
+      const banner = document.getElementById('dsi-stop-work-banner');
+      if (banner) banner.classList.toggle('hidden', !criticalFail);
     }
 
-    function handleDsiSubmit(e) {
-      e.preventDefault();
+    function resetDsiForm() {
+      document.getElementById('dsi-edit-id').value = '';
+      document.getElementById('dsi-site').value = '';
+      appState.tempPhotos.dsi = [];
+      renderTempPhotoGrid('dsi');
+      renderDsiChecklistForm();
+    }
+
+    function handleDsiSubmit(event) {
+      event.preventDefault();
       const editId = document.getElementById('dsi-edit-id').value;
-      const date = document.getElementById('dsi-date').value;
-      const teamCode = document.getElementById('dsi-team-code').value.trim();
       const teamType = document.getElementById('dsi-team-type').value;
-      const customer = document.getElementById('dsi-customer').value;
-      const hasCriticalFail = checkDsiStopWork();
-
-      const items = [];
-      document.querySelectorAll('#dsi-items-container > div').forEach(card => {
-        items.push({
-          code: card.dataset.dsiCode,
-          title: card.dataset.dsiTitle,
-          level: card.dataset.dsiLevel,
-          status: card.querySelector('.dsi-status-sel').value,
-          note: card.querySelector('.dsi-note-input').value.trim()
-        });
-      });
-
+      const items = Array.from(document.querySelectorAll('.dsi-item-select')).map(sel => ({
+        code: sel.dataset.dsiCode,
+        title: sel.dataset.dsiTitle,
+        level: sel.dataset.dsiLevel,
+        status: sel.value
+      }));
+      const hasCriticalFail = items.some(i => i.level === 'CRITICAL' && i.status === 'FAIL');
       const anyFail = items.some(i => i.status === 'FAIL');
-      const docNo = editId
-        ? (appState.dsis.find(d => d.id === editId)?.docNo || `PS-DSI-${date.replace(/-/g, '')}-001`)
-        : `PS-DSI-${date.replace(/-/g, '')}-${String(appState.dsis.length + 1).padStart(3, '0')}`;
+      const docNo = editId || `PS-DSI-${Date.now().toString().slice(-6)}`;
 
       const record = {
-        id: editId || ('dsi-' + Date.now()),
+        id: docNo,
         docNo,
-        date,
-        teamCode,
+        date: document.getElementById('dsi-date').value,
+        teamCode: document.getElementById('dsi-team-code').value.trim(),
         teamType,
-        customer,
+        customer: document.getElementById('dsi-customer').value,
         gps: document.getElementById('dsi-gps').value.trim(),
         site: document.getElementById('dsi-site').value.trim(),
         inspector: document.getElementById('dsi-inspector').value.trim(),
         ladderRule: LADDER_RULES[teamType]?.type || 'มาตรฐาน',
-        overallResult: hasCriticalFail ? 'STOP WORK (CRITICAL FAIL)' : anyFail ? 'พบข้อสังเกต (ACTION REQUIRED)' : 'ผ่านเกณฑ์ (PASS)',
+        overallResult: hasCriticalFail ? 'STOP WORK' : (anyFail ? 'ACTION REQUIRED' : 'PASS'),
         items,
-        photos: JSON.parse(JSON.stringify(appState.tempPhotos.dsi))
+        photos: [...appState.tempPhotos.dsi]
       };
-
-      // Auto-create CAPA if any item failed
-      items.filter(i => i.status === 'FAIL').forEach(f => {
-        appState.capas.unshift({
-          id: 'capa-' + Date.now() + '-' + f.code,
-          refNo: docNo,
-          source: `Daily Safety (${f.code})`,
-          teamInfo: `${teamCode} (${teamType} • ${customer})`,
-          detail: `${f.code} ${f.title}: ${f.note || 'ไม่ผ่านเกณฑ์ความปลอดภัยประจำวัน'}`,
-          level: f.level,
-          status: 'OPEN'
-        });
-      });
-      saveStore(KEYS.CAPA, appState.capas);
 
       if (editId) {
         const idx = appState.dsis.findIndex(d => d.id === editId);
@@ -2007,250 +1721,161 @@
       }
 
       saveStore(KEYS.DSI, appState.dsis);
+      pushRecordToGoogleSheet(
+        'Daily_Safety_Inspection_Log',
+        {
+          Daily_Inspect_ID: record.docNo,
+          Timestamp: new Date().toISOString(),
+          Inspect_Date: record.date,
+          Team_Code: record.teamCode,
+          Team_Type: record.teamType,
+          Work_Status_Code: 'WORK-FIELD',
+          Mission_Note: `${record.site} | บันได: ${record.ladderRule}`,
+          Is_Effective_Record: 'YES',
+          Inspector_Name: record.inspector,
+          GPS_Location: record.gps,
+          Overall_Result: record.overallResult,
+          CAPA_Status: hasCriticalFail || anyFail ? 'OPEN' : 'PASS'
+        },
+        record.photos.length ? { Photo_Link_Evidence: record.photos } : {},
+        record.docNo
+      );
       resetDsiForm();
       renderDsiTable();
       renderDashboard();
     }
 
-    function editDsiRecord(id) {
-      const rec = appState.dsis.find(d => d.id === id);
-      if (!rec) return;
-      document.getElementById('dsi-edit-id').value = rec.id;
-      document.getElementById('dsi-date').value = rec.date;
-      document.getElementById('dsi-team-code').value = rec.teamCode;
-      document.getElementById('dsi-team-type').value = rec.teamType;
-      document.getElementById('dsi-customer').value = rec.customer;
-      document.getElementById('dsi-gps').value = rec.gps;
-      document.getElementById('dsi-site').value = rec.site;
-      document.getElementById('dsi-inspector').value = rec.inspector;
-      appState.tempPhotos.dsi = JSON.parse(JSON.stringify(rec.photos || []));
-      renderDsiChecklistForm(rec.items);
-      renderPhotoGrid('dsi');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetDsiForm() {
-      document.getElementById('dsi-edit-id').value = '';
-      document.getElementById('dsi-site').value = '';
-      appState.tempPhotos.dsi = [];
-      renderDsiChecklistForm();
-      renderPhotoGrid('dsi');
-    }
-
     function renderDsiTable() {
       const tbody = document.getElementById('dsi-table-body');
+      if (!tbody) return;
       if (!appState.dsis.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลการตรวจ DSI</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีรายการตรวจความปลอดภัยประจำวัน (DSI)</td></tr>';
         return;
       }
-
-      tbody.innerHTML = appState.dsis.map(d => {
-        const isStop = (d.overallResult || '').includes('STOP');
-        const isPass = (d.overallResult || '').includes('PASS');
-        const badge = isStop
-          ? 'bg-rose-100 text-rose-800 border-rose-300'
-          : isPass
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-amber-50 text-amber-800 border-amber-200';
-        return `
-          <tr class="hover:bg-slate-50 align-top">
-            <td class="py-3 px-4 font-bold text-blue-800 whitespace-nowrap">${escapeHtml(d.docNo)}</td>
-            <td class="py-3 px-4">
-              <div class="font-semibold text-slate-800">${escapeHtml(d.date)} • ${escapeHtml(d.teamCode)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(d.teamType)} • ${escapeHtml(d.customer)} • บันได: ${escapeHtml(d.ladderRule)}</div>
-            </td>
-            <td class="py-3 px-4 max-w-xs">
-              <div class="text-slate-700">${escapeHtml(d.site)}</div>
-              <div class="text-[11px] text-slate-400">GPS: ${escapeHtml(d.gps)}</div>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge}">${escapeHtml(d.overallResult)}</span>
-            </td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">${(d.photos || []).length} รูป</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <button onclick="openOfficialFor('dsi:${d.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold mr-1">รายงาน</button>
-              <button onclick="editDsiRecord('${d.id}')" class="px-2 py-1 rounded-lg border border-slate-300 text-slate-700 font-semibold mr-1">แก้ไข</button>
-              <button onclick="promptDelete('dsi', '${d.id}', '${escapeJs(d.docNo)}')" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 font-semibold">ลบ</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = appState.dsis.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-blue-800">${escapeHtml(d.docNo)}</td>
+          <td class="py-3 px-4">${escapeHtml(d.date)} • ${escapeHtml(d.teamCode)} (${escapeHtml(d.teamType)})</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(d.site)} • ${escapeHtml(d.gps)}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${d.overallResult === 'PASS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${escapeHtml(d.overallResult)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-center">${(d.photos || []).length} รูป</td>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button onclick="viewOfficialReport('dsi', '${d.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold">รายงาน</button>
+            <button onclick="deleteRecord('dsi', '${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold">ลบ</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    /**
-     * 4. VEHICLE & TELECOM EQUIPMENT INSPECTION (VH-CHK-01 .. VH-CHK-15)
-     */
-    function isVehicleItemApplicable(item, teamType, customer) {
-      if (item.teamFilter !== 'ALL' && !item.teamFilter.includes(teamType)) return false;
-      if (item.custFilter !== 'ALL' && !item.custFilter.includes(customer)) return false;
-      return true;
-    }
-
-    function renderVehicleChecklist(existingItems = null) {
-      const mode = document.getElementById('vh-mode').value;
-      const teamType = document.getElementById('vh-team-type').value;
-      const customer = document.getElementById('vh-customer').value;
-
+    function renderVehicleChecklist() {
+      const mode = document.getElementById('vh-mode')?.value || 'MONTHLY';
+      const teamType = document.getElementById('vh-team-type')?.value || 'CM/NOD';
+      const customer = document.getElementById('vh-customer')?.value || 'BBTEC';
       const notice = document.getElementById('vh-online-notice');
-      if (mode === 'ONLINE_RANDOM') notice.classList.remove('hidden');
-      else notice.classList.add('hidden');
+      if (notice) notice.classList.toggle('hidden', mode !== 'ONLINE_RANDOM');
 
-      const categories = ['A', 'B', 'C'];
+      const filtered = VEHICLE_CHECKLIST_MASTER.filter(item => {
+        const teamOk = item.teamFilter === 'ALL' || item.teamFilter.includes(teamType);
+        const custOk = item.custFilter === 'ALL' || item.custFilter.includes(customer);
+        return teamOk && custOk;
+      });
+
       const container = document.getElementById('vh-checklist-container');
-
-      container.innerHTML = categories.map(catKey => {
-        const catItems = VEHICLE_CHECKLIST_MASTER.filter(m => m.cat === catKey);
-        const catTitle = catItems[0]?.catName || '';
-
-        const rowsHtml = catItems.map(item => {
-          const applicableByScope = isVehicleItemApplicable(item, teamType, customer);
-          const exemptByOnline = (mode === 'ONLINE_RANDOM' && item.onlineExempt);
-          const isOptionalOrNa = !applicableByScope || exemptByOnline;
-
-          const saved = existingItems ? existingItems.find(x => x.code === item.code) : null;
-          let defaultStatus = saved ? saved.status : (isOptionalOrNa ? 'N/A' : 'PASS');
-          const defaultRemark = saved ? (saved.remark || '') : '';
-
-          const levelBadge = item.level === 'CRITICAL'
-            ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">CRITICAL</span>'
-            : item.level === 'MAJOR'
-              ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">MAJOR</span>'
-              : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">MINOR</span>';
-
-          let scopeNote = '';
-          if (!applicableByScope) {
-            scopeNote = `<span class="text-[11px] text-slate-500 italic">• ยกเว้นอัตโนมัติสำหรับทีม ${teamType} / ลูกค้า ${customer}</span>`;
-          } else if (exemptByOnline) {
-            scopeNote = `<span class="text-[11px] text-amber-700 font-medium">• ข้อ ACTUAL_WORK (ไม่บังคับในโหมดสุ่มออนไลน์)</span>`;
-          }
-
-          return `
-            <div class="p-3 rounded-xl border ${isOptionalOrNa ? 'border-slate-200 bg-slate-100/70 opacity-85' : 'border-slate-200 bg-white'} space-y-2" data-vh-code="${item.code}" data-vh-title="${escapeHtml(item.title)}" data-vh-level="${item.level}">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="flex-1 min-w-[220px]">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-bold text-blue-800">${item.code}</span>
-                    ${levelBadge}
-                    ${scopeNote}
-                  </div>
-                  <div class="text-xs sm:text-sm font-medium text-slate-800 mt-1">${escapeHtml(item.title)}</div>
-                </div>
-                <select onchange="calculateVehicleScore()" class="vh-status-sel rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold">
-                  <option value="PASS" ${defaultStatus === 'PASS' ? 'selected' : ''}>ปกติ / ผ่าน (PASS)</option>
-                  <option value="DEFECT" ${defaultStatus === 'DEFECT' ? 'selected' : ''}>ชำรุด / ไม่ครบ (DEFECT)</option>
-                  <option value="N/A" ${defaultStatus === 'N/A' ? 'selected' : ''}>ไม่บังคับ / N/A</option>
-                </select>
-              </div>
-              <input type="text" value="${escapeHtml(defaultRemark)}" placeholder="ระบุรายละเอียด Defect หรือหมายเหตุ (ถ้ามี)..." class="vh-remark-input w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs" />
-            </div>
-          `;
-        }).join('');
-
+      if (!container) return;
+      container.innerHTML = filtered.map(item => {
+        const isAutoNa = mode === 'ONLINE_RANDOM' && item.onlineExempt;
         return `
-          <div class="space-y-2.5">
-            <h3 class="text-xs sm:text-sm font-bold text-blue-950 bg-blue-50/90 px-3.5 py-2 rounded-xl border-l-4 border-blue-700">${catTitle}</h3>
-            <div class="space-y-2">${rowsHtml}</div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] font-bold text-blue-800">${item.code}</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(item.catName)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.level === 'CRITICAL' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${item.level}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(item.title)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <input type="text" data-vh-remark="${item.code}" placeholder="หมายเหตุ/จุดชำรุด..." class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs w-40" />
+              <select data-vh-code="${item.code}" data-vh-title="${escapeHtml(item.title)}" data-vh-level="${item.level}" onchange="recalcVehicleLiveScore()" class="vh-item-select rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold">
+                <option value="PASS" ${!isAutoNa ? 'selected' : ''}>PASS</option>
+                <option value="FAIL">FAIL (ชำรุด)</option>
+                <option value="N/A" ${isAutoNa ? 'selected' : ''}>N/A</option>
+              </select>
+            </div>
           </div>
         `;
       }).join('');
-
-      calculateVehicleScore();
+      recalcVehicleLiveScore();
     }
 
-    function calculateVehicleScore() {
-      let totalApplicable = 0;
-      let totalPassed = 0;
-      let criticalDefects = 0;
-
-      document.querySelectorAll('#vh-checklist-container [data-vh-code]').forEach(row => {
-        const status = row.querySelector('.vh-status-sel').value;
-        const level = row.dataset.vhLevel;
-        if (status !== 'N/A') {
-          totalApplicable++;
-          if (status === 'PASS') totalPassed++;
-          if (status === 'DEFECT' && level === 'CRITICAL') criticalDefects++;
+    function recalcVehicleLiveScore() {
+      const selects = Array.from(document.querySelectorAll('.vh-item-select'));
+      let total = 0;
+      let pass = 0;
+      selects.forEach(sel => {
+        if (sel.value !== 'N/A') {
+          total++;
+          if (sel.value === 'PASS') pass++;
         }
       });
-
-      const score = totalApplicable > 0 ? Math.round((totalPassed / totalApplicable) * 100) : 100;
-      document.getElementById('vh-live-score').textContent = `${score}%`;
-
-      const statusBadge = document.getElementById('vh-live-status');
-      if (criticalDefects > 0) {
-        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
-        statusBadge.textContent = `ห้ามใช้รถ (CRITICAL Defect ${criticalDefects} ข้อ)`;
-      } else if (score < 100) {
-        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
-        statusBadge.textContent = 'ต้องแก้ไข Defect (CAPA)';
-      } else {
-        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-        statusBadge.textContent = 'พร้อมใช้งาน 100%';
+      const score = total > 0 ? Math.round((pass / total) * 100) : 100;
+      const scoreEl = document.getElementById('vh-live-score');
+      const statusEl = document.getElementById('vh-live-status');
+      if (scoreEl) scoreEl.textContent = `${score}%`;
+      if (statusEl) {
+        statusEl.textContent = score === 100 ? 'พร้อมใช้งาน' : 'พบข้อบกพร่อง';
+        statusEl.className = score === 100
+          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
       }
-
-      return { score, criticalDefects };
+      return score;
     }
 
-    function handleVehicleSubmit(e) {
-      e.preventDefault();
+    function resetVehicleForm() {
+      document.getElementById('vh-edit-id').value = '';
+      appState.tempPhotos.vh = [];
+      renderTempPhotoGrid('vh');
+      renderVehicleChecklist();
+    }
+
+    function handleVehicleSubmit(event) {
+      event.preventDefault();
       const editId = document.getElementById('vh-edit-id').value;
-      const mode = document.getElementById('vh-mode').value;
-      const teamType = document.getElementById('vh-team-type').value;
-      const customer = document.getElementById('vh-customer').value;
-      const plate = document.getElementById('vh-plate').value.trim();
-      const date = document.getElementById('vh-date').value;
-      const teamCode = document.getElementById('vh-team-code').value.trim();
-      const { score } = calculateVehicleScore();
-
-      const items = [];
-      const defects = [];
-      document.querySelectorAll('#vh-checklist-container [data-vh-code]').forEach(row => {
-        const code = row.dataset.vhCode;
-        const title = row.dataset.vhTitle;
-        const level = row.dataset.vhLevel;
-        const status = row.querySelector('.vh-status-sel').value;
-        const remark = row.querySelector('.vh-remark-input').value.trim();
-        items.push({ code, title, level, status, remark });
-        if (status === 'DEFECT') {
-          defects.push({ code, title, level, remark });
-        }
+      const score = recalcVehicleLiveScore();
+      const items = Array.from(document.querySelectorAll('.vh-item-select')).map(sel => {
+        const code = sel.dataset.vhCode;
+        const remarkInput = document.querySelector(`[data-vh-remark="${code}"]`);
+        return {
+          code,
+          title: sel.dataset.vhTitle,
+          level: sel.dataset.vhLevel,
+          status: sel.value,
+          remark: remarkInput ? remarkInput.value.trim() : ''
+        };
       });
-
-      const docNo = editId
-        ? (appState.vehicles.find(v => v.id === editId)?.docNo || `PS-VH-${date.replace(/-/g, '')}-001`)
-        : `PS-VH-${date.replace(/-/g, '')}-${String(appState.vehicles.length + 1).padStart(3, '0')}`;
+      const defects = items.filter(i => i.status === 'FAIL');
+      const docNo = editId || `PS-VH-${Date.now().toString().slice(-6)}`;
 
       const record = {
-        id: editId || ('vh-' + Date.now()),
+        id: docNo,
         docNo,
-        mode,
-        date,
-        teamCode,
-        teamType,
-        customer,
-        plate,
+        mode: document.getElementById('vh-mode').value,
+        date: document.getElementById('vh-date').value,
+        teamCode: document.getElementById('vh-team-code').value.trim(),
+        teamType: document.getElementById('vh-team-type').value,
+        customer: document.getElementById('vh-customer').value,
+        plate: document.getElementById('vh-plate').value.trim(),
         inspector: document.getElementById('vh-inspector').value.trim(),
         gps: document.getElementById('vh-gps').value.trim(),
         score,
         defects,
         items,
-        photos: JSON.parse(JSON.stringify(appState.tempPhotos.vh))
+        photos: [...appState.tempPhotos.vh]
       };
-
-      // Auto-create CAPA entries for every Defect found
-      if (defects.length > 0) {
-        defects.forEach(def => {
-          appState.capas.unshift({
-            id: 'capa-' + Date.now() + '-' + def.code,
-            refNo: docNo,
-            source: `Vehicle (${def.code})`,
-            teamInfo: `${teamCode} • ${plate} (${customer})`,
-            detail: `${def.code}: ${def.title} — ${def.remark || 'พบข้อบกพร่องจากการตรวจสภาพรถ'}`,
-            level: def.level,
-            status: 'OPEN'
-          });
-        });
-        saveStore(KEYS.CAPA, appState.capas);
-      }
 
       if (editId) {
         const idx = appState.vehicles.findIndex(v => v.id === editId);
@@ -2267,142 +1892,96 @@
       }
 
       saveStore(KEYS.VEHICLE, appState.vehicles);
+      const vhSheetRecord = {
+        Inspect_ID: record.docNo,
+        Timestamp: new Date().toISOString(),
+        Inspect_Date: record.date,
+        Inspection_Mode: record.mode,
+        Team_Code: record.teamCode,
+        Team_Type: record.teamType,
+        Client_Project: record.customer,
+        License_Plate: record.plate,
+        GPS_Location: record.gps,
+        Score_Percent: record.score,
+        Overall_Result: defects.length > 0 ? 'ACTION REQUIRED' : 'PASS',
+        Defect_Detail: defects.map(d => `${d.code}: ${d.remark || d.title}`).join('; '),
+        CAPA_Status: defects.length > 0 ? 'OPEN' : 'NONE',
+        Inspector_Name: record.inspector
+      };
+      record.items.forEach(it => { vhSheetRecord[it.code] = it.status; });
+      pushRecordToGoogleSheet(
+        'Vehicle_Inspection_Log',
+        vhSheetRecord,
+        record.photos.length ? { Photo_Link_Main: record.photos } : {},
+        record.docNo
+      );
       resetVehicleForm();
       renderVehicleTable();
       renderDashboard();
     }
 
-    function editVehicleRecord(id) {
-      const rec = appState.vehicles.find(v => v.id === id);
-      if (!rec) return;
-      document.getElementById('vh-edit-id').value = rec.id;
-      document.getElementById('vh-mode').value = rec.mode;
-      document.getElementById('vh-team-type').value = rec.teamType;
-      document.getElementById('vh-customer').value = rec.customer;
-      document.getElementById('vh-plate').value = rec.plate;
-      document.getElementById('vh-date').value = rec.date;
-      document.getElementById('vh-team-code').value = rec.teamCode;
-      document.getElementById('vh-inspector').value = rec.inspector;
-      document.getElementById('vh-gps').value = rec.gps || '';
-      appState.tempPhotos.vh = JSON.parse(JSON.stringify(rec.photos || []));
-      renderVehicleChecklist(rec.items);
-      renderPhotoGrid('vh');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetVehicleForm() {
-      document.getElementById('vh-edit-id').value = '';
-      appState.tempPhotos.vh = [];
-      renderVehicleChecklist();
-      renderPhotoGrid('vh');
-    }
-
     function renderVehicleTable() {
       const tbody = document.getElementById('vh-table-body');
+      if (!tbody) return;
       if (!appState.vehicles.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลการตรวจรถ</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการตรวจสภาพรถและอุปกรณ์</td></tr>';
         return;
       }
-
-      tbody.innerHTML = appState.vehicles.map(v => {
-        const defCount = (v.defects || []).length;
-        return `
-          <tr class="hover:bg-slate-50 align-top">
-            <td class="py-3 px-4 font-bold text-blue-800 whitespace-nowrap">${escapeHtml(v.docNo)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[11px]">${escapeHtml(v.mode)}</span>
-              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(v.date)}</div>
-            </td>
-            <td class="py-3 px-4">
-              <div class="font-bold text-slate-800">${escapeHtml(v.plate)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(v.teamCode)} (${escapeHtml(v.teamType)} • ${escapeHtml(v.customer)})</div>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="font-bold text-sm ${v.score === 100 ? 'text-emerald-700' : 'text-amber-700'}">${v.score}%</span>
-              <span class="ml-1.5 text-[11px] ${defCount > 0 ? 'text-rose-600 font-semibold' : 'text-slate-400'}">(${defCount} Defect)</span>
-            </td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">${(v.photos || []).length} รูป</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <button onclick="openOfficialFor('vh:${v.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold mr-1">รายงาน</button>
-              <button onclick="editVehicleRecord('${v.id}')" class="px-2 py-1 rounded-lg border border-slate-300 text-slate-700 font-semibold mr-1">แก้ไข</button>
-              <button onclick="promptDelete('vehicle', '${v.id}', '${escapeJs(v.docNo)}')" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 font-semibold">ลบ</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = appState.vehicles.map(v => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-blue-800">${escapeHtml(v.docNo)}</td>
+          <td class="py-3 px-4">${escapeHtml(v.mode)} • ${escapeHtml(v.date)}</td>
+          <td class="py-3 px-4">${escapeHtml(v.plate)} • ${escapeHtml(v.teamCode)} (${escapeHtml(v.customer)})</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${v.score === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              Score ${v.score}% (${(v.defects || []).length} Defect)
+            </span>
+          </td>
+          <td class="py-3 px-4 text-center">${(v.photos || []).length} รูป</td>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button onclick="viewOfficialReport('vehicle', '${v.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold">รายงาน</button>
+            <button onclick="deleteRecord('vehicle', '${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold">ลบ</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    /**
-     * 5. INCIDENTS & INVESTIGATION (WITH DATE-BASED DOC NO & PHOTOS)
-     */
-    function generateIncidentDocNo(forceSeq = false) {
-      const d1 = (document.getElementById('inc-date').value || '').replace(/-/g, '') || '00000000';
-      const d2 = (document.getElementById('inc-inv-date').value || '').replace(/-/g, '') || d1;
-      const editId = document.getElementById('inc-edit-id').value;
-      const prefix = `PS-INC-${d1}-${d2}-`;
-
-      const existing = appState.incidents.filter(i => i.id !== editId).map(i => i.docNo);
-      let seq = 1;
-      let candidate = `${prefix}${String(seq).padStart(3, '0')}`;
-      while (existing.includes(candidate)) {
-        seq++;
-        candidate = `${prefix}${String(seq).padStart(3, '0')}`;
-      }
-      if (forceSeq || !document.getElementById('inc-doc-no').value.startsWith(prefix)) {
-        document.getElementById('inc-doc-no').value = candidate;
-      }
-    }
-
-    function openIncidentModal(editId = null) {
-      document.getElementById('incident-form').reset();
+    function openIncidentModal() {
       document.getElementById('inc-edit-id').value = '';
-      appState.tempPhotos.inc = [];
       const today = new Date().toISOString().slice(0, 10);
-
-      if (editId) {
-        const rec = appState.incidents.find(i => i.id === editId);
-        if (!rec) return;
-        document.getElementById('inc-edit-id').value = rec.id;
-        document.getElementById('inc-date').value = rec.incidentDate;
-        document.getElementById('inc-inv-date').value = rec.investigationDate;
-        document.getElementById('inc-doc-no').value = rec.docNo;
-        document.getElementById('inc-type').value = rec.type;
-        document.getElementById('inc-team').value = rec.team;
-        document.getElementById('inc-customer').value = rec.customer || 'BBTEC';
-        document.getElementById('inc-title').value = rec.title;
-        document.getElementById('inc-location').value = rec.location;
-        document.getElementById('inc-description').value = rec.description;
-        document.getElementById('inc-4m').value = rec.fourMCategory;
-        document.getElementById('inc-capa-status').value = rec.capaStatus;
-        document.getElementById('inc-root-cause').value = rec.rootCause;
-        document.getElementById('inc-capa-action').value = rec.capaAction;
-        appState.tempPhotos.inc = JSON.parse(JSON.stringify(rec.photos || []));
-      } else {
-        document.getElementById('inc-date').value = today;
-        document.getElementById('inc-inv-date').value = today;
-        if (appState.session) {
-          document.getElementById('inc-team').value = appState.session.teamType;
-          document.getElementById('inc-customer').value = appState.session.customer;
-        }
-        generateIncidentDocNo(true);
-      }
-
-      renderPhotoGrid('inc');
+      document.getElementById('inc-date').value = today;
+      document.getElementById('inc-inv-date').value = today;
+      document.getElementById('inc-title').value = '';
+      document.getElementById('inc-location').value = '';
+      document.getElementById('inc-description').value = '';
+      document.getElementById('inc-root-cause').value = '';
+      document.getElementById('inc-capa-action').value = '';
+      appState.tempPhotos.inc = [];
+      renderTempPhotoGrid('inc');
+      generateIncidentDocNo(true);
       document.getElementById('incident-modal').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function closeIncidentModal() {
       document.getElementById('incident-modal').classList.add('hidden');
     }
 
-    function handleIncidentSubmit(e) {
-      e.preventDefault();
+    function generateIncidentDocNo(forceNew) {
+      const incDate = (document.getElementById('inc-date')?.value || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+      const invDate = (document.getElementById('inc-inv-date')?.value || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+      const seq = String(appState.incidents.length + 1).padStart(2, '0');
+      const docInput = document.getElementById('inc-doc-no');
+      if (docInput && (forceNew || !docInput.value)) {
+        docInput.value = `PS-INC-${incDate}-INV${invDate}-${seq}`;
+      }
+    }
+
+    function handleIncidentSubmit(event) {
+      event.preventDefault();
       const editId = document.getElementById('inc-edit-id').value;
       const docNo = document.getElementById('inc-doc-no').value.trim();
-
       const rec = {
-        id: editId || ('inc-' + Date.now()),
+        id: editId || docNo,
         docNo,
         incidentDate: document.getElementById('inc-date').value,
         investigationDate: document.getElementById('inc-inv-date').value,
@@ -2416,7 +1995,7 @@
         capaStatus: document.getElementById('inc-capa-status').value,
         rootCause: document.getElementById('inc-root-cause').value.trim(),
         capaAction: document.getElementById('inc-capa-action').value.trim(),
-        photos: JSON.parse(JSON.stringify(appState.tempPhotos.inc))
+        photos: [...appState.tempPhotos.inc]
       };
 
       if (editId) {
@@ -2429,6 +2008,26 @@
       }
 
       saveStore(KEYS.INCIDENTS, appState.incidents);
+      pushRecordToGoogleSheet(
+        'App_Incidents',
+        {
+          Incident_ID: rec.docNo,
+          Timestamp: new Date().toISOString(),
+          Incident_Date: rec.incidentDate,
+          Investigation_Date: rec.investigationDate,
+          Incident_Type: rec.type,
+          Team_Code: rec.team,
+          Team_Type: rec.team,
+          Location_Name: rec.location,
+          Incident_Description: `${rec.title} - ${rec.description}`,
+          Root_Cause: `${rec.fourMCategory}: ${rec.rootCause}`,
+          Preventive_Measure: rec.capaAction,
+          Status: rec.capaStatus,
+          Investigator_Name: appState.session.fullName
+        },
+        rec.photos.length ? { Photo_Link: rec.photos } : {},
+        rec.docNo
+      );
       closeIncidentModal();
       renderIncidentsTable();
       renderDashboard();
@@ -2436,590 +2035,245 @@
 
     function renderIncidentsTable() {
       const tbody = document.getElementById('incidents-table-body');
+      if (!tbody) return;
       if (!appState.incidents.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลอุบัติเหตุหรือการสอบสวน</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีรายงานอุบัติเหตุหรือ Near Miss</td></tr>';
         return;
       }
-
-      tbody.innerHTML = appState.incidents.map(inc => {
-        const isClosed = (inc.capaStatus || '').includes('Closed');
-        return `
-          <tr class="hover:bg-slate-50 align-top">
-            <td class="py-3.5 px-4 font-bold text-blue-800 whitespace-nowrap">${escapeHtml(inc.docNo)}</td>
-            <td class="py-3.5 px-4">
-              <div class="font-semibold text-slate-800">${escapeHtml(inc.type)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(inc.team)} • ${escapeHtml(inc.customer || '-')}</div>
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-slate-600">
-              <div>เกิดเหตุ: ${escapeHtml(inc.incidentDate)}</div>
-              <div>สอบสวน: ${escapeHtml(inc.investigationDate)}</div>
-            </td>
-            <td class="py-3.5 px-4">
-              <div class="font-semibold text-slate-900">${escapeHtml(inc.title)}</div>
-              <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px]">4M: ${escapeHtml(inc.fourMCategory)}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isClosed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${escapeHtml(inc.capaStatus)}</span>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">${(inc.photos || []).length} รูป</td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <button onclick="openOfficialFor('inc:${inc.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold mr-1">รายงานทางการ</button>
-              <button onclick="openIncidentModal('${inc.id}')" class="px-2 py-1 rounded-lg border border-slate-300 text-slate-700 font-semibold mr-1">แก้ไข</button>
-              <button onclick="promptDelete('incident', '${inc.id}', '${escapeJs(inc.docNo)}')" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 font-semibold">ลบ</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    /**
-     * Multi-Photo Upload & Preview Helper
-     */
-    function handlePhotoUpload(event, bucket) {
-      const files = Array.from(event.target.files || []);
-      files.forEach(file => {
-        if (!file.type.startsWith('image/')) {
-          showToast(`ไฟล์ ${file.name} ไม่ใช่รูปภาพ`, 'error');
-          return;
-        }
-        if (file.size > 5 * 1024 * 1024) {
-          showToast(`ไฟล์ ${file.name} เกิน 5 MB`, 'warning');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          appState.tempPhotos[bucket].push({
-            id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            name: file.name,
-            caption: file.name.replace(/\.[^/.]+$/, ''),
-            dataUrl: reader.result
-          });
-          renderPhotoGrid(bucket);
-          showToast(`แนบรูป ${file.name} เรียบร้อยแล้ว`, 'success');
-        };
-        reader.readAsDataURL(file);
-      });
-      event.target.value = '';
-    }
-
-    function renderPhotoGrid(bucket) {
-      const grid = document.getElementById(`${bucket}-photo-grid`);
-      if (!grid) return;
-      const list = appState.tempPhotos[bucket] || [];
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 italic py-2">ยังไม่มีรูปภาพที่แนบไว้</div>`;
-        return;
-      }
-      grid.innerHTML = list.map((p, idx) => `
-        <div class="rounded-xl border border-slate-200 bg-white p-2 space-y-1.5">
-          <div class="relative aspect-video rounded-lg overflow-hidden bg-slate-100">
-            <img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover" />
-            <button type="button" onclick="removePhoto('${bucket}', ${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold">&times;</button>
-          </div>
-          <input type="text" value="${escapeHtml(p.caption)}" onchange="appState.tempPhotos['${bucket}'][${idx}].caption = this.value" placeholder="คำอธิบายใต้ภาพ..." class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs" />
-        </div>
+      tbody.innerHTML = appState.incidents.map(inc => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-4 font-bold text-rose-700">${escapeHtml(inc.docNo)}</td>
+          <td class="py-3.5 px-4">${escapeHtml(inc.type)} • ${escapeHtml(inc.team)}</td>
+          <td class="py-3.5 px-4">${escapeHtml(inc.incidentDate)} / ${escapeHtml(inc.investigationDate)}</td>
+          <td class="py-3.5 px-4 font-medium">${escapeHtml(inc.title)}</td>
+          <td class="py-3.5 px-4 text-center">${(inc.photos || []).length} รูป</td>
+          <td class="py-3.5 px-4 text-right space-x-1">
+            <button onclick="viewOfficialReport('incident', '${inc.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold">รายงาน</button>
+            <button onclick="deleteRecord('incident', '${inc.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold">ลบ</button>
+          </td>
+        </tr>
       `).join('');
     }
 
-    function removePhoto(bucket, idx) {
-      appState.tempPhotos[bucket].splice(idx, 1);
-      renderPhotoGrid(bucket);
-    }
-
-    /**
-     * Delete Confirmation
-     */
-    function promptDelete(kind, id, label) {
+    function deleteRecord(kind, id) {
       appState.pendingDelete = { kind, id };
-      document.getElementById('delete-modal-desc').textContent = `ยืนยันการลบ "${label}" ออกจากระบบใช่หรือไม่`;
+      const desc = document.getElementById('delete-modal-desc');
+      if (desc) desc.textContent = `คุณต้องการลบรายการรหัส ${id} ออกจากระบบใช่หรือไม่?`;
       document.getElementById('delete-modal').classList.remove('hidden');
       document.getElementById('confirm-delete-btn').onclick = () => {
-        if (!appState.pendingDelete) return;
-        const { kind: k, id: targetId } = appState.pendingDelete;
-        if (k === 'status') {
-          appState.statuses = appState.statuses.filter(x => x.id !== targetId);
+        if (kind === 'status') {
+          appState.statuses = appState.statuses.filter(x => x.id !== id);
           saveStore(KEYS.STATUS, appState.statuses);
           renderStatusTable();
-        } else if (k === 'dsi') {
-          appState.dsis = appState.dsis.filter(x => x.id !== targetId);
+        } else if (kind === 'dsi') {
+          appState.dsis = appState.dsis.filter(x => x.id !== id);
           saveStore(KEYS.DSI, appState.dsis);
           renderDsiTable();
-        } else if (k === 'vehicle') {
-          appState.vehicles = appState.vehicles.filter(x => x.id !== targetId);
+        } else if (kind === 'vehicle') {
+          appState.vehicles = appState.vehicles.filter(x => x.id !== id);
           saveStore(KEYS.VEHICLE, appState.vehicles);
           renderVehicleTable();
-        } else if (k === 'incident') {
-          appState.incidents = appState.incidents.filter(x => x.id !== targetId);
+        } else if (kind === 'incident') {
+          appState.incidents = appState.incidents.filter(x => x.id !== id);
           saveStore(KEYS.INCIDENTS, appState.incidents);
           renderIncidentsTable();
-        } else if (k === 'capa') {
-          appState.capas = appState.capas.filter(x => x.id !== targetId);
-          saveStore(KEYS.CAPA, appState.capas);
         }
         closeDeleteModal();
         renderDashboard();
-        showToast('ลบข้อมูลเรียบร้อยแล้ว', 'success');
+        showToast('ลบรายการเรียบร้อยแล้ว', 'info');
       };
     }
 
     function closeDeleteModal() {
-      appState.pendingDelete = null;
       document.getElementById('delete-modal').classList.add('hidden');
     }
 
-    /**
-     * Dashboard KPI, Charts & CAPA Tracker
-     */
-    function toggleCapaStatus(id) {
-      const item = appState.capas.find(c => c.id === id);
-      if (!item) return;
-      item.status = item.status === 'OPEN' ? 'CLOSED' : 'OPEN';
-      saveStore(KEYS.CAPA, appState.capas);
-      renderDashboard();
-      showToast(`อัปเดตสถานะ CAPA เป็น ${item.status}`, 'success');
-    }
-
-    function renderDashboard() {
-      const tFilter = document.getElementById('dash-filter-team')?.value || 'ALL';
-      const cFilter = document.getElementById('dash-filter-customer')?.value || 'ALL';
-
-      const matchFilter = (rec) => {
-        const team = rec.teamType || rec.team || '';
-        const cust = rec.customer || '';
-        if (tFilter !== 'ALL' && team !== tFilter) return false;
-        if (cFilter !== 'ALL' && cust !== cFilter) return false;
-        return true;
-      };
-
-      const filteredStatus = appState.statuses.filter(matchFilter);
-      const filteredDsi = appState.dsis.filter(matchFilter);
-      const filteredVehicles = appState.vehicles.filter(matchFilter);
-      const filteredIncidents = appState.incidents.filter(matchFilter);
-
-      const requiredDays = filteredStatus.filter(s => s.kpiEffect === 'COUNT_AS_REQUIRED').length;
-      const exemptDays = filteredStatus.filter(s => s.kpiEffect === 'EXEMPT').length;
-      const dsiRate = requiredDays > 0 ? Math.min(100, Math.round((filteredDsi.length / requiredDays) * 100)) : (filteredDsi.length > 0 ? 100 : 0);
-      const avgVehicleScore = filteredVehicles.length > 0
-        ? Math.round(filteredVehicles.reduce((acc, v) => acc + (v.score || 0), 0) / filteredVehicles.length)
-        : 100;
-      const openCapas = appState.capas.filter(c => c.status === 'OPEN').length;
-
-      document.getElementById('dashboard-kpi-grid').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-          <div class="text-xs font-semibold text-slate-500">อัตราการส่งตรวจ Daily Safety (DSI)</div>
-          <div class="mt-2 flex items-baseline justify-between">
-            <span class="text-2xl sm:text-3xl font-bold text-blue-700">${dsiRate}%</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">${filteredDsi.length}/${requiredDays || filteredDsi.length} วันปฏิบัติงาน</span>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-          <div class="text-xs font-semibold text-slate-500">คะแนนความพร้อมรถเฉลี่ย (VH-CHK)</div>
-          <div class="mt-2 flex items-baseline justify-between">
-            <span class="text-2xl sm:text-3xl font-bold text-emerald-700">${avgVehicleScore}%</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${filteredVehicles.length} คันที่ตรวจ</span>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-          <div class="text-xs font-semibold text-slate-500">เคสยกเว้น Exempt (ตัดออกจากตัวหาร KPI)</div>
-          <div class="mt-2 flex items-baseline justify-between">
-            <span class="text-2xl sm:text-3xl font-bold text-amber-600">${exemptDays}</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">EXEMPT / DAY-OFF</span>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-          <div class="text-xs font-semibold text-slate-500">Open CAPA / ข้อบกพร่องที่ติดตาม</div>
-          <div class="mt-2 flex items-baseline justify-between">
-            <span class="text-2xl sm:text-3xl font-bold text-rose-600">${openCapas}</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">ทั้งหมด ${appState.capas.length} รายการ</span>
-          </div>
-        </div>
-      `;
-
-      // Render CAPA Tracker Table
-      const capaBody = document.getElementById('capa-tracker-body');
-      if (!appState.capas.length) {
-        capaBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่พบรายการ Defect หรือ CAPA คงค้าง</td></tr>`;
-      } else {
-        capaBody.innerHTML = appState.capas.map(c => {
-          const isOpen = c.status === 'OPEN';
-          return `
-            <tr class="hover:bg-slate-50 align-top">
-              <td class="py-3 px-3 font-bold text-blue-800 whitespace-nowrap">${escapeHtml(c.refNo)}</td>
-              <td class="py-3 px-3 whitespace-nowrap font-medium text-slate-700">${escapeHtml(c.source)}</td>
-              <td class="py-3 px-3 text-slate-600">${escapeHtml(c.teamInfo)}</td>
-              <td class="py-3 px-3 text-slate-800">${escapeHtml(c.detail)}</td>
-              <td class="py-3 px-3 whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${c.level === 'CRITICAL' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(c.level)}</span>
-              </td>
-              <td class="py-3 px-3 whitespace-nowrap">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isOpen ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${escapeHtml(c.status)}</span>
-              </td>
-              <td class="py-3 px-3 text-right whitespace-nowrap">
-                <button onclick="toggleCapaStatus('${c.id}')" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold mr-1">
-                  ${isOpen ? 'ปิด CAPA' : 'เปิดใหม่'}
-                </button>
-                <button onclick="promptDelete('capa', '${c.id}', '${escapeJs(c.refNo)}')" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 font-semibold">ลบ</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      renderDashboardCharts(requiredDays, exemptDays, filteredVehicles, filteredIncidents);
-    }
-
-    function renderDashboardCharts(reqDays, exDays, vehicles, incidents) {
-      if (typeof Chart === 'undefined') return;
-      ['status', 'vehicle', 'fourm'].forEach(k => {
-        if (appState.charts[k]) {
-          appState.charts[k].destroy();
-          appState.charts[k] = null;
-        }
-      });
-
-      appState.charts.status = new Chart(document.getElementById('chart-work-status'), {
-        type: 'doughnut',
-        data: {
-          labels: ['ปฏิบัติงานจริง (KPI Required)', 'งดปฏิบัติงาน/วันหยุด (Exempt)'],
-          datasets: [{ data: [reqDays || 1, exDays], backgroundColor: ['#2563eb', '#f59e0b'] }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
-      });
-
-      const teams = ['CM/NOD', 'OFC', 'B2B', 'PM', 'Rigger', 'Special'];
-      const scores = teams.map(t => {
-        const list = vehicles.filter(v => v.teamType === t);
-        if (!list.length) return 100;
-        return Math.round(list.reduce((s, x) => s + x.score, 0) / list.length);
-      });
-
-      appState.charts.vehicle = new Chart(document.getElementById('chart-vehicle-score'), {
-        type: 'bar',
-        data: {
-          labels: teams,
-          datasets: [{ label: 'Score %', data: scores, backgroundColor: '#10b981', borderRadius: 6 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
-      });
-
-      const fourM = ['Man', 'Machine', 'Media', 'Management'];
-      const mCounts = fourM.map(m => incidents.filter(i => i.fourMCategory === m).length);
-      appState.charts.fourm = new Chart(document.getElementById('chart-4m-capa'), {
-        type: 'bar',
-        data: {
-          labels: fourM,
-          datasets: [{ label: 'จำนวนเหตุการณ์', data: mCounts, backgroundColor: '#4f46e5', borderRadius: 6 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
-      });
-    }
-
-    /**
-     * 6. OFFICIAL REPORT VIEW (INCIDENT, DSI & VEHICLE FORMAL DOCUMENTS)
-     */
-    function openOfficialFor(compoundKey) {
+    function viewOfficialReport(kind, id) {
       switchTab('official');
-      populateOfficialSelector(compoundKey);
+      const sel = document.getElementById('official-record-select');
+      if (sel) {
+        sel.value = `${kind}:${id}`;
+        renderOfficialReport();
+      }
     }
 
-    function populateOfficialSelector(selected = null) {
+    function populateOfficialReportSelect() {
       const sel = document.getElementById('official-record-select');
       if (!sel) return;
-
-      const options = [
-        ...appState.incidents.map(i => ({ val: `inc:${i.id}`, label: `[อุบัติเหตุ/สอบสวน] ${i.docNo} • ${i.title}` })),
-        ...appState.dsis.map(d => ({ val: `dsi:${d.id}`, label: `[ตรวจ DSI ประจำวัน] ${d.docNo} • ทีม ${d.teamCode} (${d.teamType})` })),
-        ...appState.vehicles.map(v => ({ val: `vh:${v.id}`, label: `[ตรวจสภาพรถ VH-CHK] ${v.docNo} • ${v.plate} (Score ${v.score}%)` }))
+      const opts = [
+        ...appState.dsis.map(d => `<option value="dsi:${d.id}">[DSI] ${escapeHtml(d.docNo)} - ${escapeHtml(d.teamCode)} (${escapeHtml(d.date)})</option>`),
+        ...appState.vehicles.map(v => `<option value="vehicle:${v.id}">[VEHICLE] ${escapeHtml(v.docNo)} - ${escapeHtml(v.plate)} (${escapeHtml(v.date)})</option>`),
+        ...appState.incidents.map(i => `<option value="incident:${i.id}">[INCIDENT] ${escapeHtml(i.docNo)} - ${escapeHtml(i.title)}</option>`)
       ];
-
-      if (!options.length) {
-        sel.innerHTML = `<option value="">ไม่มีข้อมูลในระบบ</option>`;
-        return;
-      }
-
-      sel.innerHTML = options.map(o => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');
-      if (selected && options.some(o => o.val === selected)) sel.value = selected;
+      sel.innerHTML = opts.length ? opts.join('') : '<option value="">-- ยังไม่มีเอกสารสำหรับแสดงรายงาน --</option>';
       renderOfficialReport();
     }
 
     function renderOfficialReport() {
-      const val = document.getElementById('official-record-select')?.value || '';
       const container = document.getElementById('official-report-container');
-      if (!val || !container) return;
-
+      const val = document.getElementById('official-record-select')?.value || '';
+      if (!container || !val) {
+        if (container) container.innerHTML = '<div class="py-12 text-center text-slate-400 text-sm">กรุณาบันทึกรายการตรวจ DSI, ตรวจรถ หรืออุบัติเหตุ เพื่อแสดงแบบฟอร์มรายงานทางการ</div>';
+        return;
+      }
       const [kind, id] = val.split(':');
-      const headerHtml = (docNo, docTitle) => `
-        <div class="border-b-2 border-blue-900 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <div class="w-12 h-12 rounded-xl bg-blue-900 text-white flex items-center justify-center font-bold text-lg shrink-0">PS</div>
-            <div>
-              <h2 class="text-lg sm:text-xl font-bold text-blue-950">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด</h2>
-              <p class="text-xs text-slate-600">POONSUB TELECOM SALES AND SERVICES CO., LTD. • PS-SMS (ISO 45001)</p>
-            </div>
-          </div>
-          <div class="border border-blue-200 bg-blue-50/70 rounded-xl px-3.5 py-2 text-left sm:text-right">
-            <div class="text-[11px] font-semibold text-blue-800">เลขที่เอกสารอ้างอิง</div>
-            <div class="text-xs sm:text-sm font-bold text-blue-950">${escapeHtml(docNo)}</div>
-          </div>
-        </div>
-        <div class="text-center mb-5">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 underline underline-offset-4">${escapeHtml(docTitle)}</h1>
-        </div>
-      `;
-
-      const photosSection = (photos) => {
-        if (!photos || !photos.length) return `<p class="text-xs text-slate-500 italic">ไม่มีรูปภาพแนบในเอกสารนี้</p>`;
-        return `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
-            ${photos.map((p, idx) => `
-              <figure class="border border-slate-300 rounded-xl overflow-hidden bg-white page-break-avoid">
-                <div class="aspect-video bg-slate-50 flex items-center justify-center">
-                  <img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-contain" />
-                </div>
-                <figcaption class="px-3 py-2 text-xs text-slate-700 border-t border-slate-200">
-                  <strong>รูปที่ ${idx + 1}:</strong> ${escapeHtml(p.caption || p.name)}
-                </figcaption>
-              </figure>
-            `).join('')}
-          </div>
-        `;
-      };
-
-      if (kind === 'inc') {
-        const i = appState.incidents.find(x => x.id === id);
-        if (!i) return;
-        container.innerHTML = `
-          ${headerHtml(i.docNo, 'รายงานเหตุการณ์และการสอบสวนหาสาเหตุ (INCIDENT & 4M INVESTIGATION REPORT)')}
-          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 mb-5">
-            <tbody>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 w-1/4">วันที่เกิดเหตุ</td>
-                <td class="border border-slate-300 px-3 py-2 w-1/4">${escapeHtml(i.incidentDate)}</td>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 w-1/4">วันที่สอบสวน</td>
-                <td class="border border-slate-300 px-3 py-2 w-1/4">${escapeHtml(i.investigationDate)}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">ประเภทเหตุการณ์</td>
-                <td class="border border-slate-300 px-3 py-2">${escapeHtml(i.type)}</td>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">ทีม / ลูกค้า</td>
-                <td class="border border-slate-300 px-3 py-2">${escapeHtml(i.team)} • ${escapeHtml(i.customer || '-')}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">สถานที่ / GPS</td>
-                <td colspan="3" class="border border-slate-300 px-3 py-2">${escapeHtml(i.location)}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 align-top">รายละเอียดเหตุการณ์</td>
-                <td colspan="3" class="border border-slate-300 px-3 py-2 whitespace-pre-line"><strong>${escapeHtml(i.title)}</strong>\n${escapeHtml(i.description)}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">สาเหตุหลัก 4M</td>
-                <td class="border border-slate-300 px-3 py-2 font-bold text-indigo-900">${escapeHtml(i.fourMCategory)}</td>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">สถานะ CAPA</td>
-                <td class="border border-slate-300 px-3 py-2 font-bold">${escapeHtml(i.capaStatus)}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 align-top">สาเหตุรากเหง้า (Root Cause)</td>
-                <td colspan="3" class="border border-slate-300 px-3 py-2 whitespace-pre-line">${escapeHtml(i.rootCause || '-')}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 align-top">มาตรการแก้ไขป้องกัน (CAPA)</td>
-                <td colspan="3" class="border border-slate-300 px-3 py-2 whitespace-pre-line">${escapeHtml(i.capaAction || '-')}</td>
-              </tr>
-            </tbody>
-          </table>
-          <h3 class="text-xs sm:text-sm font-bold text-blue-900 bg-slate-100 px-3 py-1.5 rounded-lg border-l-4 border-blue-800 mb-2">รูปภาพหลักฐานประกอบรายงาน</h3>
-          ${photosSection(i.photos)}
-        `;
-      } else if (kind === 'dsi') {
+      let title = 'รายงานความปลอดภัยทางการ';
+      let bodyHtml = '';
+      if (kind === 'dsi') {
         const d = appState.dsis.find(x => x.id === id);
         if (!d) return;
-        container.innerHTML = `
-          ${headerHtml(d.docNo, 'รายงานการตรวจความปลอดภัยประจำวัน (DAILY SAFETY INSPECTION - DSI)')}
-          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 mb-5">
-            <tbody>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 w-1/4">วันที่ตรวจ</td>
-                <td class="border border-slate-300 px-3 py-2">${escapeHtml(d.date)}</td>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 w-1/4">ทีมงาน / ลูกค้า</td>
-                <td class="border border-slate-300 px-3 py-2">${escapeHtml(d.teamCode)} (${escapeHtml(d.teamType)} • ${escapeHtml(d.customer)})</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">กฎการใช้บันได</td>
-                <td class="border border-slate-300 px-3 py-2 font-bold text-blue-900">${escapeHtml(d.ladderRule)}</td>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">ผลการตรวจรวม</td>
-                <td class="border border-slate-300 px-3 py-2 font-bold">${escapeHtml(d.overallResult)}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">สถานที่ / GPS</td>
-                <td colspan="3" class="border border-slate-300 px-3 py-2">${escapeHtml(d.site)} (GPS: ${escapeHtml(d.gps)})</td>
-              </tr>
-            </tbody>
-          </table>
-          <table class="w-full text-xs border-collapse border border-slate-300 mb-5">
-            <thead>
-              <tr class="bg-slate-100">
-                <th class="border border-slate-300 px-2.5 py-2 text-left">รหัส</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-left">หมวดการตรวจ</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-center">ระดับ</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-center">ผลตรวจ</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-left">บันทึก</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(d.items || []).map(it => `
-                <tr>
-                  <td class="border border-slate-300 px-2.5 py-1.5 font-bold">${escapeHtml(it.code)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5">${escapeHtml(it.title)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5 text-center">${escapeHtml(it.level)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5 text-center font-bold">${escapeHtml(it.status)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5">${escapeHtml(it.note || '-')}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-          <h3 class="text-xs sm:text-sm font-bold text-blue-900 bg-slate-100 px-3 py-1.5 rounded-lg border-l-4 border-blue-800 mb-2">รูปภาพหลักฐานประกอบการตรวจ DSI</h3>
-          ${photosSection(d.photos)}
-        `;
-      } else if (kind === 'vh') {
+        title = `รายงานการตรวจความปลอดภัยประจำวัน (${d.docNo})`;
+        bodyHtml = `<p><strong>วันที่:</strong> ${escapeHtml(d.date)} | <strong>ทีม:</strong> ${escapeHtml(d.teamCode)} (${escapeHtml(d.teamType)})</p><p><strong>สถานที่:</strong> ${escapeHtml(d.site)} | <strong>GPS:</strong> ${escapeHtml(d.gps)}</p><p><strong>ผลการประเมิน:</strong> ${escapeHtml(d.overallResult)}</p>`;
+      } else if (kind === 'vehicle') {
         const v = appState.vehicles.find(x => x.id === id);
         if (!v) return;
-        container.innerHTML = `
-          ${headerHtml(v.docNo, 'รายงานการตรวจสภาพรถยนต์และอุปกรณ์มาตรฐานงานโทรคมนาคม (VH-CHK-01 ถึง VH-CHK-15)')}
-          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 mb-5">
-            <tbody>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 w-1/4">ทะเบียนรถ</td>
-                <td class="border border-slate-300 px-3 py-2 font-bold">${escapeHtml(v.plate)}</td>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50 w-1/4">โหมดการตรวจ / วันที่</td>
-                <td class="border border-slate-300 px-3 py-2">${escapeHtml(v.mode)} • ${escapeHtml(v.date)}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">ทีม / ประเภท / ลูกค้า</td>
-                <td class="border border-slate-300 px-3 py-2">${escapeHtml(v.teamCode)} (${escapeHtml(v.teamType)} • ${escapeHtml(v.customer)})</td>
-                <td class="border border-slate-300 px-3 py-2 font-semibold bg-slate-50">คะแนนความพร้อม (Score)</td>
-                <td class="border border-slate-300 px-3 py-2 font-bold text-blue-900">${v.score}% (Defect: ${(v.defects || []).length} รายการ)</td>
-              </tr>
-            </tbody>
-          </table>
-          <table class="w-full text-xs border-collapse border border-slate-300 mb-5">
-            <thead>
-              <tr class="bg-slate-100">
-                <th class="border border-slate-300 px-2.5 py-2 text-left">รหัส</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-left">รายการตรวจมาตรฐาน</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-center">ระดับ</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-center">ผลตรวจ</th>
-                <th class="border border-slate-300 px-2.5 py-2 text-left">หมายเหตุ</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(v.items || []).map(it => `
-                <tr>
-                  <td class="border border-slate-300 px-2.5 py-1.5 font-bold">${escapeHtml(it.code)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5">${escapeHtml(it.title)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5 text-center">${escapeHtml(it.level)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5 text-center font-bold">${escapeHtml(it.status)}</td>
-                  <td class="border border-slate-300 px-2.5 py-1.5">${escapeHtml(it.remark || '-')}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-          <h3 class="text-xs sm:text-sm font-bold text-blue-900 bg-slate-100 px-3 py-1.5 rounded-lg border-l-4 border-blue-800 mb-2">รูปภาพหลักฐานสภาพรถและอุปกรณ์</h3>
-          ${photosSection(v.photos)}
-        `;
+        title = `รายงานการตรวจสภาพยานพาหนะ (${v.docNo})`;
+        bodyHtml = `<p><strong>วันที่:</strong> ${escapeHtml(v.date)} | <strong>โหมด:</strong> ${escapeHtml(v.mode)} | <strong>ทะเบียน:</strong> ${escapeHtml(v.plate)}</p><p><strong>ทีม:</strong> ${escapeHtml(v.teamCode)} | <strong>คะแนนความพร้อม:</strong> ${v.score}%</p>`;
+      } else if (kind === 'incident') {
+        const inc = appState.incidents.find(x => x.id === id);
+        if (!inc) return;
+        title = `รายงานการสอบสวนอุบัติเหตุ / Near Miss (${inc.docNo})`;
+        bodyHtml = `<p><strong>วันที่เกิดเหตุ:</strong> ${escapeHtml(inc.incidentDate)} | <strong>วันที่สอบสวน:</strong> ${escapeHtml(inc.investigationDate)}</p><p><strong>หัวข้อ:</strong> ${escapeHtml(inc.title)}</p><p><strong>รายละเอียด:</strong> ${escapeHtml(inc.description)}</p><p><strong>มาตรการ CAPA:</strong> ${escapeHtml(inc.capaAction)}</p>`;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-4 text-xs sm:text-sm">
+          <div class="border-b-2 border-slate-900 pb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด</h2>
+            <p class="text-xs text-slate-600">ระบบบริหารจัดการความปลอดภัยในการทำงาน (PS-SMS ISO 45001)</p>
+          </div>
+          <h3 class="text-base font-bold text-blue-900">${escapeHtml(title)}</h3>
+          <div class="space-y-2 leading-relaxed">${bodyHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderMasterRulesReference() {
+      const stBody = document.getElementById('ref-status-table');
+      if (stBody) {
+        stBody.innerHTML = WORK_STATUS_MASTER.map(s => `
+          <tr>
+            <td class="border border-slate-200 px-3 py-2 font-bold">${s.code}</td>
+            <td class="border border-slate-200 px-3 py-2">${s.title}</td>
+            <td class="border border-slate-200 px-3 py-2 font-semibold">${s.kpiEffect}</td>
+            <td class="border border-slate-200 px-3 py-2 text-center">${s.priority}</td>
+            <td class="border border-slate-200 px-3 py-2">${s.ruleText}</td>
+          </tr>
+        `).join('');
+      }
+      const ldBody = document.getElementById('ref-ladder-table');
+      if (ldBody) {
+        ldBody.innerHTML = Object.entries(LADDER_RULES).map(([team, info]) => `
+          <tr>
+            <td class="border border-slate-200 px-3 py-2 font-bold">${team}</td>
+            <td class="border border-slate-200 px-3 py-2 font-semibold">${info.type}</td>
+            <td class="border border-slate-200 px-3 py-2">${info.detail}</td>
+          </tr>
+        `).join('');
+      }
+      const vhBody = document.getElementById('ref-vehicle-table');
+      if (vhBody) {
+        vhBody.innerHTML = VEHICLE_CHECKLIST_MASTER.map(v => `
+          <tr>
+            <td class="border border-slate-200 px-3 py-2 font-mono font-bold">${v.code}</td>
+            <td class="border border-slate-200 px-3 py-2">${v.catName}</td>
+            <td class="border border-slate-200 px-3 py-2">${v.title}</td>
+            <td class="border border-slate-200 px-3 py-2 font-bold">${v.level}</td>
+            <td class="border border-slate-200 px-3 py-2">${v.onlineExempt ? 'ข้ามอัตโนมัติในโหมด ONLINE_RANDOM' : 'บังคับตรวจทุกโหมด'}</td>
+          </tr>
+        `).join('');
       }
     }
 
-    /**
-     * 7. MASTER RULES REFERENCE & CSV EXPORT
-     */
-    function renderMasterRulesReference() {
-      document.getElementById('ref-status-table').innerHTML = WORK_STATUS_MASTER.map(s => `
-        <tr>
-          <td class="border border-slate-200 px-3 py-2 font-bold text-blue-900 whitespace-nowrap">${escapeHtml(s.code)}</td>
-          <td class="border border-slate-200 px-3 py-2">${escapeHtml(s.title)}</td>
-          <td class="border border-slate-200 px-3 py-2 font-semibold">${escapeHtml(s.kpiEffect)}</td>
-          <td class="border border-slate-200 px-3 py-2">ระดับ ${s.priority}</td>
-          <td class="border border-slate-200 px-3 py-2">${escapeHtml(s.ruleText)}</td>
-        </tr>
-      `).join('');
+    function renderDashboard() {
+      const kpiGrid = document.getElementById('dashboard-kpi-grid');
+      if (kpiGrid) {
+        const requiredCount = appState.statuses.filter(s => s.kpiEffect === 'COUNT_AS_REQUIRED').length;
+        const avgVhScore = appState.vehicles.length
+          ? Math.round(appState.vehicles.reduce((sum, v) => sum + Number(v.score || 0), 0) / appState.vehicles.length)
+          : 100;
+        const openCapas = appState.vehicles.reduce((sum, v) => sum + (v.defects || []).length, 0) +
+          appState.incidents.filter(i => !String(i.capaStatus).includes('Closed')).length;
 
-      document.getElementById('ref-ladder-table').innerHTML = Object.entries(LADDER_RULES).map(([team, rule]) => `
-        <tr>
-          <td class="border border-slate-200 px-3 py-2 font-bold text-blue-900">${escapeHtml(team)}</td>
-          <td class="border border-slate-200 px-3 py-2 font-semibold">${escapeHtml(rule.type)}</td>
-          <td class="border border-slate-200 px-3 py-2">${escapeHtml(rule.detail)}</td>
-        </tr>
-      `).join('');
-
-      document.getElementById('ref-vehicle-table').innerHTML = VEHICLE_CHECKLIST_MASTER.map(v => {
-        const teamCond = v.teamFilter === 'ALL' ? 'ทุกทีม' : v.teamFilter.join(', ');
-        const custCond = v.custFilter === 'ALL' ? 'ทุกลูกค้า' : v.custFilter.join(', ');
-        const onlineCond = v.onlineExempt ? 'ยกเว้นในโหมด ONLINE_RANDOM (ACTUAL_WORK)' : 'ตรวจทุกโหมด';
-        return `
-          <tr>
-            <td class="border border-slate-200 px-3 py-2 font-bold text-blue-900 whitespace-nowrap">${escapeHtml(v.code)}</td>
-            <td class="border border-slate-200 px-3 py-2 whitespace-nowrap">${escapeHtml(v.catName)}</td>
-            <td class="border border-slate-200 px-3 py-2">${escapeHtml(v.title)}</td>
-            <td class="border border-slate-200 px-3 py-2 font-bold">${escapeHtml(v.level)}</td>
-            <td class="border border-slate-200 px-3 py-2">${escapeHtml(teamCond)} • ${escapeHtml(custCond)} • ${escapeHtml(onlineCond)}</td>
-          </tr>
+        kpiGrid.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">ตัวหาร KPI ปฏิบัติงานหน้างาน</div>
+            <div class="text-2xl font-bold text-blue-800 mt-1">${requiredCount} วัน-ทีม</div>
+            <div class="text-[11px] text-slate-500 mt-1">ตัดสถานะ EXEMPT / DAY-OFF แล้ว</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">ตรวจ Safety รายวัน (DSI)</div>
+            <div class="text-2xl font-bold text-emerald-700 mt-1">${appState.dsis.length} ครั้ง</div>
+            <div class="text-[11px] text-slate-500 mt-1">บันทึกครบตามกฎบันไดแต่ละทีม</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">คะแนนความพร้อมรถเฉลี่ย</div>
+            <div class="text-2xl font-bold text-indigo-700 mt-1">${avgVhScore}%</div>
+            <div class="text-[11px] text-slate-500 mt-1">ตรวจแล้วทั้งหมด ${appState.vehicles.length} คัน</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">CAPA รอแก้ไข / อุบัติเหตุ</div>
+            <div class="text-2xl font-bold text-rose-700 mt-1">${openCapas} รายการ</div>
+            <div class="text-[11px] text-slate-500 mt-1">เหตุการณ์ทั้งหมด ${appState.incidents.length} เรื่อง</div>
+          </div>
         `;
-      }).join('');
+      }
+
+      const capaBody = document.getElementById('capa-tracker-body');
+      if (capaBody) {
+        const rows = [];
+        appState.vehicles.forEach(v => {
+          (v.defects || []).forEach(df => {
+            rows.push(`
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-blue-800">${escapeHtml(v.docNo)}</td>
+                <td class="py-2.5 px-3">ตรวจรถ (${escapeHtml(v.plate)})</td>
+                <td class="py-2.5 px-3">${escapeHtml(v.teamCode)} / ${escapeHtml(v.customer)}</td>
+                <td class="py-2.5 px-3">${escapeHtml(df.code)}: ${escapeHtml(df.remark || df.title)}</td>
+                <td class="py-2.5 px-3 font-bold text-rose-700">${escapeHtml(df.level)}</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">OPEN</span></td>
+                <td class="py-2.5 px-3 text-right"><button onclick="viewOfficialReport('vehicle', '${v.id}')" class="text-blue-700 font-semibold hover:underline">ดูรายงาน</button></td>
+              </tr>
+            `);
+          });
+        });
+        appState.incidents.forEach(inc => {
+          rows.push(`
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-rose-700">${escapeHtml(inc.docNo)}</td>
+              <td class="py-2.5 px-3">${escapeHtml(inc.type)}</td>
+              <td class="py-2.5 px-3">${escapeHtml(inc.team)} / ${escapeHtml(inc.customer)}</td>
+              <td class="py-2.5 px-3">${escapeHtml(inc.title)} • ${escapeHtml(inc.capaAction)}</td>
+              <td class="py-2.5 px-3 font-bold text-indigo-700">${escapeHtml(inc.fourMCategory)}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">${escapeHtml(inc.capaStatus)}</span></td>
+              <td class="py-2.5 px-3 text-right"><button onclick="viewOfficialReport('incident', '${inc.id}')" class="text-blue-700 font-semibold hover:underline">ดูรายงาน</button></td>
+            </tr>
+          `);
+        });
+        capaBody.innerHTML = rows.length
+          ? rows.join('')
+          : '<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่พบข้อบกพร่องค้างแก้ไข (Zero Open CAPA)</td></tr>';
+      }
     }
 
     function exportAllToCsv() {
-      const lines = [
-        ['Record_Type', 'Doc_No', 'Date', 'Team_Code', 'Team_Type', 'Customer', 'Status_or_Score', 'Details']
-      ];
-
-      appState.statuses.forEach(s => {
-        lines.push(['DAILY_STATUS', s.code, s.date, s.teamCode, s.teamType, s.customer, s.kpiEffect, `${s.gps} | ${s.note}`]);
-      });
-      appState.dsis.forEach(d => {
-        lines.push(['DSI_INSPECTION', d.docNo, d.date, d.teamCode, d.teamType, d.customer, d.overallResult, `${d.site} | บันได: ${d.ladderRule}`]);
-      });
-      appState.vehicles.forEach(v => {
-        lines.push(['VEHICLE_INSPECTION', v.docNo, v.date, v.teamCode, v.teamType, v.customer, `${v.score}%`, `ทะเบียน ${v.plate} (${v.mode})`]);
-      });
-      appState.incidents.forEach(i => {
-        lines.push(['INCIDENT_INVESTIGATION', i.docNo, `${i.incidentDate} / ${i.investigationDate}`, i.team, i.team, i.customer || '-', i.capaStatus, `${i.title} | 4M: ${i.fourMCategory}`]);
-      });
-
-      const csvContent = '\uFEFF' + lines.map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const lines = ['Type,DocNo,Date,TeamCode,TeamType,Customer,Summary'];
+      appState.statuses.forEach(s => lines.push(`STATUS,${s.id},${s.date},${s.teamCode},${s.teamType},${s.customer},"${s.code} ${s.note}"`));
+      appState.dsis.forEach(d => lines.push(`DSI,${d.docNo},${d.date},${d.teamCode},${d.teamType},${d.customer},"${d.overallResult} ${d.site}"`));
+      appState.vehicles.forEach(v => lines.push(`VEHICLE,${v.docNo},${v.date},${v.teamCode},${v.teamType},${v.customer},"Score ${v.score}% Plate ${v.plate}"`));
+      appState.incidents.forEach(i => lines.push(`INCIDENT,${i.docNo},${i.incidentDate},${i.team},${i.team},${i.customer},"${i.title}"`));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `PS-SMS-Report-${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
+      a.download = `PS-SMS-Export-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      a.remove();
       URL.revokeObjectURL(url);
-      showToast('ส่งออกไฟล์ CSV/Excel เรียบร้อยแล้ว', 'success');
-    }
-
-    /**
-     * Escaping Utilities
-     */
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeJs(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       loadAllData();
-      syncWithGoogleSheets(false);
-      lucide.createIcons();
     });
   </script>
 </body>
