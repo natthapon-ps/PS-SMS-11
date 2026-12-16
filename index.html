@@ -1225,101 +1225,133 @@
       updateSyncBadge('syncing');
       try {
         const sep = API_URL.includes('?') ? '&' : '?';
-        const res = await fetch(`${API_URL}${sep}refresh=1`);
+        const res = await fetch(`${API_URL}${sep}mode=batch&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
         const payload = await res.json();
-        if (payload && payload.status === 'success' && payload.data) {
-          const remote = payload.data;
-          if (Array.isArray(remote.Team_Master) && remote.Team_Master.length > 0) {
-            appState.masterTeams = remote.Team_Master;
-            populateHeaderTeamSwitcher();
-          }
-          if (Array.isArray(remote.Daily_Safety_Inspection_Log) && remote.Daily_Safety_Inspection_Log.length > 0) {
-            appState.dsis = remote.Daily_Safety_Inspection_Log.map((r, idx) => ({
-              id: r.Daily_Inspect_ID || `dsi-sheet-${idx}`,
-              docNo: r.Daily_Inspect_ID || `PS-DSI-${idx + 1}`,
-              date: r.Inspect_Date || new Date().toISOString().slice(0, 10),
-              teamCode: r.Team_Code || '-',
-              teamType: r.Team_Type || 'CM/NOD',
-              customer: r.Client_Project || 'BBTEC',
-              gps: r.GPS_Location || '-',
-              site: r.Mission_Note || '-',
-              inspector: r.Inspector_Name || '-',
-              ladderRule: LADDER_RULES[r.Team_Type]?.type || 'มาตรฐาน',
-              overallResult: r.Overall_Result || 'PASS',
-              items: [],
-              photos: []
-            }));
-            saveStore(KEYS.DSI, appState.dsis);
-          }
-          if (Array.isArray(remote.Vehicle_Inspection_Log) && remote.Vehicle_Inspection_Log.length > 0) {
-            appState.vehicles = remote.Vehicle_Inspection_Log.map((v, idx) => ({
-              id: v.Inspect_ID || `vh-sheet-${idx}`,
-              docNo: v.Inspect_ID || `PS-VH-${idx + 1}`,
-              mode: v.Inspection_Mode || 'MONTHLY',
-              date: v.Inspect_Date || new Date().toISOString().slice(0, 10),
-              teamCode: v.Team_Code || '-',
-              teamType: v.Team_Type || 'CM/NOD',
-              customer: v.Client_Project || 'BBTEC',
-              plate: v.License_Plate || '-',
-              inspector: v.Inspector_Name || '-',
-              gps: v.GPS_Location || '-',
-              score: Number(v.Score_Percent || 100),
-              defects: v.Defect_Detail ? [{ code: 'DEFECT', title: v.Defect_Detail, level: 'MAJOR', remark: v.Defect_Detail }] : [],
-              items: [],
-              photos: []
-            }));
-            saveStore(KEYS.VEHICLE, appState.vehicles);
-          }
-          if (Array.isArray(remote.App_Incidents) && remote.App_Incidents.length > 0) {
-            appState.incidents = remote.App_Incidents.map((inc, idx) => ({
-              id: inc.Incident_ID || `inc-sheet-${idx}`,
-              docNo: inc.Incident_ID || `PS-INC-${idx + 1}`,
-              incidentDate: inc.Incident_Date || '',
-              investigationDate: inc.Investigation_Date || inc.Incident_Date || '',
-              type: inc.Incident_Type || 'Near Miss',
-              team: inc.Team_Type || inc.Team_Code || 'CM/NOD',
-              customer: 'BBTEC',
-              title: inc.Incident_Description || '-',
-              location: inc.Location_Name || '-',
-              description: inc.Incident_Description || '-',
-              fourMCategory: inc.Root_Cause || 'Man',
-              capaStatus: inc.Status || 'กำลังดำเนินการ (In Progress)',
-              rootCause: inc.Root_Cause || '-',
-              capaAction: inc.Preventive_Measure || '-',
-              photos: []
-            }));
-            saveStore(KEYS.INCIDENTS, appState.incidents);
-          }
 
-          updateSyncBadge('connected');
-          renderDashboard();
-          renderStatusTable();
-          renderDsiTable();
-          renderVehicleTable();
-          renderIncidentsTable();
-          if (notify) showToast('เชื่อมต่อและซิงค์ข้อมูลจาก Google Sheets สำเร็จ', 'success');
-        } else {
-          throw new Error(payload?.message || 'ไม่สามารถอ่านข้อมูลได้');
+        // รองรับทั้งโครงสร้าง Code.gs v2.0 (status: 'ok') และโครงสร้างเดิม (status: 'success')
+        const isOk = payload && (payload.status === 'ok' || payload.status === 'success');
+        if (!isOk) {
+          throw new Error(payload?.message || 'รูปแบบข้อมูลตอบกลับไม่ถูกต้อง');
+        }
+
+        const masterTeams = payload.master?.teams || payload.data?.Team_Master || [];
+        const dailyLogs = payload.appData?.dailyInspection || payload.data?.Daily_Safety_Inspection_Log || [];
+        const vehicleLogs = payload.appData?.vehicleInspection || payload.data?.Vehicle_Inspection_Log || [];
+        const incidentLogs = payload.appData?.incidents || payload.data?.App_Incidents || [];
+        const capaLogs = payload.appData?.capa || payload.data?.App_CAPA || [];
+
+        if (Array.isArray(masterTeams) && masterTeams.length > 0) {
+          appState.masterTeams = masterTeams;
+          populateHeaderTeamSwitcher();
+        }
+
+        if (Array.isArray(dailyLogs) && dailyLogs.length > 0) {
+          appState.dsis = dailyLogs.slice().reverse().map((r, idx) => ({
+            id: r.Daily_Inspect_ID || `dsi-sheet-${idx}`,
+            docNo: r.Daily_Inspect_ID || `PS-DSI-${idx + 1}`,
+            date: String(r.Inspect_Date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+            teamCode: r.Team_Code || '-',
+            teamType: r.Team_Type || 'CM/NOD',
+            customer: r.Client_Project || 'BBTEC',
+            gps: r.GPS_Location || '-',
+            site: r.Mission_Note || '-',
+            inspector: r.Inspector_Name || '-',
+            ladderRule: LADDER_RULES[r.Team_Type]?.type || 'มาตรฐาน',
+            overallResult: r.Overall_Result || 'PASS',
+            items: [],
+            photos: []
+          }));
+          saveStore(KEYS.DSI, appState.dsis);
+        }
+
+        if (Array.isArray(vehicleLogs) && vehicleLogs.length > 0) {
+          appState.vehicles = vehicleLogs.slice().reverse().map((v, idx) => ({
+            id: v.Inspect_ID || `vh-sheet-${idx}`,
+            docNo: v.Inspect_ID || `PS-VH-${idx + 1}`,
+            mode: v.Inspection_Mode || 'MONTHLY',
+            date: String(v.Inspect_Date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+            teamCode: v.Team_Code || '-',
+            teamType: v.Team_Type || 'CM/NOD',
+            customer: v.Client_Project || 'BBTEC',
+            plate: v.License_Plate || '-',
+            inspector: v.Inspector_Name || '-',
+            gps: v.GPS_Location || '-',
+            score: Number(v.Score_Percent || 100),
+            defects: v.Defect_Detail ? [{ code: 'DEFECT', title: v.Defect_Detail, level: 'MAJOR', remark: v.Defect_Detail }] : [],
+            items: [],
+            photos: []
+          }));
+          saveStore(KEYS.VEHICLE, appState.vehicles);
+        }
+
+        if (Array.isArray(incidentLogs) && incidentLogs.length > 0) {
+          appState.incidents = incidentLogs.slice().reverse().map((inc, idx) => ({
+            id: inc.Incident_ID || `inc-sheet-${idx}`,
+            docNo: inc.Incident_ID || `PS-INC-${idx + 1}`,
+            incidentDate: String(inc.Incident_Date || '').slice(0, 10),
+            investigationDate: String(inc.Investigation_Date || inc.Incident_Date || '').slice(0, 10),
+            type: inc.Incident_Type || 'Near Miss',
+            team: inc.Team_Type || inc.Team_Code || 'CM/NOD',
+            customer: inc.Client_Project || 'BBTEC',
+            title: inc.Incident_Description || '-',
+            location: inc.Location_GPS || inc.Location_Name || '-',
+            description: inc.Incident_Description || '-',
+            fourMCategory: inc.Root_Cause || 'Man',
+            capaStatus: inc.Status || 'กำลังดำเนินการ (In Progress)',
+            rootCause: inc.Root_Cause || '-',
+            capaAction: inc.Immediate_Action || inc.Preventive_Measure || '-',
+            photos: []
+          }));
+          saveStore(KEYS.INCIDENTS, appState.incidents);
+        }
+
+        if (Array.isArray(capaLogs)) {
+          appState.capas = capaLogs;
+          saveStore(KEYS.CAPA, appState.capas);
+        }
+
+        updateSyncBadge('connected');
+        renderDashboard();
+        renderStatusTable();
+        renderDsiTable();
+        renderVehicleTable();
+        renderIncidentsTable();
+        if (notify) {
+          showToast(`ซิงค์สำเร็จ! โหลดข้อมูลทีม ${masterTeams.length} ทีม, DSI ${dailyLogs.length} รายการ, รถ ${vehicleLogs.length} คัน`, 'success');
         }
       } catch (err) {
+        console.error('Google Sheets Sync Error:', err);
         updateSyncBadge('error');
-        if (notify) showToast('เชื่อมต่อ Google Sheets ไม่สำเร็จ กรุณาตรวจสอบลิงก์และสิทธิ์ Deploy', 'error');
+        if (notify) {
+          showToast(`ซิงค์ไม่สำเร็จ: ${err.message || 'ตรวจสอบสิทธิ์ Deploy เป็น Anyone (ทุกคน)'}`, 'error');
+        }
       }
     }
 
     async function pushRecordToGoogleSheet(sheetName, record, imageUploads = {}, refPrefix = '') {
       if (!API_URL || !API_URL.startsWith('http')) return;
       try {
-        await fetch(API_URL, {
+        // ส่งตรงตามรูปแบบ Code.gs v2.0 (action: 'create', sheet: sheetName, data: record)
+        // และใช้ text/plain เพื่อหลีกเลี่ยง CORS Preflight (OPTIONS) ของ Google Apps Script
+        const res = await fetch(API_URL, {
           method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
           body: JSON.stringify({
-            action: 'append',
-            sheetName,
-            record,
-            imageUploads,
-            refPrefix
+            action: 'create',
+            sheet: sheetName,
+            data: record
           })
         });
+        const result = await res.json();
+        if (result && result.status === 'error') {
+          showToast(`บันทึก Google Sheet แจ้งเตือน: ${result.message}`, 'warning');
+        }
       } catch (err) {
         console.warn('Sheet sync post warning:', err);
       }
