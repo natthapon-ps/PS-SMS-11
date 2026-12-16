@@ -228,7 +228,7 @@
   </header>
 
   <!-- #8 BREADCRUMBS & #26 FILTER CHIPS BAR (MULTI-SELECT & INTERACTIVE FILTERS) -->
-  <section class="glass-panel border-b border-slate-200/80 shadow-xs no-print">
+  <section class="glass-panel border-b border-slate-200/80 shadow-xs no-print relative z-30">
     <div class="fluid-container py-2.5 space-y-2">
       <!-- Breadcrumb บอกตำแหน่งหน้าปัจจุบัน -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
@@ -251,7 +251,7 @@
       </div>
 
       <!-- Multi-Select Custom Dropdown Filters -->
-      <div class="flex flex-wrap items-center gap-2 text-xs pt-1.5 border-t border-slate-100 relative">
+      <div class="flex flex-wrap items-center gap-2 text-xs pt-1.5 border-t border-slate-100 relative z-30">
         <span class="font-bold text-slate-700 mr-1">🎛️ ตัวกรองหลายตัวเลือก:</span>
 
         <!-- Multi-Select: ปี -->
@@ -259,7 +259,7 @@
           <button type="button" onclick="toggleMultiDropdown('ms-year')" id="btn-ms-year" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
             <span>📅 ปี: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
           </button>
-          <div id="ms-year" class="hidden absolute left-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+          <div id="ms-year" class="hidden absolute left-0 mt-1.5 w-44 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 z-[100] space-y-1 max-h-60 overflow-y-auto"></div>
         </div>
 
         <!-- Multi-Select: เดือน -->
@@ -267,7 +267,7 @@
           <button type="button" onclick="toggleMultiDropdown('ms-month')" id="btn-ms-month" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
             <span>🗓️ เดือน: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
           </button>
-          <div id="ms-month" class="hidden absolute left-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+          <div id="ms-month" class="hidden absolute left-0 mt-1.5 w-48 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 z-[100] space-y-1 max-h-60 overflow-y-auto"></div>
         </div>
 
         <!-- Multi-Select: จังหวัด/พื้นที่ -->
@@ -275,7 +275,7 @@
           <button type="button" onclick="toggleMultiDropdown('ms-location')" id="btn-ms-location" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
             <span>📍 พื้นที่: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
           </button>
-          <div id="ms-location" class="hidden absolute left-0 mt-1 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+          <div id="ms-location" class="hidden absolute left-0 mt-1.5 w-52 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 z-[100] space-y-1 max-h-60 overflow-y-auto"></div>
         </div>
 
         <!-- Multi-Select: Zone -->
@@ -283,7 +283,7 @@
           <button type="button" onclick="toggleMultiDropdown('ms-zone')" id="btn-ms-zone" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
             <span>🗺️ Zone: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
           </button>
-          <div id="ms-zone" class="hidden absolute left-0 mt-1 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+          <div id="ms-zone" class="hidden absolute left-0 mt-1.5 w-52 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 z-[100] space-y-1 max-h-60 overflow-y-auto"></div>
         </div>
 
         <!-- Multi-Select: ประเภททีม -->
@@ -291,7 +291,7 @@
           <button type="button" onclick="toggleMultiDropdown('ms-teamtype')" id="btn-ms-teamtype" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
             <span>🏷️ ประเภททีม: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
           </button>
-          <div id="ms-teamtype" class="hidden absolute left-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+          <div id="ms-teamtype" class="hidden absolute left-0 mt-1.5 w-48 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 z-[100] space-y-1 max-h-60 overflow-y-auto"></div>
         </div>
 
         <!-- Multi-Select: รหัสทีม -->
@@ -299,7 +299,7 @@
           <button type="button" onclick="toggleMultiDropdown('ms-team')" id="btn-ms-team" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
             <span>👷 รหัสทีม: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
           </button>
-          <div id="ms-team" class="hidden absolute left-0 mt-1 w-60 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-64 overflow-y-auto"></div>
+          <div id="ms-team" class="hidden absolute right-0 sm:left-0 mt-1.5 w-60 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 z-[100] space-y-1 max-h-64 overflow-y-auto"></div>
         </div>
 
         <button onclick="resetFilters()" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg font-bold ml-auto transition">🔄 ล้างตัวกรองทั้งหมด</button>
@@ -308,7 +308,7 @@
   </section>
 
   <!-- MAIN CONTENT CONTAINER -->
-  <main class="fluid-container py-5 flex-1">
+  <main class="fluid-container py-5 flex-1 relative z-10">
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <div id="view-dashboard" class="space-y-6">
@@ -1759,158 +1759,113 @@
 
   <script>
     // =========================================================================
-    // PS-SMS COMPLETE PDCA ENGINE + ENHANCED INTERACTIVE UX/UI
+    // DATA FETCH & POPULATE (WITH INSTANT CACHE + TIMEOUT & RETRY)
     // =========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyZaqzBSuiLDTacf6opUuKi8DSvKwhRDHxHutdlZV-7nZ6fqgxdCvzOs4tz1d5dSX-8cQ/exec';
+    const CACHE_KEY = 'PS_SMS_DB_CACHE_V2';
 
-    let DB = {
-      Employee_Master: [],
-      Team_Master: [],
-      Training_log: [],
-      Monthly_Safety_Check_Log: [],
-      BBS_SafetyTalk_Log: [],
-      Attendance_NOD_OFC_Log: [],
-      Lookup_Master: [],
-      PPE_Requirement_Master: [],
-      Master_Inspection_Require: [],
-      Daily_Work_Status_Rules: [],
-      App_Policy_Docs: [],
-      App_JSA_HIRA: [],
-      Daily_Safety_Inspection_Log: [],
-      Vehicle_Inspection_Log: [],
-      App_Safety_Audit_Log: [],
-      App_Incidents: [],
-      App_CAPA: []
-    };
-
-    const PHOTO_STORES = {
-      daily: [],
-      vhMain: [],
-      vhDefect: [],
-      audit: [],
-      incident: [],
-      capaClose: []
-    };
-
-    // Multi-Select Filter State
-    const MULTI_FILTERS = {
-      year: new Set(),
-      month: new Set(),
-      location: new Set(),
-      zone: new Set(),
-      teamtype: new Set(),
-      team: new Set()
-    };
-
-    let CHART_INSTANCES = { teamType: null, certStatus: null, pdca: null };
-    let DEFAULT_POLICY_HTML = '';
-    let IS_POLICY_EDITING = false;
-    let CURRENT_GALLERY_URLS = [];
-    let CURRENT_LIGHTBOX_INDEX = 0;
-
-    // รายการคำสั่งสำหรับ Command Palette (Ctrl+K)
-    const QUICK_COMMANDS = [
-      { icon: '📊', title: 'ไปที่หน้า Dashboard ภาพรวม', desc: 'ดู KPI กำลังพล ใบเซอร์ และไทม์ไลน์ล่าสุด', action: () => switchMainTab('dashboard') },
-      { icon: '🦺', title: 'บันทึกตรวจ Safety รายวัน (Daily)', desc: 'บันทึกสถานะงานและเช็กลิสต์ก่อนเริ่มงาน', action: () => { switchMainTab('do'); switchSubTab('do', 'daily'); } },
-      { icon: '🚐', title: 'ตรวจสภาพยานพาหนะ (Vehicle Inspection)', desc: 'ตรวจรถประจำเดือน / สุ่มตรวจหน้างาน / ออนไลน์', action: () => { switchMainTab('do'); switchSubTab('do', 'vehicle'); } },
-      { icon: '🧰', title: 'ตรวจสอบ PPE / ยา / ถังดับเพลิงรายเดือน', desc: 'ดูรายการชำรุดและงบประมาณทดแทน', action: () => { switchMainTab('do'); switchSubTab('do', 'ppe'); } },
-      { icon: '🔎', title: 'บันทึกการสุ่มตรวจหน้างานของ จป.', desc: 'โหมด Online Random และ Onsite Random', action: () => { switchMainTab('check'); switchSubTab('check', 'audit'); } },
-      { icon: '🚨', title: 'แจ้งอุบัติเหตุ / Near Miss', desc: 'รายงานเหตุการณ์พร้อมแนบรูปและเปิด CAPA อัตโนมัติ', action: () => { switchMainTab('check'); switchSubTab('check', 'incident'); } },
-      { icon: '🎯', title: 'ศูนย์ติดตามแก้ไข CAPA Tracker', desc: 'จัดการและปิดงานแก้ไขข้อบกพร่องทั้งหมด', action: () => { switchMainTab('act'); switchSubTab('act', 'capa'); } },
-      { icon: '📄', title: 'รายงานประชุมทบทวนฝ่ายบริหาร (Management Review)', desc: 'พิมพ์รายงานสรุป PDCA เสนอ MD (A4)', action: () => { switchMainTab('act'); switchSubTab('act', 'mrm'); } },
-      { icon: '🛡️', title: 'ทะเบียนความเสี่ยง HIRA / JSA', desc: 'จัดการประเมินความเสี่ยง 6 กลุ่มงาน', action: () => { switchMainTab('plan'); switchSubTab('plan', 'hira'); } },
-      { icon: '🎓', title: 'ตรวจสอบใบรับรองความปลอดภัย (Training Matrix)', desc: 'เช็กวันหมดอายุใบเซอร์รายบุคคล', action: () => { switchMainTab('plan'); switchSubTab('plan', 'training'); } }
-    ];
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const today = new Date().toISOString().split('T')[0];
-      ['daily-date', 'vh-date', 'aud-date', 'inc-date'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = today;
-      });
-      document.getElementById('mrm-report-date').textContent = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
-
-      // เก็บต้นฉบับนโยบายและโหลดฉบับแก้ไขล่าสุดจาก LocalStorage (ถ้ามี)
-      const polContainer = document.getElementById('policy-editable-body');
-      if (polContainer) {
-        DEFAULT_POLICY_HTML = polContainer.innerHTML;
-        const savedPol = localStorage.getItem('PS_SMS_SAVED_POLICY_HTML');
-        if (savedPol) polContainer.innerHTML = savedPol;
-      }
-
-      // ปิด Multi-Select Dropdown เมื่อคลิกพื้นที่อื่น
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.multi-filter-wrapper')) {
-          document.querySelectorAll('[id^="ms-"]').forEach(el => el.classList.add('hidden'));
-        }
-      });
-
-      initPhotoUploader('uploader-daily', 'daily', '📷 รูปถ่ายหลักฐานการตรวจรายวัน (สูงสุด 10 รูป)');
-      initPhotoUploader('uploader-vh-main', 'vhMain', '🚐 รูปถ่ายรถภาพรวม (สูงสุด 10 รูป)');
-      initPhotoUploader('uploader-vh-defect', 'vhDefect', '⚠️ รูปถ่ายจุดชำรุด (สูงสุด 10 รูป)');
-      initPhotoUploader('uploader-audit', 'audit', '🔎 รูปถ่ายหลักฐานการสุ่มตรวจหน้างาน (สูงสุด 10 รูป)');
-      initPhotoUploader('uploader-incident', 'incident', '🚨 รูปถ่ายเหตุการณ์ / อุบัติเหตุ (สูงสุด 10 รูป)');
-      initPhotoUploader('uploader-capa-close', 'capaClose', '✅ รูปถ่ายหลังดำเนินการแก้ไขเสร็จสิ้น (สูงสุด 10 รูป)');
-
-      // Back to top scroll listener (#30)
-      window.addEventListener('scroll', () => {
-        const btn = document.getElementById('back-to-top-btn');
-        if (window.scrollY > 320) btn.classList.remove('hidden');
-        else btn.classList.add('hidden');
-      });
-
-      // Keyboard Shortcuts: Ctrl+K / Cmd+K สำหรับ Command Palette และลูกศรซ้าย/ขวาสำหรับ Lightbox
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          openCommandPalette();
-        }
-        if (e.key === 'Escape') {
-          closeCommandPalette();
-          closeImageLightbox();
-          closeCaseModal();
-          closeTeamDetailModal();
-          closeEmpCertModal();
-        }
-        if (!document.getElementById('image-lightbox').classList.contains('hidden')) {
-          if (e.key === 'ArrowRight') stepLightbox(1);
-          if (e.key === 'ArrowLeft') stepLightbox(-1);
-        }
-      });
-
-      fetchAllData();
-    });
-
-    function scrollToElement(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function renderAllModulesFromDB() {
+      populateFilterDropdowns();
+      populateEmployeeDropdowns();
+      populateTeamDropdowns();
+      applyGlobalFilters();
+      renderPolicyAckList();
+      renderHiraTable();
+      renderTrainingTable();
+      renderDailyLogsTable();
+      renderVehicleChecklist();
+      renderVehicleLogsTable();
+      renderMonthlyPPETable();
+      renderQuizTable();
+      renderAuditTable();
+      renderIncidentTable();
+      renderCapaViews();
+      updateMrmReport();
+      renderDashboardTimeline();
     }
 
-    // =========================================================================
-    // POLICY EDITABLE TEXT FUNCTIONS (แก้ไขข้อความในนโยบายได้โดยตรง)
-    // =========================================================================
-    function togglePolicyEditMode() {
-      IS_POLICY_EDITING = !IS_POLICY_EDITING;
-      const sheet = document.getElementById('policy-a4-sheet');
-      const banner = document.getElementById('policy-edit-banner');
-      const btn = document.getElementById('btn-toggle-policy-edit');
-      const editableEls = document.querySelectorAll('#policy-editable-body .pol-text');
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal, redirect: 'follow' });
+        return response;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
-      if (IS_POLICY_EDITING) {
-        sheet.classList.add('policy-editable-active');
-        banner.classList.remove('hidden');
-        btn.innerHTML = '✅ ล็อกข้อความนโยบาย';
-        btn.className = 'bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-2xs transition';
-        editableEls.forEach(el => el.setAttribute('contenteditable', 'true'));
-        showToast('เปิดโหมดแก้ไขข้อความนโยบายแล้ว คลิกที่ตัวหนังสือเพื่อพิมพ์แก้ไขได้เลย', 'info');
-      } else {
-        sheet.classList.remove('policy-editable-active');
-        banner.classList.add('hidden');
-        btn.innerHTML = '✏️ แก้ไขข้อความนโยบาย';
-        btn.className = 'bg-amber-500 hover:bg-amber-400 text-white px-3 py-1.5 rounded-lg font-bold shadow-2xs transition';
-        editableEls.forEach(el => el.removeAttribute('contenteditable'));
-        localStorage.setItem('PS_SMS_SAVED_POLICY_HTML', document.getElementById('policy-editable-body').innerHTML);
-        showToast('บันทึกการแก้ไขข้อความนโยบายลงเครื่องเรียบร้อยแล้ว', 'success');
+    async function fetchAllData(forceRefresh = false) {
+      const statusEl = document.getElementById('sync-status');
+
+      // 1. แสดงข้อมูลจาก Cache ในเครื่องทันที (เปิดปุ๊บขึ้นปั๊บ ไม่ต้องรอหมุน)
+      let hasCachedData = false;
+      try {
+        const cachedRaw = localStorage.getItem(CACHE_KEY);
+        if (cachedRaw) {
+          const parsedCache = JSON.parse(cachedRaw);
+          if (parsedCache && parsedCache.data) {
+            DB = { ...DB, ...parsedCache.data };
+            renderAllModulesFromDB();
+            hasCachedData = true;
+          }
+        }
+      } catch (e) {
+        console.warn('Cache read warning:', e);
+      }
+
+      if (statusEl) {
+        statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap cursor-pointer';
+        statusEl.title = 'คลิกเพื่อบังคับซิงค์ข้อมูลใหม่';
+        statusEl.onclick = () => fetchAllData(true);
+        statusEl.textContent = hasCachedData ? '🔄 กำลังอัปเดตล่าสุด...' : '⏳ กำลังโหลดข้อมูล...';
+      }
+
+      // 2. ดึงข้อมูลล่าสุดจาก Google Apps Script (ลองสูงสุด 2 รอบกรณี Cold Start)
+      const fetchUrl = forceRefresh ? `${API_URL}?refresh=1` : API_URL;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const res = await fetchWithTimeout(fetchUrl, { method: 'GET' }, 25000);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          let json;
+          try {
+            json = JSON.parse(text);
+          } catch (parseErr) {
+            throw new Error('รูปแบบข้อมูลตอบกลับไม่ใช่ JSON (ตรวจสอบสิทธิ์ Deploy Apps Script เป็น Anyone)');
+          }
+
+          if (json.status === 'success' && json.data) {
+            DB = { ...DB, ...json.data };
+            try {
+              localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: json.data }));
+            } catch (quotaErr) {
+              console.warn('LocalStorageเต็ม ข้ามการแคช');
+            }
+
+            if (statusEl) {
+              statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap cursor-pointer';
+              statusEl.textContent = '🟢 ซิงค์แล้ว ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            }
+            renderAllModulesFromDB();
+            return;
+          } else {
+            throw new Error(json.message || 'ไม่พบข้อมูลในระบบ');
+          }
+        } catch (err) {
+          console.warn(`Attempt ${attempt} failed:`, err);
+          if (attempt === 2) {
+            if (statusEl) {
+              statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap cursor-pointer';
+              statusEl.textContent = hasCachedData ? '🟡 ออฟไลน์ (คลิกลองใหม่)' : '🔴 โหลดไม่สำเร็จ (คลิกลองใหม่)';
+            }
+            showToast(
+              hasCachedData
+                ? 'ดึงข้อมูลใหม่ไม่สำเร็จ กำลังแสดงข้อมูลล่าสุดจากแคช (คลิกป้ายมุมขวาบนเพื่อลองใหม่)'
+                : 'โหลดข้อมูลไม่สำเร็จ: ' + (err.name === 'AbortError' ? 'การเชื่อมต่อหมดเวลา (Timeout)' : err.message),
+              'error'
+            );
+          }
+        }
       }
     }
 
