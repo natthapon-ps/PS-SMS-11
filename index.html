@@ -120,14 +120,9 @@
             <div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-sm sm:text-base font-bold text-slate-900">PS-SMS</span>
-                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">ISO 45001 • FULL ACCESS</span>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">ISO 45001 • LIVE SHEET</span>
                 <select id="header-team-switcher" onchange="handleGlobalTeamChange()" class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 focus:outline-none">
-                  <option value="PS-NR-CMI-NOD-001|CM/NOD|BBTEC">PS-NR-CMI-NOD-001 • CM/NOD • BBTEC</option>
-                  <option value="PS-NR-LPN-OFC-001|OFC|True">PS-NR-LPN-OFC-001 • OFC • True</option>
-                  <option value="PS-CMI-B2B-001|B2B|Ericsson">PS-CMI-B2B-001 • B2B • Ericsson</option>
-                  <option value="PS-PM-001|PM|BBTEC">PS-PM-001 • PM • BBTEC</option>
-                  <option value="PS-NR-RIGGER-005|Rigger|W&W">PS-NR-RIGGER-005 • Rigger • W&amp;W</option>
-                  <option value="PS-SPECIAL-001|Special|True">PS-SPECIAL-001 • Special • True</option>
+                  <option value="">กำลังโหลดรายชื่อทีมจาก Google Sheet...</option>
                 </select>
               </div>
               <p class="text-[11px] text-slate-500 line-clamp-1">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด • จป.ผู้ดูแล: นาย ณัฐพล แก้วกันทา</p>
@@ -1097,27 +1092,34 @@
      * Application State & LocalStorage Keys
      */
     const KEYS = {
-      SESSION: 'ps_sms_session_v2',
-      STATUS: 'ps_sms_status_v2',
-      DSI: 'ps_sms_dsi_v2',
-      VEHICLE: 'ps_sms_vehicle_v2',
-      INCIDENTS: 'ps_sms_incidents_v2',
-      CAPA: 'ps_sms_capa_v2',
-      API_URL: 'PS_SMS_API_URL'
+      SESSION: 'ps_sms_session_v3',
+      STATUS: 'ps_sms_status_v3',
+      DSI: 'ps_sms_dsi_v3',
+      VEHICLE: 'ps_sms_vehicle_v3',
+      INCIDENTS: 'ps_sms_incidents_v3',
+      CAPA: 'ps_sms_capa_v3',
+      API_URL: 'PS_SMS_API_URL_V3'
     };
 
-    let API_URL = localStorage.getItem(KEYS.API_URL) || '';
+    const OFFICIAL_SHEET_ID = '174vStDn5lFCKnPJ7wKs3ohWQl_VT7_Y-TJMlgOnFKGU';
+    const OFFICIAL_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyZaqzBSuiLDTacf6opUuKi8DSvKwhRDHxHutdlZV-7nZ6fqgxdCvzOs4tz1d5dSX-8cQ/exec';
+
+    let API_URL = localStorage.getItem(KEYS.API_URL) || OFFICIAL_WEBAPP_URL;
+    if (!localStorage.getItem(KEYS.API_URL)) {
+      localStorage.setItem(KEYS.API_URL, OFFICIAL_WEBAPP_URL);
+    }
 
     const appState = {
       session: {
         role: 'ADMIN',
-        teamCode: 'PS-NR-CMI-NOD-001',
+        teamCode: '',
         teamType: 'CM/NOD',
         customer: 'BBTEC',
         fullName: 'นาย ณัฐพล แก้วกันทา (จป.วิชาชีพ / หัวหน้างาน)',
-        plate: 'ผข 4821 เชียงใหม่'
+        plate: ''
       },
       masterTeams: [],
+      masterEmployees: [],
       statuses: [],
       dsis: [],
       vehicles: [],
@@ -1137,21 +1139,12 @@
     };
 
     function seedInitialData() {
-      if (!localStorage.getItem(KEYS.STATUS)) {
-        saveStore(KEYS.STATUS, []);
-      }
-      if (!localStorage.getItem(KEYS.DSI)) {
-        saveStore(KEYS.DSI, []);
-      }
-      if (!localStorage.getItem(KEYS.VEHICLE)) {
-        saveStore(KEYS.VEHICLE, []);
-      }
-      if (!localStorage.getItem(KEYS.INCIDENTS)) {
-        saveStore(KEYS.INCIDENTS, []);
-      }
-      if (!localStorage.getItem(KEYS.CAPA)) {
-        saveStore(KEYS.CAPA, []);
-      }
+      // ไม่ใช้ข้อมูลจำลองจากแหล่งอื่น ล้างค่าว่างเพื่อให้รับข้อมูลจริงจาก Google Sheet 174vStDn5lFCKnPJ7wKs3ohWQl_VT7_Y-TJMlgOnFKGU เท่านั้น
+      if (!localStorage.getItem(KEYS.STATUS)) saveStore(KEYS.STATUS, []);
+      if (!localStorage.getItem(KEYS.DSI)) saveStore(KEYS.DSI, []);
+      if (!localStorage.getItem(KEYS.VEHICLE)) saveStore(KEYS.VEHICLE, []);
+      if (!localStorage.getItem(KEYS.INCIDENTS)) saveStore(KEYS.INCIDENTS, []);
+      if (!localStorage.getItem(KEYS.CAPA)) saveStore(KEYS.CAPA, []);
     }
 
     function escapeHtml(str) {
@@ -1189,13 +1182,13 @@
     }
 
     function clearApiUrlSetting() {
-      API_URL = '';
-      localStorage.removeItem(KEYS.API_URL);
+      API_URL = OFFICIAL_WEBAPP_URL;
+      localStorage.setItem(KEYS.API_URL, OFFICIAL_WEBAPP_URL);
       const input = document.getElementById('api-url-input');
-      if (input) input.value = '';
+      if (input) input.value = OFFICIAL_WEBAPP_URL;
       closeApiConfigModal();
-      updateSyncBadge('unconfigured');
-      showToast('ล้างการเชื่อมต่อ Google Sheets แล้ว', 'info');
+      syncWithGoogleSheets(true);
+      showToast('รีเซ็ตกลับเป็น Web App URL หลักของคุณแล้ว', 'info');
     }
 
     function updateSyncBadge(state) {
@@ -1238,10 +1231,15 @@
         }
 
         const masterTeams = payload.master?.teams || payload.data?.Team_Master || [];
+        const masterEmployees = payload.master?.employees || payload.data?.Employee_Master || [];
         const dailyLogs = payload.appData?.dailyInspection || payload.data?.Daily_Safety_Inspection_Log || [];
         const vehicleLogs = payload.appData?.vehicleInspection || payload.data?.Vehicle_Inspection_Log || [];
         const incidentLogs = payload.appData?.incidents || payload.data?.App_Incidents || [];
         const capaLogs = payload.appData?.capa || payload.data?.App_CAPA || [];
+
+        if (Array.isArray(masterEmployees)) {
+          appState.masterEmployees = masterEmployees;
+        }
 
         if (Array.isArray(masterTeams) && masterTeams.length > 0) {
           appState.masterTeams = masterTeams;
@@ -1407,21 +1405,26 @@
       const sel = document.getElementById('header-team-switcher');
       if (!sel || !appState.masterTeams.length) return;
       sel.innerHTML = appState.masterTeams.map(t => {
-        const code = t.Team_Code || 'TEAM';
+        const code = t.Team_Code || '';
         const type = t.Team_Type || 'CM/NOD';
-        const cust = t.Client_Project || t.Customer || 'BBTEC';
-        return `<option value="${escapeHtml(code)}|${escapeHtml(type)}|${escapeHtml(cust)}">${escapeHtml(code)} • ${escapeHtml(type)} • ${escapeHtml(cust)}</option>`;
+        const cust = t.Client_Project || t.Customer || '';
+        const leader = t.Leader_Name || t.Team_Leader || '';
+        return `<option value="${escapeHtml(code)}|${escapeHtml(type)}|${escapeHtml(cust)}">${escapeHtml(code)} • ${escapeHtml(type)}${cust ? ' • ' + escapeHtml(cust) : ''}${leader ? ' (' + escapeHtml(leader) + ')' : ''}</option>`;
       }).join('');
       handleGlobalTeamChange();
     }
 
     function handleGlobalTeamChange() {
       const sel = document.getElementById('header-team-switcher');
-      if (!sel) return;
-      const [teamCode, teamType, customer] = (sel.value || 'PS-NR-CMI-NOD-001|CM/NOD|BBTEC').split('|');
-      appState.session.teamCode = teamCode;
-      appState.session.teamType = teamType;
-      appState.session.customer = customer;
+      if (!sel || !sel.value) return;
+      const [teamCode, teamType, customer] = sel.value.split('|');
+      const matchedTeam = appState.masterTeams.find(t => t.Team_Code === teamCode) || {};
+      appState.session.teamCode = teamCode || '';
+      appState.session.teamType = teamType || 'CM/NOD';
+      appState.session.customer = customer || 'BBTEC';
+      if (matchedTeam.License_Plate || matchedTeam.Vehicle_Plate) {
+        appState.session.plate = matchedTeam.License_Plate || matchedTeam.Vehicle_Plate;
+      }
       localStorage.setItem(KEYS.SESSION, JSON.stringify(appState.session));
       applySessionToForms();
     }
