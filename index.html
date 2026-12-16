@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PS-SMS PDCA" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>PS-SMS | Poonsub Safety Management System (PDCA)</title>
+  <!-- ไอคอนแอป PS-SMS สำหรับติดตั้งบนทุกอุปกรณ์ (สร้างและผูกอัตโนมัติด้วย JS) -->
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="appAppleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="appManifestLink" rel="manifest" href="" />
   
   <!-- ฟอนต์ภาษาไทยอ่านง่าย สวยงามระดับมืออาชีพ -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -179,8 +187,12 @@
     <!-- โลโก้และชื่อระบบ -->
     <div class="p-4 xl:p-5 border-b border-slate-800 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg shrink-0">
-          PS
+        <!-- โลโก้ไอคอน PS สีเหลืองส้มพร้อมขีดเส้นสีดำด้านล่าง -->
+        <div class="w-11 h-11 rounded-[13px] bg-gradient-to-b from-[#f8b517] to-[#e98308] shadow-lg shadow-amber-500/25 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <text x="32" y="38" text-anchor="middle" fill="#060c18" font-family="Prompt, sans-serif" font-weight="800" font-size="27" letter-spacing="-0.5">PS</text>
+            <rect x="15" y="45" width="34" height="4.8" rx="2.4" fill="#060c18"/>
+          </svg>
         </div>
         <div class="min-w-0">
           <h1 class="font-bold text-base tracking-tight text-white truncate">PS-SMS <span class="text-xs font-normal text-amber-400">PDCA</span></h1>
@@ -291,19 +303,19 @@
             <span class="truncate">2. ติดตามงานมอบหมายทีม</span>
           </button>
           <button onclick="switchPage('review')" data-nav="review" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition">
-            <i data-lucide="presentation" class="w-4 h-4 text-rose-400"></i>
-            <span class="truncate">3. รายงานทางการ & เสนอ MD</span>
-          </button>
-        </div>
-      </div>
-    </nav>
-
-    <!-- ปุ่มตั้งค่าเชื่อมต่อ Google Sheets ด้านล่าง Sidebar -->
-    <div class="p-3 border-t border-slate-800">
+    <!-- ปุ่มตั้งค่าเชื่อมต่อ Google Sheets & ติดตั้งแอป ด้านล่าง Sidebar -->
+    <div class="p-3 border-t border-slate-800 space-y-2">
+      <button onclick="openInstallAppModal()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-bold flex items-center justify-between shadow transition">
+        <span class="flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>ติดตั้งแอปลงเครื่อง (App)</span>
+        </span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-950/15 font-extrabold">PWA</span>
+      </button>
       <button onclick="toggleApiModal(true)" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center justify-between transition">
         <span class="flex items-center gap-2">
           <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
-          <span>ตั้งค่า Google Sheets API</span>
+          <span>ตั้งค่า Sheets &amp; Drive API</span>
         </span>
         <span id="sidebarApiDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
       </button>
@@ -329,6 +341,10 @@
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openInstallAppModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-bold flex items-center gap-1 shadow-sm">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">ติดตั้งแอป</span>
+            </button>
             <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
               <span class="w-2 h-2 rounded-full bg-amber-500"></span> โหมดตั้งต้น (Demo)
             </span>
@@ -453,7 +469,7 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow">SMART SHE ANALYTICS</span>
                 <span id="activeFilterSummaryBadge" class="text-xs text-sky-200 bg-white/10 px-2.5 py-0.5 rounded-full">ตัวกรอง: ทั้งบริษัท (ทุกพื้นที่)</span>
               </div>
-              <h3 class="text-base sm:text-lg font-bold tracking-tight">ระบบวิเคราะห์และเสนอแนะเชิงรุกสำหรับ จป. ณัฐพล (NK)</h3>
+              <h3 class="text-base sm:text-lg font-bold tracking-tight">ระบบวิเคราะห์และเสนอแนะเชิงรุกสำหรับ Safety Tech. Officer</h3>
               <div id="smartRecommendationBox" class="mt-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3.5 text-xs text-slate-100 space-y-1.5 leading-relaxed">
                 <!-- เติมคำแนะนำจากการประมวลผลข้อมูลจริงด้วย JS -->
               </div>
@@ -1243,22 +1259,34 @@
     <!-- ==================== VIEW C1 & C2: AUDIT & INCIDENT ==================== -->
     <section id="view-audit" class="page-view hidden space-y-6">
       <div class="card-3d rounded-2xl p-5 space-y-4">
-        <h3 class="font-bold text-sm text-slate-900">บันทึกการสุ่มตรวจความปลอดภัยของ จป. (Online Random & Onsite Random)</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">บันทึกการสุ่มตรวจความปลอดภัยของ จป. (Online Random &amp; Onsite Random)</h3>
+            <p class="text-xs text-slate-500">ตรวจประเมินมาตรฐานเดียวกับหน้าตรวจความปลอดภัยรายวัน (8 หมวด) และตรวจสภาพยานพาหนะพร้อมพิกัด GPS</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="auditLiveScoreBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">คะแนนประเมินรวม: 100% (Compliant)</span>
+            <button type="button" onclick="captureGpsLocation('auditGpsInput')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 shadow">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> จับ GPS
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
             <label class="font-semibold text-slate-700">รูปแบบการสุ่มตรวจ</label>
-            <select id="auditModeSelect" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <select id="auditModeSelect" onchange="renderAuditChecklists()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
               <option value="ONSITE_RANDOM">Onsite Random (ลงพื้นที่ตรวจหน้างานจริง)</option>
               <option value="ONLINE_RANDOM">Online Random (สุ่มตรวจวิดีโอคอล / รูปถ่าย)</option>
             </select>
           </div>
           <div>
             <label class="font-semibold text-slate-700">ทีมงานที่สุ่มตรวจ</label>
-            <select id="auditTeamSelect" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+            <select id="auditTeamSelect" onchange="updateAuditLinkedJsa()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold"></select>
           </div>
           <div>
             <label class="font-semibold text-slate-700">โครงการ / ลูกค้า</label>
-            <select id="auditClientSelect" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <select id="auditClientSelect" onchange="renderAuditChecklists()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
               <option value="BBTEC">BBTEC</option>
               <option value="W&W">W&W</option>
               <option value="Ericsson">Ericsson</option>
@@ -1266,7 +1294,11 @@
             </select>
           </div>
           <div>
-            <label class="font-semibold text-slate-700">ระดับข้อค้นพบ (Finding Level)</label>
+            <label class="font-semibold text-slate-700">ทะเบียนรถที่สุ่มตรวจ (ถ้ามี)</label>
+            <input id="auditPlateInput" type="text" placeholder="เช่น 2ฒข 4589 กทม" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">ระดับข้อค้นพบ (คำนวณอัตโนมัติ / ปรับได้)</label>
             <select id="auditFindingLevelSelect" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
               <option value="Compliant">✅ ปฏิบัติถูกต้องครบถ้วน (Compliant)</option>
               <option value="003-Medium">⚠️ 003-Medium (ข้อเสนอแนะปรับปรุง)</option>
@@ -1275,30 +1307,59 @@
             </select>
           </div>
           <div>
-            <label class="font-semibold text-slate-700">พิกัด GPS</label>
-            <div class="mt-1 flex gap-2">
-              <input id="auditGpsInput" type="text" placeholder="18.7883, 98.9853" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
-              <button type="button" onclick="captureGpsLocation('auditGpsInput')" class="px-3 py-2 rounded-xl bg-slate-800 text-white shrink-0">GPS</button>
-            </div>
+            <label class="font-semibold text-slate-700">พิกัด GPS จุดสุ่มตรวจ</label>
+            <input id="auditGpsInput" type="text" placeholder="18.7883, 98.9853" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
           </div>
-          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1">
+        </div>
+
+        <!-- กล่องเชื่อมโยงมาตรการ JSA สำหรับ จป. ตรวจสอบหน้างาน -->
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+          <p class="font-bold">🛡️ เกณฑ์มาตรการ RA / JSA และกฎพิทักษ์ชีวิตที่ จป. ใช้สุ่มตรวจทีมนี้:</p>
+          <p id="auditLinkedJsaContent" class="text-[11px]">เลือกทีมงานที่สุ่มตรวจเพื่อแสดงจุดเสี่ยงและมาตรการควบคุมบังคับ</p>
+        </div>
+
+        <!-- แถบเลือกโหมดรายการสุ่มตรวจ: 1. ความปลอดภัยหน้างาน (8 หมวด) + 2. สภาพยานพาหนะ -->
+        <div class="space-y-4 pt-1">
+          <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label class="font-semibold text-slate-700">แนบรูปสุ่มตรวจ (1–50 รูป)</label>
-              <label class="cursor-pointer px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-semibold">
-                + เลือกรูป
+              <h4 class="font-bold text-xs text-slate-900">ส่วนที่ 1: รายการสุ่มตรวจความปลอดภัยหน้างาน 8 หมวดหลัก (มาตรฐานเดียวกับ Daily Pre-Work)</h4>
+              <span class="text-[11px] text-slate-500">เลือก "ไม่ผ่าน (FAIL)" ระบบจะเปิด CAPA อัตโนมัติ</span>
+            </div>
+            <div id="auditDailyChecklistGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-xs text-slate-900">ส่วนที่ 2: รายการสุ่มตรวจสภาพยานพาหนะและอุปกรณ์ประจำรถ (กรองตามโหมด Onsite / Online)</h4>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 cursor-pointer">
+                <input id="auditIncludeVehicleChk" type="checkbox" checked onchange="toggleAuditVehicleSection()" class="rounded border-slate-300 text-blue-600" />
+                <span>รวมการตรวจสภาพรถในรอบนี้</span>
+              </label>
+            </div>
+            <div id="auditVehicleChecklistGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-200">
+          <div>
+            <label class="font-semibold text-slate-700">สรุปสิ่งที่ตรวจพบ / จุดบกพร่อง / ข้อเสนอแนะ</label>
+            <input id="auditSummaryInput" type="text" placeholder="ระบุรายละเอียดสิ่งที่ตรวจพบ หรือจุดที่ไม่ผ่านเกณฑ์..." class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="font-semibold text-slate-700">แนบรูปสุ่มตรวจบันทึกลง Google Drive (1–50 รูป)</label>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold flex items-center gap-1">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> เลือกรูปภาพ
                 <input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchPhotoUpload(this, 'auditPhotoInput', 'auditPhotoPreview')" />
               </label>
             </div>
-            <input id="auditPhotoInput" type="text" placeholder="ลิงก์รูปภาพ..." class="w-full px-2 py-1 rounded border border-slate-300 bg-white" />
+            <input id="auditPhotoInput" type="text" placeholder="ลิงก์รูปภาพใน Google Drive (PS-SMS-Photos)..." oninput="document.getElementById('auditPhotoPreview').innerHTML = renderPhotoGalleryHtml(this.value, '')" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
             <div id="auditPhotoPreview"></div>
           </div>
-          <div class="sm:col-span-3">
-            <label class="font-semibold text-slate-700">รายละเอียดสิ่งที่ตรวจพบและข้อเสนอแนะ</label>
-            <input id="auditSummaryInput" type="text" placeholder="บันทึกรายละเอียดผลการสุ่มตรวจ..." class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
         </div>
-        <button onclick="submitSafetyAudit()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-xs shadow">
-          🔍 บันทึกผลการสุ่มตรวจ จป.
+
+        <button onclick="submitSafetyAudit()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-xs shadow-lg">
+          🔍 บันทึกผลการสุ่มตรวจ จป. (หน้างาน + ยานพาหนะ + รูปลง Drive/Sheets)
         </button>
       </div>
 
@@ -1315,10 +1376,11 @@
               <tr class="bg-slate-100 text-slate-700 border-b">
                 <th class="py-2.5 px-4">วันที่</th>
                 <th class="py-2.5 px-4">โหมด</th>
-                <th class="py-2.5 px-4">ทีมงาน</th>
+                <th class="py-2.5 px-4">ทีมงาน / ทะเบียนรถ</th>
+                <th class="py-2.5 px-4 text-center">คะแนน</th>
                 <th class="py-2.5 px-4">ระดับข้อค้นพบ</th>
                 <th class="py-2.5 px-4">รายละเอียด</th>
-                <th class="py-2.5 px-4">รูปหลักฐาน</th>
+                <th class="py-2.5 px-4">รูปหลักฐาน (Drive)</th>
                 <th class="py-2.5 px-4 text-center">จัดการ (แก้ไข/ลบ)</th>
               </tr>
             </thead>
@@ -1523,164 +1585,164 @@
           </div>
           <div class="sm:col-span-3 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="font-semibold text-slate-700">รูปภาพตัวอย่างสั่งงาน / รูปหลักฐานส่งงานจากทีม (1–50 รูป หรือวางลิงก์)</label>
-              <label class="cursor-pointer px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold flex items-center gap-1">
-                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> อัปโหลดรูปภาพ (1–50 รูป)
-                <input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchPhotoUpload(this, 'taskPhotoInput', 'taskPhotoPreview')" />
-              </label>
-            </div>
-            <input id="taskPhotoInput" type="text" placeholder="ลิงก์รูปภาพ Google Drive..." oninput="document.getElementById('taskPhotoPreview').innerHTML = renderPhotoGalleryHtml(this.value, '')" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white" />
-            <div id="taskPhotoPreview"></div>
-          </div>
-        </div>
-
-        <button onclick="saveSafetyTask()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white font-bold text-xs shadow-lg">
-          📌 บันทึกงานมอบหมาย / อัปเดตความคืบหน้าทีมงาน
-        </button>
-      </div>
-
-      <!-- ตารางติดตามงานที่มอบหมายทั้งหมด -->
-      <div class="card-3d rounded-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-sm text-slate-900">รายการติดตามงานด้าน Safety ที่มอบหมายให้ทีมปฏิบัติการ</h3>
-          <div class="flex items-center gap-2">
-            <span id="tasksSummaryBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">ทั้งหมด 1 งาน</span>
-            <button onclick="openModuleOfficialReport('tasks')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1.5">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์รายงานติดตามงาน (พร้อมรูป)
-            </button>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b">
-                <th class="py-3 px-4">รหัสงาน / กำหนดส่ง</th>
-                <th class="py-3 px-4">ทีมงาน</th>
-                <th class="py-3 px-4">หัวข้องานที่มอบหมาย</th>
-                <th class="py-3 px-4">ความคืบหน้า</th>
-                <th class="py-3 px-4">รูปหลักฐานทีม</th>
-                <th class="py-3 px-4 text-center">จัดการ (แก้ไข/ลบ)</th>
-              </tr>
-            </thead>
-            <tbody id="tasksTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW A3: รายงานฉบับทางการพร้อมรูปภาพ เสนอ MD ==================== -->
-    <section id="view-review" class="page-view hidden space-y-5">
-      <div class="card-3d rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
-        <div>
-          <h3 class="font-bold text-sm text-slate-900">รายงานสรุปผลการดำเนินงานความปลอดภัยฉบับทางการ ขนาด A4 (Official PDCA Report)</h3>
-          <p class="text-xs text-slate-500">แสดงข้อมูลสรุปทั้งวงจร PDCA พร้อมภาพถ่ายหลักฐาน สามารถคลิกแก้ไขเนื้อหาบนรายงานได้ก่อนพิมพ์</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="toggleReviewEditBtn" onclick="toggleOfficialDocEdit('officialReportPrintArea', 'toggleReviewEditBtn')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow">
-            <i data-lucide="edit-3" class="w-4 h-4"></i> แก้ไขข้อความในรายงาน
-          </button>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow">
-            <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์รายงานทางการ / ส่งออก PDF (A4)
-          </button>
-        </div>
-      </div>
-
-      <div id="officialReportPrintArea" class="font-doc bg-white shadow-lg border border-slate-300 p-6 sm:p-10 mx-auto text-slate-900 text-xs sm:text-sm space-y-4" style="max-width: 210mm; min-height: 297mm;">
-        <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start">
-          <div>
-            <h2 contenteditable="false" class="font-bold text-base sm:text-lg">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด (สำนักงานใหญ่)</h2>
-            <p class="text-[11px] text-slate-600">28 ซอยเฉลิมพระเกียรติ ร.9 ซอย 45 แยก 2 แขวงหนองบอน เขตประเวศ กรุงเทพฯ 10250</p>
-            <p contenteditable="false" class="text-xs font-semibold text-slate-800 mt-0.5">รายงานสรุปผลการดำเนินงานด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (PS-SMS PDCA Report)</p>
-          </div>
-          <div class="text-right text-xs shrink-0">
-            <p contenteditable="false" class="font-bold">รหัสรายงาน: PS-SHE-RPT-001</p>
-            <p id="reportDateLabel" contenteditable="false">วันที่ออกรายงาน: 16/12/2026</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div class="border border-slate-800 p-2.5 bg-slate-50">
-            <p class="text-[11px] text-slate-600">รับทราบนโยบาย (PLAN)</p>
-            <p id="revAckCount" class="text-base font-bold text-slate-900">42 คน</p>
-          </div>
-          <div class="border border-slate-800 p-2.5 bg-slate-50">
-            <p class="text-[11px] text-slate-600">ทะเบียน RA/JSA (PLAN)</p>
-            <p id="revJsaCount" class="text-base font-bold text-slate-900">3 รายการ</p>
-          </div>
-          <div class="border border-slate-800 p-2.5 bg-slate-50">
-            <p class="text-[11px] text-slate-600">ตรวจรายวัน &amp; รถ (DO)</p>
-            <p id="revDailyCount" class="text-base font-bold text-emerald-700">0 รายการ</p>
-          </div>
-          <div class="border border-slate-800 p-2.5 bg-slate-50">
-            <p class="text-[11px] text-slate-600">สุ่มตรวจ &amp; CAPA (CHECK/ACT)</p>
-            <p id="revCapaTotal" class="text-base font-bold text-blue-700">0 รายการ</p>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <h4 class="font-bold text-xs sm:text-sm border-b border-slate-800 pb-1">1. บทสรุปผลการดำเนินงานและข้อเสนอแนะเพื่อการทบทวนฝ่ายบริหาร (Management Review)</h4>
-          <div contenteditable="false" class="p-3 border border-slate-400 rounded bg-slate-50/50 text-xs leading-relaxed space-y-1">
-            <p>• <strong>ด้านนโยบายและการประเมินความเสี่ยง (PLAN):</strong> บริษัทฯ ได้ประกาศใช้นโยบาย SHE Policy (PS-SHE-POL-001) และกฎพิทักษ์ชีวิต 10 ข้อ ครอบคลุม 6 กลุ่มงานหลัก พร้อมจัดทำทะเบียนประเมินความเสี่ยง RA/JSA และควบคุมใบรับรองฝึกอบรมอย่างต่อเนื่อง</p>
-            <p>• <strong>ด้านการปฏิบัติการหน้างาน (DO):</strong> ทีมปฏิบัติการส่งผลตรวจความปลอดภัยก่อนเริ่มงานรายวันพร้อมพิกัด GPS และตรวจสภาพยานพาหนะครบทั้ง 3 โหมด (รายเดือน / สุ่มตรวจหน้างาน / สุ่มตรวจออนไลน์)</p>
-            <p>• <strong>ด้านการตรวจสอบและแก้ไข (CHECK &amp; ACT):</strong> จป. ดำเนินการสุ่มตรวจหน้างาน ติดตามปิดงาน CAPA และมอบหมายงานปรับปรุงความปลอดภัยให้แต่ละทีมอย่างเป็นระบบ เป้าหมายอุบัติเหตุเป็นศูนย์ (Zero Accident)</p>
-          </div>
-        </div>
-
-        <!-- ส่วนแสดงรูปภาพหลักฐานการปฏิบัติงานจริงในรายงานทางการ -->
-        <div class="space-y-2">
-          <h4 class="font-bold text-xs sm:text-sm border-b border-slate-800 pb-1">2. ภาคผนวก: ภาพถ่ายหลักฐานการตรวจสอบความปลอดภัยและการปฏิบัติงานหน้างาน</h4>
-          <div id="officialReportPhotoGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <!-- เติมรูปภาพจากทุกระบบด้วย JS -->
-          </div>
-        </div>
-
-        <table class="w-full border-collapse border border-slate-900 text-center text-xs mt-4">
-          <tr>
-            <th class="border border-slate-900 py-1.5 px-3 bg-slate-100 w-1/2">ผู้จัดทำรายงาน (จป. เทคนิค)</th>
-            <th class="border border-slate-900 py-1.5 px-3 bg-slate-100 w-1/2">รับทราบและอนุมัติ (ผู้บริหารสูงสุด)</th>
-          </tr>
-          <tr>
-            <td contenteditable="false" class="border border-slate-900 py-4 px-3 space-y-1">
-              <p class="pt-4">ลงชื่อ .......................................................</p>
-              <p class="font-bold">(นาย ณัฐพล แก้วกันทา)</p>
-              <p>เจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค</p>
-              <p class="pt-1">วันที่ ............ / ............ / ................</p>
-            </td>
-            <td contenteditable="false" class="border border-slate-900 py-4 px-3 space-y-1">
-              <p class="pt-4">ลงชื่อ .......................................................</p>
-              <p class="font-bold">(นาย พันทอง ทิศหล้า)</p>
-              <p>กรรมการผู้จัดการ / ผู้บริหารสูงสุด</p>
-              <p class="pt-1">วันที่ ............ / ............ / ................</p>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </section>
-
-    </main>
-  </div>
-
-  <!-- ==================== MODAL: ตั้งค่าเชื่อมต่อ Google Sheets API ==================== -->
-  <div id="apiModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+  <!-- ==================== MODAL: ตั้งค่าเชื่อมต่อ Google Sheets & Google Drive API ==================== -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 my-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">เชื่อมต่อฐานข้อมูล Google Sheets & Google Drive</h3>
+        <h3 class="font-bold text-base text-slate-900">เชื่อมต่อฐานข้อมูล Google Sheets &amp; โฟลเดอร์รูป PS-SMS-Photos</h3>
         <button onclick="toggleApiModal(false)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div class="text-xs text-slate-600 space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
         <p>• <strong>Google Sheet ID:</strong> <code class="font-mono text-slate-900">1o_v9v8lGB-T_jiDu2iYqWXpnOrV2GDRFaODQ806iO-Y</code></p>
-        <p>• <strong>โฟลเดอร์เก็บรูป Google Drive:</strong> <code class="font-mono text-slate-900">1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e</code></p>
-        <p>นำลิงก์ <strong>Web App URL (ลงท้ายด้วย /exec)</strong> จาก Google Apps Script มาวางด้านล่างนี้ครับ</p>
+        <p>• <strong>โฟลเดอร์เก็บรูป (PS-SMS-Photos):</strong> <a href="https://drive.google.com/drive/folders/1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e?usp=sharing" target="_blank" class="font-mono text-blue-600 underline">1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e</a></p>
+        <p>นำลิงก์ <strong>Web App URL (ลงท้ายด้วย /exec)</strong> จาก Google Apps Script มาวางด้านล่างนี้ เพื่อให้ระบบอัปโหลดรูปเข้าโฟลเดอร์และบันทึกลง Google Sheets อัตโนมัติครับ</p>
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL (/exec)</label>
         <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono" />
       </div>
+
+      <!-- ส่วนคัดลอกโค้ด Google Apps Script สำเร็จรูปสำหรับเชื่อม Google Drive + Google Sheets -->
+      <details class="bg-slate-900 text-slate-100 rounded-xl p-3 text-xs">
+        <summary class="cursor-pointer font-bold text-amber-400 flex items-center justify-between">
+          <span>📋 คลิกดูโค้ด Google Apps Script (รองรับอัปโหลดรูปเข้า PS-SMS-Photos + บันทึก Sheets)</span>
+          <button type="button" onclick="copyAppsScriptCode(event)" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[11px]">คัดลอกโค้ด</button>
+        </summary>
+        <textarea id="appsScriptCodeBox" readonly rows="8" class="mt-2 w-full bg-slate-950 text-emerald-300 font-mono text-[11px] p-2.5 rounded-lg border border-slate-700">const SHEET_ID = '1o_v9v8lGB-T_jiDu2iYqWXpnOrV2GDRFaODQ806iO-Y';
+const PHOTO_FOLDER_ID = '1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e';
+
+function doGet(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const data = {};
+  ss.getSheets().forEach(sh => {
+    const vals = sh.getDataRange().getValues();
+    if (vals.length > 1) {
+      const headers = vals[0];
+      data[sh.getName()] = vals.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = r[i]);
+        return obj;
+      });
+    } else {
+      data[sh.getName()] = [];
+    }
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, data })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    if (payload.operation === 'upload_image') {
+      const folder = DriveApp.getFolderById(PHOTO_FOLDER_ID);
+      const blob = Utilities.newBlob(Utilities.base64Decode(payload.base64), payload.mimeType || 'image/jpeg', payload.fileName || ('PS_SMS_' + Date.now() + '.jpg'));
+      const file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      const fileId = file.getId();
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: true,
+        fileId: fileId,
+        viewUrl: 'https://drive.google.com/file/d/' + fileId + '/view?usp=sharing'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    let sh = ss.getSheetByName(payload.table);
+    const rec = payload.record || {};
+    if (!sh) {
+      sh = ss.insertSheet(payload.table);
+      if (Object.keys(rec).length > 0) sh.appendRow(Object.keys(rec));
+    }
+    const vals = sh.getDataRange().getValues();
+    let headers = vals.length > 0 ? vals[0] : Object.keys(rec);
+    if (vals.length === 0 && headers.length > 0) sh.appendRow(headers);
+
+    if (payload.operation === 'create') {
+      Object.keys(rec).forEach(k => {
+        if (!headers.includes(k)) {
+          headers.push(k);
+          sh.getRange(1, headers.length).setValue(k);
+        }
+      });
+      const row = headers.map(h => rec[h] !== undefined ? rec[h] : '');
+      sh.appendRow(row);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'บันทึกลง Google Sheets เรียบร้อยแล้ว' })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (payload.operation === 'update' || payload.operation === 'delete') {
+      const targetId = String(payload.id || '');
+      for (let i = 1; i < vals.length; i++) {
+        if (String(vals[i][0]) === targetId) {
+          if (payload.operation === 'delete') {
+            sh.deleteRow(i + 1);
+            return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'ลบข้อมูลเรียบร้อยแล้ว' })).setMimeType(ContentService.MimeType.JSON);
+          } else {
+            const newRow = headers.map((h, idx) => rec[h] !== undefined ? rec[h] : vals[i][idx]);
+            sh.getRange(i + 1, 1, 1, headers.length).setValues([newRow]);
+            return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'อัปเดตข้อมูลเรียบร้อยแล้ว' })).setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'ดำเนินการสำเร็จ' })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</textarea>
+      </details>
+
       <div class="flex items-center justify-end gap-2 pt-2">
         <button onclick="toggleApiModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">ปิดหน้าต่าง</button>
         <button onclick="saveApiUrlAndSync()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">บันทึกและซิงก์ข้อมูลทันที</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ติดตั้งแอปลงทุกอุปกรณ์ (PWA App Icon & Multi-Device Guide) ==================== -->
+  <div id="installAppModal" onclick="closeInstallAppModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200 my-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img id="installModalIconPreview" src="" alt="PS-SMS App Icon" class="w-14 h-14 rounded-2xl shadow-lg border border-slate-200" />
+          <div>
+            <h3 class="font-bold text-base text-slate-900">ติดตั้งแอป PS-SMS ลงบนอุปกรณ์</h3>
+            <p class="text-xs text-slate-500">รองรับ iOS, Android, Windows, macOS และแท็บเล็ต</p>
+          </div>
+        </div>
+        <button onclick="closeInstallAppModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="pwaDirectInstallBox" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-emerald-900">อุปกรณ์นี้พร้อมติดตั้งแอป PS-SMS ทันที</span>
+        <button type="button" onclick="triggerPwaInstall()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+          📲 ติดตั้งทันที
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">📱 1. สำหรับ iPhone / iPad (Safari)</p>
+          <p class="mt-0.5 text-slate-600">กดปุ่ม <strong>แชร์ (Share รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น)</strong> ด้านล่างจอ → เลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> → กด <strong>เพิ่ม (Add)</strong></p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">🤖 2. สำหรับ Android (Chrome)</p>
+          <p class="mt-0.5 text-slate-600">กดปุ่ม <strong>จุด 3 จุด (⋮)</strong> มุมขวาบน → เลือก <strong>"ติดตั้งแอป" (Install App)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">💻 3. สำหรับคอมพิวเตอร์ Windows / Mac (Chrome / Edge)</p>
+          <p class="mt-0.5 text-slate-600">คลิกที่ไอคอน <strong>ติดตั้งแอป (รูปหน้าจอมีลูกศรลง)</strong> ที่แถบ URL ด้านขวาบนของเบราว์เซอร์ เพื่อเปิดใช้งานแบบแอปเต็มหน้าจอ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <a id="downloadAppIconBtn" download="PS-SMS-Icon-512.png" href="#" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+          <i data-lucide="image" class="w-4 h-4"></i> ดาวน์โหลดไฟล์ไอคอนแอป (PNG 512×512)
+        </a>
+        <button onclick="closeInstallAppModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -1896,7 +1958,106 @@
     }
 
     // ==================== เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ ====================
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const box = document.getElementById('pwaDirectInstallBox');
+      if (box) box.classList.remove('hidden');
+    });
+
+    function initAppIconsAndPwaManifest() {
+      // สร้างไอคอนแอป PS ทรงสี่เหลี่ยมขอบมนไล่เฉดสีเหลือง-ส้ม ตัวอักษร PS สีเข้ม พร้อมขีดสีดำด้านล่าง (512x512)
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // พื้นหลังสีเข้มรอบนอกสำหรับไอคอนทรงขอบมน
+      ctx.fillStyle = '#070d19';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // กรอบสี่เหลี่ยมขอบมนสีเหลืองทอง-ส้มอำพันตรงตามแบบ
+      const pad = 28;
+      const size = 512 - pad * 2;
+      const radius = 112;
+      const bgGrad = ctx.createLinearGradient(0, pad, 0, pad + size);
+      bgGrad.addColorStop(0, '#f8b517');
+      bgGrad.addColorStop(1, '#e98308');
+      ctx.fillStyle = bgGrad;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, size, size, radius);
+      ctx.fill();
+
+      // ตัวอักษร PS สีดำเข้มตรงกลาง
+      ctx.fillStyle = '#060c18';
+      ctx.font = '800 228px "Prompt", "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PS', 256, 232);
+
+      // ขีดเส้นสีดำด้านล่างตัวอักษร PS
+      ctx.fillStyle = '#060c18';
+      ctx.beginPath();
+      ctx.roundRect(122, 356, 268, 36, 18);
+      ctx.fill();
+
+      const pngDataUrl = canvas.toDataURL('image/png');
+      if (document.getElementById('appFavicon')) document.getElementById('appFavicon').href = pngDataUrl;
+      if (document.getElementById('appAppleTouchIcon')) document.getElementById('appAppleTouchIcon').href = pngDataUrl;
+      if (document.getElementById('installModalIconPreview')) document.getElementById('installModalIconPreview').src = pngDataUrl;
+      if (document.getElementById('downloadAppIconBtn')) document.getElementById('downloadAppIconBtn').href = pngDataUrl;
+
+      // สร้าง Web App Manifest แบบไดนามิกสำหรับติดตั้งบนทุกอุปกรณ์
+      const manifestObj = {
+        name: 'PS-SMS | Poonsub Safety Management System',
+        short_name: 'PS-SMS',
+        description: 'ระบบบริหารจัดการความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (PDCA)',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      if (document.getElementById('appManifestLink')) document.getElementById('appManifestLink').href = manifestUrl;
+    }
+
+    function openInstallAppModal() {
+      document.getElementById('installAppModal')?.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeInstallAppModal() {
+      document.getElementById('installAppModal')?.classList.add('hidden');
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('กรุณาทำตามขั้นตอนเพิ่มลงหน้าจอโฮมด้านล่างได้เลยครับ');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      closeInstallAppModal();
+    }
+
+    function copyAppsScriptCode(evt) {
+      if (evt) evt.stopPropagation();
+      const box = document.getElementById('appsScriptCodeBox');
+      if (!box) return;
+      box.select();
+      document.execCommand('copy');
+      showToast('📋 คัดลอกโค้ด Google Apps Script เรียบร้อยแล้ว นำไปวางใน script.google.com ได้เลยครับ');
+    }
+
     window.onload = function () {
+      initAppIconsAndPwaManifest();
       lucide.createIcons();
       const todayStr = new Date().toISOString().slice(0, 10);
       if (document.getElementById('dailyDateInput')) document.getElementById('dailyDateInput').value = todayStr;
@@ -2024,12 +2185,16 @@
       const existingLinks = extractImageUrls(targetInput.value);
       const uploadedLinks = [...existingLinks];
 
-      showToast(`⏳ กำลังประมวลผลและอัปโหลดรูปภาพ ${files.length} รูปเข้า Google Drive...`);
+      if (!APP_STATE.apiUrl) {
+        showToast(`⚠️ ยังไม่ได้ตั้งค่า Web App URL: กำลังแสดงภาพตัวอย่างชั่วคราว (กดตั้งค่า Sheets & Drive API เพื่ออัปโหลดลงโฟลเดอร์ PS-SMS-Photos จริง)`);
+      } else {
+        showToast(`⏳ กำลังอัปโหลดรูปภาพ ${files.length} รูปเข้าโฟลเดอร์ PS-SMS-Photos ใน Google Drive...`);
+      }
 
+      let successDriveCount = 0;
       for (let i = 0; i < files.length; i++) {
         const compressed = await compressImageFile_(files[i]);
         if (!APP_STATE.apiUrl) {
-          // โหมดทดลองเล่น (ยังไม่ได้ใส่ API URL) ให้แสดงภาพจำลองทันที
           uploadedLinks.push(compressed.dataUrl);
         } else {
           try {
@@ -2037,6 +2202,7 @@
               method: 'POST',
               body: JSON.stringify({
                 operation: 'upload_image',
+                folderId: '1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e',
                 base64: compressed.base64,
                 mimeType: 'image/jpeg',
                 fileName: `PS_SMS_${Date.now()}_${i + 1}_${compressed.fileName}`
@@ -2045,9 +2211,13 @@
             const json = await res.json();
             if (json && json.ok && json.viewUrl) {
               uploadedLinks.push(json.viewUrl);
+              successDriveCount++;
+            } else {
+              showToast(`⚠️ อัปโหลดรูปที่ ${i + 1} ไม่สำเร็จ: ${json?.error || 'ตรวจสอบสิทธิ์ Google Drive ใน Apps Script'}`);
             }
           } catch (err) {
             console.error(err);
+            showToast(`❌ อัปโหลดรูปที่ ${i + 1} ผิดพลาด: ${err.message}`);
           }
         }
       }
@@ -2057,7 +2227,9 @@
         previewBox.innerHTML = renderPhotoGalleryHtml(targetInput.value, '');
       }
       fileInput.value = '';
-      showToast(`✅ อัปโหลดรูปภาพสำเร็จรวม ${uploadedLinks.length} รูป (บันทึกลงโฟลเดอร์ Google Drive แล้ว)`);
+      if (APP_STATE.apiUrl && successDriveCount > 0) {
+        showToast(`✅ อัปโหลดรูปลงโฟลเดอร์ PS-SMS-Photos สำเร็จ ${successDriveCount} รูป (พร้อมบันทึกลิงก์ลง Google Sheets)`);
+      }
     }
 
     // ฟังก์ชันกลางสำหรับแก้ไข / ลบข้อมูลลง Google Sheets
@@ -3796,6 +3968,7 @@
         if (el) el.innerHTML = optionsHtml;
       });
 
+      renderAuditChecklists();
       renderAuditTable();
       renderIncidentTable();
       renderCapaTable();
@@ -3803,18 +3976,165 @@
       renderManagementReview();
     }
 
+    function updateAuditLinkedJsa() {
+      const teamSel = document.getElementById('auditTeamSelect');
+      const box = document.getElementById('auditLinkedJsaContent');
+      if (!teamSel || !box) return;
+      const opt = teamSel.options[teamSel.selectedIndex];
+      const teamType = String(opt?.dataset?.type || '').toUpperCase();
+      if (!teamType) {
+        box.textContent = 'เลือกทีมงานที่สุ่มตรวจเพื่อแสดงจุดเสี่ยงและมาตรการควบคุมบังคับ';
+        return;
+      }
+      const matched = (APP_STATE.rawData.App_JSA_HIRA || []).filter(j => {
+        const wg = String(j.Work_Group_6 || '').toUpperCase();
+        return wg.includes(teamType) || (teamType === 'NOD' && wg.includes('CM'));
+      });
+      if (matched.length === 0) {
+        box.textContent = `กลุ่มงาน ${teamType}: ตรวจสอบการสวม PPE กฎพิทักษ์ชีวิต 10 ข้อ การกั้นเขตพื้นที่ และความพร้อมของยานพาหนะ`;
+      } else {
+        box.innerHTML = matched.map(m =>
+          `• <strong>${m.Activity_Name}:</strong> ${m.Control_Measures} <span class="font-semibold text-amber-800">(${m.Life_Saving_Rule_Ref})</span>`
+        ).join('<br/>');
+      }
+    }
+
+    function toggleAuditVehicleSection() {
+      const isChecked = document.getElementById('auditIncludeVehicleChk')?.checked;
+      const grid = document.getElementById('auditVehicleChecklistGrid');
+      if (grid) grid.classList.toggle('hidden', !isChecked);
+      recalcAuditScore();
+    }
+
+    function renderAuditChecklists() {
+      const dailyGrid = document.getElementById('auditDailyChecklistGrid');
+      const vehGrid = document.getElementById('auditVehicleChecklistGrid');
+      const mode = document.getElementById('auditModeSelect')?.value || 'ONSITE_RANDOM';
+      const client = document.getElementById('auditClientSelect')?.value || 'ALL';
+
+      if (dailyGrid) {
+        dailyGrid.innerHTML = DAILY_CATEGORIES.map(c => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/80 flex flex-col justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-900">${c.label}</p>
+              <p class="text-[11px] text-slate-500">${c.desc}</p>
+            </div>
+            <select id="aud_dchk_${c.key}" onchange="recalcAuditScore()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-xs">
+              <option value="PASS">✅ ผ่านเกณฑ์ (PASS)</option>
+              <option value="N/A">➖ ไม่เกี่ยวข้องกับงานนี้ (N/A)</option>
+              <option value="FAIL">❌ ไม่ผ่านเกณฑ์ (FAIL - เปิด CAPA)</option>
+            </select>
+          </div>
+        `).join('');
+      }
+
+      if (vehGrid) {
+        const activeVehItems = VEHICLE_ITEMS.filter(item => {
+          const modeOk = item.modes.includes(mode);
+          const clientOk = item.clients.includes('ALL') || item.clients.includes(client);
+          return modeOk && clientOk;
+        });
+
+        vehGrid.innerHTML = VEHICLE_ITEMS.map(item => {
+          const isRequired = activeVehItems.some(a => a.id === item.id);
+          return `
+            <div class="p-2.5 rounded-xl border ${isRequired ? 'border-slate-200 bg-slate-50' : 'border-slate-100 bg-slate-50/40 opacity-60'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="font-mono font-bold text-amber-700 text-[11px]">${item.id}</span>
+                <p class="font-medium text-slate-800 truncate">${item.name}</p>
+              </div>
+              <select id="aud_vchk_${item.id}" onchange="recalcAuditScore()" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold shrink-0">
+                <option value="${isRequired ? 'PASS' : 'N/A'}" selected>${isRequired ? 'ผ่าน' : 'N/A'}</option>
+                <option value="FAIL">ชำรุด/ไม่ผ่าน</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+          `;
+        }).join('');
+      }
+
+      recalcAuditScore();
+    }
+
+    function recalcAuditScore() {
+      let total = 0;
+      let pass = 0;
+      let fail = 0;
+      const failedLabels = [];
+
+      DAILY_CATEGORIES.forEach(c => {
+        const val = document.getElementById('aud_dchk_' + c.key)?.value || 'N/A';
+        if (val !== 'N/A') {
+          total++;
+          if (val === 'PASS') pass++;
+          if (val === 'FAIL') { fail++; failedLabels.push(c.label); }
+        }
+      });
+
+      const includeVeh = document.getElementById('auditIncludeVehicleChk')?.checked;
+      if (includeVeh) {
+        VEHICLE_ITEMS.forEach(item => {
+          const val = document.getElementById('aud_vchk_' + item.id)?.value || 'N/A';
+          if (val !== 'N/A') {
+            total++;
+            if (val === 'PASS') pass++;
+            if (val === 'FAIL') { fail++; failedLabels.push(`${item.id}: ${item.name}`); }
+          }
+        });
+      }
+
+      const pct = total > 0 ? Math.round((pass / total) * 100) : 100;
+      const badge = document.getElementById('auditLiveScoreBadge');
+      const levelSel = document.getElementById('auditFindingLevelSelect');
+
+      if (badge) {
+        badge.className = fail > 0
+          ? 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold'
+          : 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+        badge.textContent = `คะแนนประเมินรวม: ${pct}% (${fail > 0 ? 'พบไม่ผ่าน ' + fail + ' ข้อ' : 'Compliant'})`;
+      }
+
+      if (levelSel) {
+        if (fail >= 3) levelSel.value = '001-Critical';
+        else if (fail >= 1) levelSel.value = '002-Major';
+        else levelSel.value = 'Compliant';
+      }
+
+      return { pct, fail, failedLabels };
+    }
+
     async function submitSafetyAudit() {
       const teamSel = document.getElementById('auditTeamSelect');
       const teamCode = teamSel.value;
-      const summary = document.getElementById('auditSummaryInput').value.trim();
-      if (!teamCode || !summary) {
-        showToast('กรุณาเลือกทีมงานและกรอกรายละเอียดผลการสุ่มตรวจก่อนครับ');
+      if (!teamCode) {
+        showToast('กรุณาเลือกทีมงานที่สุ่มตรวจก่อนบันทึกครับ');
         return;
       }
+
+      const { pct, fail, failedLabels } = recalcAuditScore();
+      let summary = document.getElementById('auditSummaryInput').value.trim();
+      if (!summary) {
+        summary = fail > 0
+          ? `สุ่มตรวจพบข้อไม่ผ่านเกณฑ์ ${fail} รายการ: ${failedLabels.join(', ')}`
+          : `สุ่มตรวจหน้างานและยานพาหนะ ผ่านเกณฑ์มาตรฐานครบถ้วน (${pct}%)`;
+      }
+
       const opt = teamSel.options[teamSel.selectedIndex];
       const findingLevel = document.getElementById('auditFindingLevelSelect').value;
-      const needCapa = findingLevel !== 'Compliant';
+      const needCapa = findingLevel !== 'Compliant' || fail > 0;
       const gps = document.getElementById('auditGpsInput').value.trim();
+      const plate = document.getElementById('auditPlateInput')?.value.trim() || '';
+
+      const checklistDetail = {};
+      DAILY_CATEGORIES.forEach(c => {
+        checklistDetail[c.key] = document.getElementById('aud_dchk_' + c.key)?.value || 'N/A';
+      });
+      const includeVeh = document.getElementById('auditIncludeVehicleChk')?.checked;
+      if (includeVeh) {
+        VEHICLE_ITEMS.forEach(item => {
+          checklistDetail[item.id] = document.getElementById('aud_vchk_' + item.id)?.value || 'N/A';
+        });
+      }
 
       const record = {
         Audit_ID: 'AUD-' + Date.now(),
@@ -3824,12 +4144,15 @@
         Zone: opt?.dataset?.zone || '',
         Team_Type: opt?.dataset?.type || '',
         Team_Code: teamCode,
+        License_Plate: plate,
         Client_Project: document.getElementById('auditClientSelect').value,
         Auditor_Name: 'นาย ณัฐพล แก้วกันทา',
         GPS_Location: gps,
         Google_Maps_Link: gps ? `https://maps.google.com/?q=${gps.replace(/\s+/g, '')}` : '',
+        Score_Percent: pct,
         Finding_Level: findingLevel,
         Summary_Finding: summary,
+        Checklist_JSON: JSON.stringify(checklistDetail),
         Photo_Link_Evidence: document.getElementById('auditPhotoInput').value.trim(),
         CAPA_Required: needCapa ? 'TRUE' : 'FALSE',
         CAPA_Status: needCapa ? 'OPEN' : 'NONE'
@@ -3864,13 +4187,28 @@
       const r = (APP_STATE.rawData.App_Safety_Audit_Log || []).find(item => item.Audit_ID === auditId);
       if (!r) return;
       document.getElementById('auditModeSelect').value = r.Audit_Mode || 'ONSITE_RANDOM';
+      renderAuditChecklists();
       document.getElementById('auditTeamSelect').value = r.Team_Code || '';
+      updateAuditLinkedJsa();
       document.getElementById('auditClientSelect').value = r.Client_Project || 'BBTEC';
+      if (document.getElementById('auditPlateInput')) document.getElementById('auditPlateInput').value = r.License_Plate || '';
       document.getElementById('auditFindingLevelSelect').value = r.Finding_Level || 'Compliant';
       document.getElementById('auditGpsInput').value = r.GPS_Location || '';
       document.getElementById('auditSummaryInput').value = r.Summary_Finding || '';
       document.getElementById('auditPhotoInput').value = r.Photo_Link_Evidence || '';
       document.getElementById('auditPhotoPreview').innerHTML = renderPhotoGalleryHtml(r.Photo_Link_Evidence || '', '');
+      if (r.Checklist_JSON) {
+        try {
+          const parsed = JSON.parse(r.Checklist_JSON);
+          Object.keys(parsed).forEach(k => {
+            const dEl = document.getElementById('aud_dchk_' + k);
+            if (dEl) dEl.value = parsed[k];
+            const vEl = document.getElementById('aud_vchk_' + k);
+            if (vEl) vEl.value = parsed[k];
+          });
+          recalcAuditScore();
+        } catch (e) {}
+      }
       deleteAuditLog(auditId, true);
       showToast('✏️ ดึงรายการสุ่มตรวจขึ้นฟอร์มแล้ว แก้ไขเสร็จกดบันทึกใหม่ได้เลยครับ');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3888,15 +4226,20 @@
       if (!tbody) return;
       const rows = (APP_STATE.rawData.App_Safety_Audit_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-4 px-4 text-center text-slate-400">ยังไม่มีรายการบันทึกการสุ่มตรวจ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="py-4 px-4 text-center text-slate-400">ยังไม่มีรายการบันทึกการสุ่มตรวจ</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4">${r.Audit_Date || '-'}</td>
-          <td class="py-2.5 px-4 font-semibold text-amber-800">${r.Audit_Mode || '-'}</td>
-          <td class="py-2.5 px-4 font-bold">${r.Team_Code || '-'}</td>
-          <td class="py-2.5 px-4">${r.Finding_Level || '-'}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${r.Audit_Date || '-'}</td>
+          <td class="py-2.5 px-4 font-semibold text-amber-800 whitespace-nowrap">${r.Audit_Mode || '-'}</td>
+          <td class="py-2.5 px-4 font-bold whitespace-nowrap">${r.Team_Code || '-'} ${r.License_Plate ? `<span class="text-blue-700">(${r.License_Plate})</span>` : ''}</td>
+          <td class="py-2.5 px-4 text-center whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${(r.Score_Percent !== undefined && Number(r.Score_Percent) < 100) ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
+              ${r.Score_Percent !== undefined ? r.Score_Percent + '%' : '100%'}
+            </span>
+          </td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${r.Finding_Level || '-'}</td>
           <td class="py-2.5 px-4">${r.Summary_Finding || '-'}</td>
           <td class="py-2.5 px-4">${renderPhotoGalleryHtml(r.Photo_Link_Evidence)}</td>
           <td class="py-2.5 px-4 text-center whitespace-nowrap">
