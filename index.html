@@ -1849,348 +1849,28 @@
 
   <script>
     // =========================================================================
-    // 0. GLOBAL STATE & CONFIGURATION
+    // 4. DATE PARSING, TEAM NORMALIZER & CERTIFICATE DEDUPLICATION HELPERS
     // =========================================================================
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbz-o-n2zQ_A8M_k7t1d8L1p0u9x7w5v3b2n1m0q9w8e7r6t5y4u3i2o1p/exec';
-    let API_URL = localStorage.getItem('PS_SMS_API_URL') || '';
-
-    let DB = {
-      Monthly_Safety_Check_Log: [],
-      BBS_SafetyTalk_Log: [],
-      Training_log: [],
-      Employee_Master: [],
-      Team_Master: [],
-      Lookup_Master: [],
-      Training_Requirement_Master: [],
-      PPE_Requirement_Master: [],
-      Master_Inspection_Require: [],
-      Daily_Work_Status_Rules: [],
-      App_Policy_Docs: [],
-      App_JSA_HIRA: [],
-      Daily_Safety_Inspection_Log: [],
-      Vehicle_Inspection_Log: [],
-      App_Safety_Audit_Log: [],
-      App_Incidents: [],
-      App_CAPA: [],
-      App_PPE_Transfer: []
-    };
-
-    const FILTER_STATE = {
-      years: new Set(),
-      months: new Set(),
-      locations: new Set(),
-      zones: new Set(),
-      teamTypes: new Set(),
-      teams: new Set()
-    };
-
-    const PHOTO_STORES = {
-      daily: [],
-      vhMain: [],
-      vhDefect: [],
-      audit: [],
-      incident: [],
-      capaClose: []
-    };
-
-    let CURRENT_GALLERY_URLS = [];
-    let CURRENT_LIGHTBOX_INDEX = 0;
-    let DEFAULT_POLICY_HTML = '';
-    let IS_POLICY_EDITING = false;
-    let DEFERRED_PWA_PROMPT = null;
-    let CHARTS = { teamType: null, certStatus: null, pdca: null };
-
-    const QUICK_COMMANDS = [
-      { icon: '📊', title: 'ไปที่ Dashboard ภาพรวม', desc: 'ดู KPI กำลังพล ใบเซอร์ และไทม์ไลน์ล่าสุด', action: () => switchMainTab('dashboard') },
-      { icon: '🛡️', title: 'ประเมินความเสี่ยง JSA / Risk Matrix', desc: 'เปิดตาราง 5x5 Risk Matrix และทะเบียน JSA', action: () => { switchMainTab('plan'); switchSubTab('plan', 'hira'); } },
-      { icon: '📜', title: 'นโยบายความปลอดภัย (SHE Policy)', desc: 'แก้ไข พิมพ์ A4 และลงนามรับทราบนโยบาย', action: () => { switchMainTab('plan'); switchSubTab('plan', 'policy'); } },
-      { icon: '🎓', title: 'ตรวจสอบใบรับรอง (Training Matrix)', desc: 'ค้นหาวันหมดอายุใบเซอร์รายบุคคล', action: () => { switchMainTab('plan'); switchSubTab('plan', 'training'); } },
-      { icon: '🦺', title: 'บันทึกตรวจ Safety รายวัน (Daily)', desc: 'บันทึกสถานะปฏิบัติงานและตรวจก่อนเริ่มงาน', action: () => { switchMainTab('do'); switchSubTab('do', 'daily'); } },
-      { icon: '🚐', title: 'ตรวจสภาพยานพาหนะ (Vehicle)', desc: 'ตรวจสภาพรถ 3 โหมด (Monthly / Onsite / Online)', action: () => { switchMainTab('do'); switchSubTab('do', 'vehicle'); } },
-      { icon: '🔎', title: 'สุ่มตรวจหน้างานของ จป. (Audit)', desc: 'บันทึกผลการสุ่มตรวจออนไลน์และออนไซต์', action: () => { switchMainTab('check'); switchSubTab('check', 'audit'); } },
-      { icon: '🚨', title: 'แจ้งอุบัติเหตุ / Near Miss', desc: 'รายงานเหตุการณ์และสร้างรหัส CAPA อัตโนมัติ', action: () => { switchMainTab('check'); switchSubTab('check', 'incident'); } },
-      { icon: '🎯', title: 'ติดตามแก้ไข CAPA Tracker', desc: 'ดูงานค้างแก้ไขและอัปโหลดรูปปิดงาน', action: () => { switchMainTab('act'); switchSubTab('act', 'capa'); } },
-      { icon: '⚙️', title: 'ตั้งค่า URL เชื่อมต่อ Google Apps Script', desc: 'ระบุ Web App URL สำหรับซิงค์ Google Sheets', action: () => promptApiUrlSetup() }
-    ];
-
-    // =========================================================================
-    // 1. PWA ICONS, MANIFEST & API URL CONFIG
-    // =========================================================================
-    function setupAppIconsAndManifest() {
-      try {
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M256 88L112 142v108c0 91 61 176 144 196 83-20 144-105 144-196V142L256 88z" fill="none" stroke="#fff" stroke-width="32" stroke-linejoin="round"/><path d="M196 256l42 42 84-84" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-        const fav = document.getElementById('pwa-favicon');
-        const apple = document.getElementById('pwa-apple-icon');
-        const prev = document.getElementById('install-preview-icon');
-        if (fav) fav.href = iconUrl;
-        if (apple) apple.href = iconUrl;
-        if (prev) prev.src = iconUrl;
-
-        const manifestObj = {
-          name: 'PS-SMS Safety Management System',
-          short_name: 'PS-SMS',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#0f172a',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        const manifestEl = document.getElementById('pwa-manifest');
-        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          DEFERRED_PWA_PROMPT = e;
-          const btn = document.getElementById('btn-trigger-pwa-install');
-          if (btn) btn.classList.remove('hidden');
-        });
-      } catch (e) {}
+    function getNormalizedTeams() {
+      return (DB.Team_Master || [])
+        .map(t => {
+          const code = String(t['Team_Code'] || t['Team'] || '').trim();
+          const type = String(t['Team_Type'] || t['Type'] || '').trim();
+          const location = String(t['Location'] || t['Service Location'] || '').trim();
+          const zone = String(t['Zone'] || '').trim();
+          const minMp = Number(t['Min_Manpower'] || t['Standard Manpower']) || 2;
+          return {
+            ...t,
+            Team_Code: code,
+            Team_Type: type,
+            Location: location,
+            Zone: zone,
+            Min_Manpower: minMp
+          };
+        })
+        .filter(t => t.Team_Code !== '');
     }
 
-    function openInstallGuideModal() {
-      document.getElementById('install-guide-modal')?.classList.remove('hidden');
-    }
-
-    function closeInstallGuideModal() {
-      document.getElementById('install-guide-modal')?.classList.add('hidden');
-    }
-
-    async function triggerNativePwaInstall() {
-      if (!DEFERRED_PWA_PROMPT) return;
-      DEFERRED_PWA_PROMPT.prompt();
-      await DEFERRED_PWA_PROMPT.userChoice;
-      DEFERRED_PWA_PROMPT = null;
-      closeInstallGuideModal();
-    }
-
-    function promptApiUrlSetup() {
-      const current = API_URL || '';
-      const input = window.prompt('วางลิงก์ Google Apps Script Web App URL (ลงท้ายด้วย /exec):', current);
-      if (input !== null) {
-        API_URL = input.trim();
-        localStorage.setItem('PS_SMS_API_URL', API_URL);
-        if (API_URL) {
-          showToast('บันทึก URL เชื่อมต่อ Google Sheets แล้ว กำลังซิงค์ข้อมูล...', 'success');
-          fetchAllData(true);
-        } else {
-          showToast('ล้าง URL แล้ว ระบบจะทำงานในโหมดออฟไลน์/เดโม', 'info');
-          loadDemoFallbackData();
-        }
-      }
-    }
-
-    // =========================================================================
-    // 2. DATA FETCHING, JSONP/FETCH FALLBACK & DEMO SEED DATA
-    // =========================================================================
-    function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
-      return Promise.race([
-        fetch(url, options),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('หมดเวลาเชื่อมต่อเซิร์ฟเวอร์ (Timeout)')), timeoutMs))
-      ]);
-    }
-
-    function fetchJsonp(url, timeoutMs = 20000) {
-      return new Promise((resolve, reject) => {
-        const cbName = '__ps_sms_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('JSONP Timeout'));
-        }, timeoutMs);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        const sep = url.includes('?') ? '&' : '?';
-        script.src = `${url}${sep}callback=${cbName}`;
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('JSONP Script Load Error'));
-        };
-        document.body.appendChild(script);
-      });
-    }
-
-    async function fetchAllData(forceRefresh = false) {
-      const syncEl = document.getElementById('sync-status');
-
-      if (!API_URL) {
-        if (syncEl) {
-          syncEl.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap';
-          syncEl.textContent = '⚙️ ตั้งค่า URL ชีท';
-          syncEl.onclick = () => promptApiUrlSetup();
-        }
-        const cached = localStorage.getItem('PS_SMS_LOCAL_DB_CACHE');
-        if (cached) {
-          try { DB = { ...DB, ...JSON.parse(cached) }; } catch (e) {}
-        }
-        if ((DB.Team_Master || []).length === 0) {
-          loadDemoFallbackData();
-        }
-        renderEntireApp();
-        return;
-      }
-
-      if (syncEl) {
-        syncEl.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap';
-        syncEl.textContent = '⏳ กำลังซิงค์...';
-      }
-
-      // โหลดจาก Cache ก่อนทันทีเพื่อความลื่นไหล
-      if (!forceRefresh) {
-        const cached = localStorage.getItem('PS_SMS_LOCAL_DB_CACHE');
-        if (cached) {
-          try {
-            DB = { ...DB, ...JSON.parse(cached) };
-            renderEntireApp();
-          } catch (e) {}
-        }
-      }
-
-      try {
-        const reqUrl = forceRefresh ? `${API_URL}?refresh=1` : API_URL;
-        let payload = null;
-        try {
-          const res = await fetchWithTimeout(reqUrl, {}, 20000);
-          payload = await res.json();
-        } catch (corsErr) {
-          payload = await fetchJsonp(reqUrl, 20000);
-        }
-
-        if (payload && payload.status === 'success' && payload.data) {
-          DB = { ...DB, ...payload.data };
-          try {
-            localStorage.setItem('PS_SMS_LOCAL_DB_CACHE', JSON.stringify(DB));
-          } catch (storageErr) {}
-          renderEntireApp();
-          if (syncEl) {
-            syncEl.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap';
-            syncEl.textContent = '🟢 ซิงค์ล่าสุด ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-          }
-          if (forceRefresh) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว', 'success');
-        } else {
-          throw new Error(payload?.message || 'รูปแบบข้อมูลไม่ถูกต้อง');
-        }
-      } catch (err) {
-        console.warn('Sync warning:', err);
-        if ((DB.Team_Master || []).length === 0) loadDemoFallbackData();
-        renderEntireApp();
-        if (syncEl) {
-          syncEl.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap';
-          syncEl.textContent = '⚠️ ออฟไลน์ (คลิกตั้งค่า)';
-          syncEl.ondblclick = () => promptApiUrlSetup();
-        }
-      }
-    }
-
-    function loadDemoFallbackData() {
-      DB.Team_Master = [
-        { Team_Code: 'CMI-NOD-01', Team_Type: 'NOD', Location: 'เชียงใหม่', Zone: 'North-1', Min_Manpower: '2' },
-        { Team_Code: 'CMI-OFC-01', Team_Type: 'OFC', Location: 'เชียงใหม่', Zone: 'North-1', Min_Manpower: '3' },
-        { Team_Code: 'LPN-B2B-01', Team_Type: 'B2B', Location: 'ลำพูน', Zone: 'North-1', Min_Manpower: '2' },
-        { Team_Code: 'CRI-PM-01', Team_Type: 'PM', Location: 'เชียงราย', Zone: 'North-2', Min_Manpower: '2' }
-      ];
-      DB.Employee_Master = [
-        { 'Employee ID': 'PS-001', 'Name-Surname': 'นาย สมชาย ใจดี', Position: 'Team Leader', Team: 'CMI-NOD-01', Status: 'Active', Phone: '081-111-2222' },
-        { 'Employee ID': 'PS-002', 'Name-Surname': 'นาย วีระชัย มั่นคง', Position: 'Technician', Team: 'CMI-NOD-01', Status: 'Active', Phone: '081-222-3333' },
-        { 'Employee ID': 'PS-003', 'Name-Surname': 'นาย ธนากร สายลม', Position: 'Team Leader', Team: 'CMI-OFC-01', Status: 'Active', Phone: '081-333-4444' },
-        { 'Employee ID': 'PS-004', 'Name-Surname': 'นาย อนุชา กล้าหาญ', Position: 'Technician', Team: 'CMI-OFC-01', Status: 'Active', Phone: '081-444-5555' },
-        { 'Employee ID': 'PS-005', 'Name-Surname': 'นาย พิเชษฐ์ รุ่งเรือง', Position: 'Team Leader', Team: 'LPN-B2B-01', Status: 'Active', Phone: '081-555-6666' },
-        { 'Employee ID': 'PS-006', 'Name-Surname': 'นาย สุรศักดิ์ ยอดเยี่ยม', Position: 'Team Leader', Team: 'CRI-PM-01', Status: 'Active', Phone: '081-666-7777' }
-      ];
-      const nextMonth = new Date(Date.now() + 25 * 86400000).toISOString().split('T')[0];
-      const nextYear = new Date(Date.now() + 300 * 86400000).toISOString().split('T')[0];
-      DB.Training_log = [
-        { 'Employee ID': 'PS-001', 'Name-Surname': 'นาย สมชาย ใจดี', Module: 'H', Course: 'การทำงานบนที่สูง (Working at Height)', 'Expiry Date': nextYear },
-        { 'Employee ID': 'PS-001', 'Name-Surname': 'นาย สมชาย ใจดี', Module: 'EC', Course: 'ความปลอดภัยทางไฟฟ้า (Electrical Safety)', 'Expiry Date': nextMonth },
-        { 'Employee ID': 'PS-003', 'Name-Surname': 'นาย ธนากร สายลม', Module: 'T', Course: 'ความปลอดภัยจราจรและงานริมทาง', 'Expiry Date': nextYear }
-      ];
-      DB.Daily_Work_Status_Rules = [
-        { Status_Code: 'WORK_FIELD', Status_Display_TH: 'ออกปฏิบัติงานภาคสนาม (ปกติ)', Require_Safety_Checklist: 'TRUE' },
-        { Status_Code: 'STANDBY_OFFICE', Status_Display_TH: 'สแตนด์บายสำนักงาน / เตรียมอุปกรณ์', Require_Safety_Checklist: 'FALSE' },
-        { Status_Code: 'VEHICLE_SERVICE', Status_Display_TH: 'นำรถเข้าศูนย์บริการ / ซ่อมบำรุง', Require_Safety_Checklist: 'FALSE' },
-        { Status_Code: 'DAY_OFF', Status_Display_TH: 'วันหยุดประจำสัปดาห์ / ลาพัก', Require_Safety_Checklist: 'FALSE' }
-      ];
-      DB.Master_Inspection_Require = [
-        { Requirement_ID: 'VH-CHK-01', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM,ONLINE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'เอกสารรถ', Inspection_Item: 'ป้ายภาษี พ.ร.บ. และสำเนาคู่มือรถ', Acceptance_Criteria: 'ไม่หมดอายุและติดแสดงชัดเจน', Critical_Level: 'CRITICAL', Active: 'TRUE' },
-        { Requirement_ID: 'VH-CHK-02', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM,ONLINE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'ยางและล้อ', Inspection_Item: 'สภาพดอกยาง ความดันลมยาง และน็อตล้อ', Acceptance_Criteria: 'ดอกยางลึก > 2 มม. ไม่บวมฉีกขาด', Critical_Level: 'CRITICAL', Active: 'TRUE' },
-        { Requirement_ID: 'VH-CHK-03', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM,ONLINE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'ระบบไฟและเบรก', Inspection_Item: 'ไฟหน้า ไฟเบรก ไฟเลี้ยว ไฟฉุกเฉิน และเบรกมือ', Acceptance_Criteria: 'ติดครบทุกดวง เบรกทำงานปกติ', Critical_Level: 'CRITICAL', Active: 'TRUE' },
-        { Requirement_ID: 'VH-CHK-04', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'อุปกรณ์ฉุกเฉิน', Inspection_Item: 'ถังดับเพลิงเคมีแห้ง กรวยจราจร และชุดปฐมพยาบาล', Acceptance_Criteria: 'เกจอยู่โซนสีเขียว พร้อมใช้งาน', Critical_Level: 'MAJOR', Active: 'TRUE' },
-        { Requirement_ID: 'VH-CHK-05', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM,ONLINE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'การบรรทุก', Inspection_Item: 'แร็คหลังคาและการรัดตรึงบันได/อุปกรณ์', Acceptance_Criteria: 'ยึดแน่นหนาไม่ยื่นเกินตัวรถ', Critical_Level: 'CRITICAL', Active: 'TRUE' }
-      ];
-      if ((DB.App_JSA_HIRA || []).length === 0) {
-        seedDefaultJsaTemplates(true);
-      }
-    }
-
-    // =========================================================================
-    // 3. NAVIGATION & BREADCRUMBS
-    // =========================================================================
-    const MAIN_TAB_NAMES = {
-      dashboard: 'Dashboard ภาพรวม',
-      plan: 'PLAN (วางแผนความปลอดภัย)',
-      do: 'DO (ปฏิบัติการและตรวจสอบ)',
-      check: 'CHECK (สุ่มตรวจและอุบัติเหตุ)',
-      act: 'ACT (แก้ไข CAPA และทบทวน)'
-    };
-
-    function switchMainTab(tab) {
-      ['dashboard', 'plan', 'do', 'check', 'act'].forEach(t => {
-        document.getElementById('view-' + t)?.classList.toggle('hidden', t !== tab);
-        const navBtn = document.getElementById('nav-' + t);
-        if (navBtn) {
-          navBtn.className = (t === tab)
-            ? 'nav-item-active px-3 py-1.5 rounded-lg transition'
-            : 'text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition';
-        }
-      });
-      document.getElementById('breadcrumb-main').textContent = MAIN_TAB_NAMES[tab] || tab;
-      document.getElementById('breadcrumb-sep').classList.add('hidden');
-      document.getElementById('breadcrumb-sub').textContent = '';
-
-      if (tab === 'act') {
-        renderCapaViews();
-        updateMrmReport();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function switchSubTab(mainTab, subTab) {
-      const prefix = mainTab + '-';
-      document.querySelectorAll(`[id^="pane-${prefix}"]`).forEach(el => {
-        el.classList.toggle('hidden', el.id !== `pane-${prefix}${subTab}`);
-      });
-      document.querySelectorAll(`[id^="sub-${prefix}"]`).forEach(btn => {
-        const isActive = btn.id === `sub-${prefix}${subTab}`;
-        btn.className = isActive
-          ? 'subtab-active py-3 whitespace-nowrap'
-          : 'py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap';
-        if (isActive) {
-          document.getElementById('breadcrumb-sep').classList.remove('hidden');
-          document.getElementById('breadcrumb-sub').textContent = btn.textContent.trim();
-        }
-      });
-      if (mainTab === 'act' && subTab === 'mrm') updateMrmReport();
-    }
-
-    function scrollToElement(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // =========================================================================
-    // 4. DATE PARSING & CERTIFICATE DEDUPLICATION HELPERS
-    // =========================================================================
     function parseFlexibleDate(str) {
       if (!str) return null;
       if (str instanceof Date) return isNaN(str.getTime()) ? null : str;
@@ -2261,8 +1941,9 @@
     }
 
     function getTeamLeaderInfo(teamCode) {
+      const targetCode = String(teamCode || '').trim();
       const members = (DB.Employee_Master || []).filter(e =>
-        String(e['Team'] || '').trim() === String(teamCode || '').trim() &&
+        String(e['Team'] || '').trim() === targetCode &&
         String(e['Status'] || '').toLowerCase() === 'active'
       );
       const leader = members.find(m => /leader|หัวหน้า/i.test(String(m['Position'] || ''))) || members[0];
@@ -2308,11 +1989,11 @@
     }
 
     function populateFilterDropdowns() {
-      const teams = DB.Team_Master || [];
-      const locations = [...new Set(teams.map(t => t['Location']).filter(Boolean))];
-      const zones = [...new Set(teams.map(t => t['Zone']).filter(Boolean))];
-      const teamTypes = [...new Set(teams.map(t => t['Team_Type']).filter(Boolean))];
-      const teamCodes = [...new Set(teams.map(t => t['Team_Code']).filter(Boolean))];
+      const teams = getNormalizedTeams();
+      const locations = [...new Set(teams.map(t => t.Location).filter(Boolean))];
+      const zones = [...new Set(teams.map(t => t.Zone).filter(Boolean))];
+      const teamTypes = [...new Set(teams.map(t => t.Team_Type).filter(Boolean))];
+      const teamCodes = [...new Set(teams.map(t => t.Team_Code).filter(Boolean))];
       const years = ['2025', '2026'];
       const months = [
         { v: '01', l: 'มกราคม' }, { v: '02', l: 'กุมภาพันธ์' }, { v: '03', l: 'มีนาคม' },
@@ -2381,11 +2062,11 @@
     }
 
     function getFilteredTeams() {
-      return (DB.Team_Master || []).filter(t => {
-        if (FILTER_STATE.locations.size > 0 && !FILTER_STATE.locations.has(t['Location'])) return false;
-        if (FILTER_STATE.zones.size > 0 && !FILTER_STATE.zones.has(t['Zone'])) return false;
-        if (FILTER_STATE.teamTypes.size > 0 && !FILTER_STATE.teamTypes.has(t['Team_Type'])) return false;
-        if (FILTER_STATE.teams.size > 0 && !FILTER_STATE.teams.has(t['Team_Code'])) return false;
+      return getNormalizedTeams().filter(t => {
+        if (FILTER_STATE.locations.size > 0 && !FILTER_STATE.locations.has(t.Location)) return false;
+        if (FILTER_STATE.zones.size > 0 && !FILTER_STATE.zones.has(t.Zone)) return false;
+        if (FILTER_STATE.teamTypes.size > 0 && !FILTER_STATE.teamTypes.has(t.Team_Type)) return false;
+        if (FILTER_STATE.teams.size > 0 && !FILTER_STATE.teams.has(t.Team_Code)) return false;
         return true;
       });
     }
@@ -2412,9 +2093,9 @@
     }
 
     function populateFormSelectOptions() {
-      const teams = DB.Team_Master || [];
+      const teams = getNormalizedTeams();
       const teamOpts = '<option value="">-- เลือกรหัสทีม --</option>' + teams.map(t =>
-        `<option value="${t['Team_Code']}" data-type="${t['Team_Type'] || ''}">${t['Team_Code']} (${t['Team_Type'] || '-'} - ${t['Location'] || '-'})</option>`
+        `<option value="${t.Team_Code}" data-type="${t.Team_Type || ''}">${t.Team_Code} (${t.Team_Type || '-'} - ${t.Location || t.Zone || '-'})</option>`
       ).join('');
 
       ['daily-team', 'vh-team', 'aud-team', 'inc-team'].forEach(id => {
@@ -2689,19 +2370,19 @@
     }
 
     function openTeamDetailModal(teamCode) {
-      const team = (DB.Team_Master || []).find(t => t['Team_Code'] === teamCode) || { Team_Code: teamCode };
+      const team = getNormalizedTeams().find(t => t.Team_Code === teamCode) || { Team_Code: teamCode, Min_Manpower: 2 };
       const info = getTeamLeaderInfo(teamCode);
-      document.getElementById('td-team-type').textContent = team['Team_Type'] || 'TEAM';
-      document.getElementById('td-team-zone').textContent = `${team['Location'] || '-'} / ${team['Zone'] || '-'}`;
+      document.getElementById('td-team-type').textContent = team.Team_Type || 'TEAM';
+      document.getElementById('td-team-zone').textContent = `${team.Location || '-'} / ${team.Zone || '-'}`;
       document.getElementById('td-team-title').textContent = `รายละเอียดทีม ${teamCode} (หัวหน้าทีม: ${info.name})`;
       document.getElementById('td-member-count').textContent = `${info.members.length} คน`;
 
-      const req = Number(team['Min_Manpower']) || 2;
+      const req = Number(team.Min_Manpower) || 2;
       document.getElementById('td-summary-cards').innerHTML = `
         <div class="bg-white p-3 rounded-xl border"><span class="text-slate-400 block">กำลังพลจริง / เกณฑ์</span><strong class="text-base text-sky-700">${info.members.length} / ${req} คน</strong></div>
         <div class="bg-white p-3 rounded-xl border"><span class="text-slate-400 block">หัวหน้าทีม</span><strong class="text-slate-800">${info.name}</strong></div>
         <div class="bg-white p-3 rounded-xl border"><span class="text-slate-400 block">เบอร์ติดต่อ</span><strong class="text-slate-800">${info.phone}</strong></div>
-        <div class="bg-white p-3 rounded-xl border"><span class="text-slate-400 block">พื้นที่รับผิดชอบ</span><strong class="text-slate-800">${team['Location'] || '-'}</strong></div>
+        <div class="bg-white p-3 rounded-xl border"><span class="text-slate-400 block">พื้นที่รับผิดชอบ</span><strong class="text-slate-800">${team.Location || team.Zone || '-'}</strong></div>
       `;
 
       const sortedMembers = [...info.members].sort((a, b) => {
