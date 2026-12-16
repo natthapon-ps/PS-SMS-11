@@ -1239,6 +1239,141 @@
 
     let API_URL = localStorage.getItem(KEYS.API_URL) || '';
 
+    const appState = {
+      session: null,
+      statuses: [],
+      dsis: [],
+      vehicles: [],
+      incidents: [],
+      capas: [],
+      tempPhotos: {
+        dsi: [],
+        vh: [],
+        inc: []
+      },
+      pendingDelete: null,
+      charts: {
+        status: null,
+        vehicle: null,
+        fourm: null
+      }
+    };
+
+    function seedInitialData() {
+      const today = new Date().toISOString().slice(0, 10);
+      const compactDate = today.replace(/-/g, '');
+
+      if (!localStorage.getItem(KEYS.STATUS)) {
+        saveStore(KEYS.STATUS, [
+          {
+            id: 'st-init-1',
+            date: today,
+            teamCode: 'PS-NR-CMI-NOD-001',
+            teamType: 'CM/NOD',
+            customer: 'BBTEC',
+            code: 'WORK-FIELD',
+            kpiEffect: 'COUNT_AS_REQUIRED',
+            priority: 1,
+            gps: '18.78830, 98.98530',
+            evidence: 'https://drive.google.com/drive/folders/ps-sms-daily',
+            note: 'เข้าปฏิบัติงานแก้ไข Node CMI-014 ตามใบงาน'
+          },
+          {
+            id: 'st-init-2',
+            date: today,
+            teamCode: 'PS-NR-LPN-OFC-001',
+            teamType: 'OFC',
+            customer: 'True',
+            code: 'EXEMPT-VEHICLE',
+            kpiEffect: 'EXEMPT',
+            priority: 2,
+            gps: '18.57450, 99.00870',
+            evidence: 'https://drive.google.com/drive/folders/ps-sms-exempt',
+            note: 'นำรถเข้าศูนย์เช็กระยะ 100,000 กม. งดออกหน้างานทั้งวัน'
+          }
+        ]);
+      }
+
+      if (!localStorage.getItem(KEYS.DSI)) {
+        saveStore(KEYS.DSI, [
+          {
+            id: 'dsi-init-1',
+            docNo: `PS-DSI-${compactDate}-001`,
+            date: today,
+            teamCode: 'PS-NR-CMI-NOD-001',
+            teamType: 'CM/NOD',
+            customer: 'BBTEC',
+            gps: '18.78830, 98.98530',
+            site: 'Site CMI-014 ต.ช้างเผือก อ.เมือง จ.เชียงใหม่',
+            inspector: 'นายสมชาย ใจดี',
+            ladderRule: 'บันไดอะลูมิเนียม (Aluminum Ladder)',
+            overallResult: 'ผ่านเกณฑ์ (PASS)',
+            items: (DSI_TEMPLATES['CM/NOD'] || []).map(it => ({
+              code: it.code,
+              title: it.title,
+              level: it.level,
+              status: 'PASS',
+              note: 'ตรวจสอบเรียบร้อย พร้อมปฏิบัติงาน'
+            })),
+            photos: []
+          }
+        ]);
+      }
+
+      if (!localStorage.getItem(KEYS.VEHICLE)) {
+        saveStore(KEYS.VEHICLE, [
+          {
+            id: 'vh-init-1',
+            docNo: `PS-VH-${compactDate}-001`,
+            mode: 'MONTHLY',
+            date: today,
+            teamCode: 'PS-NR-CMI-NOD-001',
+            teamType: 'CM/NOD',
+            customer: 'BBTEC',
+            plate: 'ผข 4821 เชียงใหม่',
+            inspector: 'นายสมชาย ใจดี',
+            gps: '18.78830, 98.98530',
+            score: 100,
+            defects: [],
+            items: VEHICLE_CHECKLIST_MASTER.map(m => ({
+              code: m.code,
+              title: m.title,
+              level: m.level,
+              status: 'PASS',
+              remark: ''
+            })),
+            photos: []
+          }
+        ]);
+      }
+
+      if (!localStorage.getItem(KEYS.INCIDENTS)) {
+        saveStore(KEYS.INCIDENTS, [
+          {
+            id: 'inc-init-1',
+            docNo: `PS-INC-${compactDate}-${compactDate}-001`,
+            incidentDate: today,
+            investigationDate: today,
+            type: 'Near Miss',
+            team: 'OFC',
+            customer: 'True',
+            title: 'พบสายสื่อสารหย่อนต่ำบริเวณทางร่วมก่อนเริ่มพาดบันไดไม้ไผ่',
+            location: 'อ.สารภี จ.เชียงใหม่ (18.71240, 99.03510)',
+            description: 'ทีมงานตรวจพบสายสื่อสารหย่อนต่ำและตรวจวัดไฟรั่วพบแรงดันไฟฟ้ารั่วค้าง จึงหยุดงานและประสานการไฟฟ้าตัดไฟก่อนปฏิบัติงาน',
+            fourMCategory: 'Media',
+            capaStatus: 'ปิดงานแล้ว (Closed)',
+            rootCause: 'สายสื่อสารเก่าเสื่อมสภาพพาดใกล้สายไฟแรงต่ำ',
+            capaAction: 'แจ้งการไฟฟ้าเข้าแก้ไขและเน้นย้ำทุกทีมใช้ Voltage Detector วัดไฟรั่วก่อนพาดบันไดไม้ไผ่ทุกครั้ง',
+            photos: []
+          }
+        ]);
+      }
+
+      if (!localStorage.getItem(KEYS.CAPA)) {
+        saveStore(KEYS.CAPA, []);
+      }
+    }
+
     function openApiConfigModal() {
       const input = document.getElementById('api-url-input');
       if (input) input.value = API_URL;
