@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>PS-SMS | Poonsub Safety Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .tab-active { background-color: #0284c7; color: #ffffff; font-weight: 600; }
+    .subtab-active { border-bottom: 3px solid #0284c7; color: #0284c7; font-weight: 700; }
+    @media print {
+      body * { visibility: hidden; }
+      .print-area, .print-area * { visibility: visible; }
+      .print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+        min-height: 297mm;
+        padding: 12mm 15mm;
+        margin: 0;
+        box-shadow: none !important;
+        border: none !important;
+        background: white !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-xl shadow">PS</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-wide leading-tight">PS-SMS <span class="text-sky-400 text-sm font-normal">| Poonsub Safety Management System</span></h1>
+          <p class="text-xs text-slate-300">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด | จป.ผู้ดูแล: นาย ณัฐพล แก้วกันทา (NK)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sync-status" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">⏳ กำลังเชื่อมต่อฐานข้อมูล...</span>
+        <button onclick="fetchAllData()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1">
+          🔄 รีเฟรชข้อมูล
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN PDCA NAVIGATION -->
+    <nav class="bg-slate-800 border-t border-slate-700 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 flex space-x-1 py-1.5 text-sm whitespace-nowrap">
+        <button onclick="switchMainTab('dashboard')" id="nav-dashboard" class="tab-active px-4 py-2 rounded-lg transition">📊 Dashboard ภาพรวม</button>
+        <button onclick="switchMainTab('plan')" id="nav-plan" class="px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🅿️ PLAN (นโยบาย / HIRA / ใบเซอร์)</button>
+        <button onclick="switchMainTab('do')" id="nav-do" class="px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🇩 DO (ปฏิบัติการหน้างาน / รถ / PPE)</button>
+        <button onclick="switchMainTab('check')" id="nav-check" class="px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🇨 CHECK (สุ่มตรวจ จป. / อุบัติเหตุ)</button>
+        <button onclick="switchMainTab('act')" id="nav-act" class="px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🇦 ACT (CAPA / ประชุมทบทวน)</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- GLOBAL FILTER BAR -->
+  <section class="bg-white border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-slate-700 mr-1">🔍 ตัวกรองข้อมูลอิสระ:</span>
+        <select id="filter-year" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50">
+          <option value="ALL">ปี: ทั้งหมด</option>
+          <option value="2026" selected>ปี: 2026</option>
+          <option value="2025">ปี: 2025</option>
+        </select>
+        <select id="filter-month" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50">
+          <option value="ALL">เดือน: ทั้งหมด</option>
+          <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option>
+          <option value="04">เมษายน</option><option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option>
+          <option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option><option value="09">กันยายน</option>
+          <option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+        </select>
+        <select id="filter-location" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50">
+          <option value="ALL">จังหวัด/พื้นที่: ทั้งหมด</option>
+        </select>
+        <select id="filter-zone" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50">
+          <option value="ALL">Zone: ทั้งหมด</option>
+        </select>
+        <select id="filter-teamtype" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50">
+          <option value="ALL">ประเภททีม: ทั้งหมด</option>
+        </select>
+        <select id="filter-team" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50">
+          <option value="ALL">รหัสทีม: ทั้งหมด</option>
+        </select>
+        <button onclick="resetFilters()" class="text-sky-600 hover:underline ml-auto font-semibold">ล้างตัวกรอง</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <div id="view-dashboard" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">📊 Executive & Safety Officer Dashboard</h2>
+          <p class="text-xs text-slate-500">สรุปตัวชี้วัดความปลอดภัยและสถานะความพร้อมปฏิบัติงานแบบเรียลไทม์ (คำนวณตามเกณฑ์ KPI_Denominator_Rule)</p>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-sky-500">
+          <div class="text-xs text-slate-500 font-semibold">กำลังพล Active / ทีมปฏิบัติงาน</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-manpower" class="text-2xl font-bold text-slate-800">-</span>
+            <span id="kpi-teams" class="text-xs font-semibold text-sky-600 bg-sky-50 px-2 py-0.5 rounded">- ทีม</span>
+          </div>
+          <div id="kpi-understaffed" class="mt-1 text-xs text-rose-600 font-medium">กำลังโหลดข้อมูล...</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-amber-500">
+          <div class="text-xs text-slate-500 font-semibold">สถานะใบเซอร์บังคับ (Training Matrix)</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-cert-valid" class="text-2xl font-bold text-emerald-600">-</span>
+            <span class="text-xs text-slate-500">รายการที่ใช้งานได้</span>
+          </div>
+          <div id="kpi-cert-alert" class="mt-1 text-xs text-amber-600 font-medium">กำลังตรวจสอบวันหมดอายุ...</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
+          <div class="text-xs text-slate-500 font-semibold">ผลตรวจ Safety รายวัน & ยานพาหนะ</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-daily-count" class="text-2xl font-bold text-slate-800">-</span>
+            <span id="kpi-vehicle-count" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">รถตรวจแล้ว - คัน</span>
+          </div>
+          <div id="kpi-quiz-count" class="mt-1 text-xs text-slate-500">BBS/Quiz เข้าร่วม: - รายการ</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-rose-500">
+          <div class="text-xs text-slate-500 font-semibold">CAPA ค้างปิด & สุ่มตรวจ จป.</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-capa-open" class="text-2xl font-bold text-rose-600">-</span>
+            <span class="text-xs text-slate-500">รายการค้างแก้ไข</span>
+          </div>
+          <div id="kpi-audit-count" class="mt-1 text-xs text-sky-700 font-medium">สุ่มตรวจ จป. แล้ว: - ครั้ง</div>
+        </div>
+      </div>
+
+      <!-- TWO-COLUMN SUMMARY TABLES -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="font-bold text-sm text-slate-800">👷 สถานะกำลังพลรายทีม (Team Master)</h3>
+            <span id="team-table-badge" class="text-xs text-slate-500">0 ทีม</span>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">รหัสทีม</th>
+                  <th class="px-3 py-2">ประเภท</th>
+                  <th class="px-3 py-2">พื้นที่/Zone</th>
+                  <th class="px-3 py-2 text-center">คนจริง/เกณฑ์</th>
+                  <th class="px-3 py-2">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-team-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="p-4 text-center text-slate-400">กำลังโหลดข้อมูลทีม...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="font-bold text-sm text-slate-800">⚠️ แจ้งเตือนใบรับรองหมดอายุ / ใกล้หมดอายุ (&lt; 3 เดือน)</h3>
+            <span id="cert-alert-badge" class="text-xs text-rose-600 font-semibold">0 รายการ</span>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">รหัส</th>
+                  <th class="px-3 py-2">ชื่อ-สกุล</th>
+                  <th class="px-3 py-2">หลักสูตร</th>
+                  <th class="px-3 py-2">วันหมดอายุ</th>
+                  <th class="px-3 py-2">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-cert-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="p-4 text-center text-slate-400">กำลังตรวจสอบใบเซอร์...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: PLAN ==================== -->
+    <div id="view-plan" class="hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 px-4 flex gap-6 text-sm overflow-x-auto no-print">
+        <button onclick="switchSubTab('plan', 'policy')" id="sub-plan-policy" class="subtab-active py-3 whitespace-nowrap">1. นโยบาย SHE Policy (PST-SHE-POL-001)</button>
+        <button onclick="switchSubTab('plan', 'hira')" id="sub-plan-hira" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">2. ทะเบียนความเสี่ยง HIRA / JSA (6 กลุ่มงาน)</button>
+        <button onclick="switchSubTab('plan', 'training')" id="sub-plan-training" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">3. คุมใบเซอร์ & คัดกรองย้ายทีม</button>
+      </div>
+
+      <!-- PLAN 1: SHE POLICY -->
+      <div id="pane-plan-policy" class="space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="font-bold text-slate-700">แก้ไขครั้งที่ (Rev.):</label>
+            <input type="text" id="pol-rev-input" value="Rev. 00" class="border border-slate-300 rounded px-2 py-1 w-24" oninput="updatePolicyPreview()" />
+            <label class="font-bold text-slate-700 ml-2">วันที่บังคับใช้:</label>
+            <input type="text" id="pol-date-input" placeholder="เช่น 16 ธันวาคม 2569" class="border border-slate-300 rounded px-2 py-1 w-40" oninput="updatePolicyPreview()" />
+            <button onclick="savePolicyRevision()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-semibold">💾 บันทึกฉบับนโยบาย</button>
+          </div>
+          <button onclick="printElement('policy-a4-sheet')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center gap-1">
+            🖨️ พิมพ์ / ส่งออก PDF (A4)
+          </button>
+        </div>
+
+        <div id="policy-a4-sheet" class="bg-white max-w-4xl mx-auto p-8 rounded-xl shadow-md border border-slate-300 text-slate-900 leading-relaxed">
+          <div class="border-b-2 border-slate-900 pb-3 mb-4 flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 bg-slate-900 text-white rounded-lg flex items-center justify-center font-bold text-2xl shrink-0">PST</div>
+              <div>
+                <h2 class="font-bold text-base text-slate-900">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด (สำนักงานใหญ่)</h2>
+                <p class="font-bold text-xs text-slate-700">POONSUB TELECOM SALES & SERVICES CO., LTD.</p>
+                <p class="text-[11px] text-slate-600">28 ซอยเฉลิมพระเกียรติ ร.9 ซอย 45 แยก 2 แขวงหนองบอน เขตประเวศ กรุงเทพฯ 10250 | เลขประจำตัวผู้เสียภาษี 0135548000241</p>
+              </div>
+            </div>
+          </div>
+
+          <table class="w-full border-collapse border border-slate-800 text-xs mb-5">
+            <tr>
+              <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5 w-28">ชื่อเอกสาร</td>
+              <td class="border border-slate-800 font-bold px-2.5 py-1.5" colspan="3">นโยบายความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (SHE Policy)</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5">รหัสเอกสาร</td>
+              <td class="border border-slate-800 px-2.5 py-1.5 font-semibold">PST-SHE-POL-001</td>
+              <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5 w-40">แก้ไขครั้งที่ / วันที่บังคับใช้</td>
+              <td class="border border-slate-800 px-2.5 py-1.5"><span id="pol-rev-display" class="font-bold">Rev. 00</span> | วันที่บังคับใช้: <span id="pol-date-display" class="font-semibold">....................................</span></td>
+            </tr>
+            <tr>
+              <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5">มาตรฐานอ้างอิง</td>
+              <td class="border border-slate-800 px-2.5 py-1.5" colspan="3">พ.ร.บ. ความปลอดภัยฯ พ.ศ. 2554, กฎกระทรวงฯ ที่เกี่ยวข้อง, ISO 45001:2018, กฎพิทักษ์ชีวิต (Life Saving Rules)</td>
+            </tr>
+          </table>
+
+          <h3 class="text-center font-bold text-base underline mb-3">นโยบายความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (SHE Policy)</h3>
+
+          <p class="text-xs indent-8 text-justify mb-2">
+            บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด มุ่งมั่นดำเนินธุรกิจผู้รับเหมางานโทรคมนาคมอย่างมีคุณภาพ ควบคู่ไปกับความรับผิดชอบสูงสุดต่อความปลอดภัยและอาชีวอนามัยของพนักงาน ผู้รับเหมาช่วง และผู้เกี่ยวข้องทุกคน ครอบคลุมทุกกลุ่มงานปฏิบัติการ ได้แก่ งานบำรุงรักษาและแก้ไขเหตุขัดข้อง (CM/B2B), งานบำรุงรักษาเชิงป้องกันระบบตู้ Node (PM), งานโครงข่ายสายใยแก้วนำแสง (OFC), งานติดตั้งและซ่อมบำรุงอุปกรณ์บนเสาสัญญาณ (Rigger) ตลอดจนงานโครงการพิเศษและงานติดตั้งเสาสัญญาณชั่วคราว (Special Project)
+          </p>
+          <p class="text-xs indent-8 text-justify mb-3">
+            บริษัทฯ ยึดมั่นในเป้าหมาย <strong>"อุบัติเหตุเป็นศูนย์ (Zero Accident)"</strong> เพื่อให้บุคลากรทุกคนปฏิบัติงานอย่างปลอดภัยและกลับสู่ครอบครัวอย่างสวัสดิภาพในทุกวัน จึงกำหนดนโยบายและแนวทางปฏิบัติดังต่อไปนี้
+          </p>
+
+          <div class="space-y-2.5 text-xs text-justify">
+            <div>
+              <p class="font-bold">1. การปฏิบัติตามกฎหมาย มาตรฐานสากล และข้อกำหนดของผู้ว่าจ้าง</p>
+              <p class="pl-4">บริษัทฯ มุ่งมั่นปฏิบัติตามพระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. 2554 รวมถึงกฎกระทรวงที่เกี่ยวข้องอย่างเคร่งครัด (เช่น กฎกระทรวงฯ งานบนที่สูง พ.ศ. 2564, กฎกระทรวงฯ ที่อับอากาศ พ.ศ. 2562, กฎกระทรวงฯ การจัดให้มีเจ้าหน้าที่ความปลอดภัยในการทำงานฯ พ.ศ. 2565 และกฎหมายไฟฟ้า) พร้อมพัฒนาระบบการจัดการให้สอดคล้องกับมาตรฐานสากล ISO 45001:2018 ตลอดจนระเบียบและข้อกำหนดด้านความปลอดภัยของผู้ว่าจ้างหลักทุกราย (BBTEC, W&W, Ericsson, True) อย่างต่อเนื่อง</p>
+            </div>
+            <div>
+              <p class="font-bold">2. การบริหารจัดการความเสี่ยงและสภาพแวดล้อมในการทำงานที่ปลอดภัย</p>
+              <p class="pl-4">บริษัทฯ จะดำเนินการชี้บ่งอันตราย ประเมินความเสี่ยง (JSA / Risk Assessment) และกำหนดมาตรการควบคุมป้องกันเชิงรุกก่อนเริ่มปฏิบัติงานทุกโครงการ จัดหาอุปกรณ์คุ้มครองความปลอดภัยส่วนบุคคล (PPE) และอุปกรณ์ทำงานบนที่สูงที่ได้มาตรฐานสากล รวมถึงตรวจสอบความพร้อมของเครื่องมือ ยานพาหนะ และอุปกรณ์ปฏิบัติงานให้ปลอดภัยอยู่เสมอ</p>
+            </div>
+            <div>
+              <p class="font-bold">3. การปฏิบัติตามกฎพิทักษ์ชีวิต (Life Saving Rules) อย่างเคร่งครัด</p>
+              <p class="pl-4 mb-1">บุคลากรทุกระดับและผู้รับเหมาช่วงทุกคน ต้องยึดถือและปฏิบัติตามกฎพิทักษ์ชีวิตทั้ง 10 ข้อ อย่างเคร่งครัดโดยไม่มีข้อยกเว้น ดังนี้</p>
+              <ul class="pl-8 space-y-0.5 list-disc">
+                <li><strong>ข้อที่ 1 ระบบความปลอดภัย:</strong> ต้องได้รับอนุญาตก่อนถอดหรือปลดอุปกรณ์/ระบบความปลอดภัยทุกชนิด</li>
+                <li><strong>ข้อที่ 2 การตัดแยกพลังงาน (LOTO):</strong> ต้องตรวจสอบการตัดแยกพลังงานไฟฟ้าและพลังงานอันตรายให้เป็นศูนย์ก่อนเริ่มปฏิบัติงาน</li>
+                <li><strong>ข้อที่ 3 ที่อับอากาศ:</strong> ต้องได้รับอนุญาตและปฏิบัติตามมาตรการความปลอดภัย (ตรวจวัดอากาศและมีผู้ช่วยเหลือ) ก่อนเข้าทำงานในบ่อพักสายหรือพื้นที่อับอากาศ</li>
+                <li><strong>ข้อที่ 4 งานบนที่สูง:</strong> ต้องติดตั้งและใช้อุปกรณ์ป้องกันการตกที่ได้มาตรฐานทุกครั้งเมื่อปฏิบัติงานบนเสาสัญญาณหรือพื้นที่สูงตามเกณฑ์ที่กฎหมายกำหนด</li>
+                <li><strong>ข้อที่ 5 ใบอนุญาตทำงาน (Work Permit):</strong> ต้องมีใบอนุญาตทำงานที่ได้รับอนุมัติก่อนเริ่มปฏิบัติงานที่มีความเสี่ยงตามลักษณะงานที่กำหนด</li>
+                <li><strong>ข้อที่ 6 เข็มขัดนิรภัย:</strong> ต้องคาดเข็มขัดนิรภัยทุกครั้งตลอดเวลาที่ขับขี่หรือโดยสารยานพาหนะ</li>
+                <li><strong>ข้อที่ 7 หมวกกันน็อก:</strong> ต้องสวมหมวกกันน็อกพร้อมรัดสายรัดคางทั้งผู้ขับขี่และผู้โดยสารทุกคนขณะขับขี่รถจักรยานยนต์</li>
+                <li><strong>ข้อที่ 8 วินัยจราจร:</strong> ห้ามใช้โทรศัพท์มือถือขณะขับรถ และไม่ขับรถด้วยความเร็วเกินอัตราที่กฎหมายกำหนด</li>
+                <li><strong>ข้อที่ 9 แอลกอฮอล์และสารเสพติด:</strong> ห้ามดื่มเครื่องดื่มที่มีแอลกอฮอล์ หรือใช้ยา/สารที่มีฤทธิ์ต่อระบบประสาทขณะปฏิบัติงาน ขับรถ หรือควบคุมเครื่องจักร</li>
+                <li><strong>ข้อที่ 10 ความรู้และสิทธิในการทำงาน:</strong> ห้ามบุคคลที่ไม่ได้รับการอบรมและไม่ได้รับอนุญาต ทำงานกับเครื่องจักร อุปกรณ์ไฟฟ้า งานบนที่สูง หรือยานพาหนะที่มีความเสี่ยงต่อการเกิดอันตรายร้ายแรง</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-bold">4. หน้าที่ความรับผิดชอบ การมีส่วนร่วม และการพัฒนาอย่างต่อเนื่อง</p>
+              <p class="pl-4">ความปลอดภัยเป็นหน้าที่และความรับผิดชอบของพนักงานทุกคน ผู้บริหารและหัวหน้างานต้องเป็นแบบอย่างที่ดีและกำกับดูแลหน้างานอย่างใกล้ชิด บริษัทฯ สนับสนุนงบประมาณ ทรัพยากร การฝึกอบรม และการมีส่วนร่วมของพนักงานในการรายงานจุดเสี่ยงหรือเหตุการณ์เกือบเกิดอุบัติเหตุ (Near Miss) โดยมีเจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค (นาย ณัฐพล แก้วกันทา) เป็นผู้ประสานงาน ตรวจสอบ และผลักดันระบบการจัดการด้านความปลอดภัยให้เกิดการพัฒนาอย่างต่อเนื่องและยั่งยืน</p>
+            </div>
+          </div>
+
+          <table class="w-full border-collapse border border-slate-800 text-xs mt-6 text-center">
+            <tr class="bg-slate-100 font-bold">
+              <td class="border border-slate-800 py-1.5 w-1/2">ผู้จัดทำและทบทวน (Prepared By)</td>
+              <td class="border border-slate-800 py-1.5 w-1/2">ผู้อนุมัติ (Approved By)</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-800 pt-8 pb-3">
+                <p>ลงชื่อ ......................................................</p>
+                <p class="font-bold mt-1">(นาย ณัฐพล แก้วกันทา)</p>
+                <p>เจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค</p>
+                <p class="mt-1">วันที่ ..............................................</p>
+              </td>
+              <td class="border border-slate-800 pt-8 pb-3">
+                <p>ลงชื่อ ......................................................</p>
+                <p class="font-bold mt-1">(นาย พันทอง ทิศหล้า)</p>
+                <p>กรรมการผู้จัดการ / ผู้บริหารสูงสุด</p>
+                <p class="mt-1">วันที่ ..............................................</p>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" class="border border-slate-800 py-1.5 font-bold bg-slate-50">
+                ประกาศ ณ วันที่ <span id="pol-announce-display">....................................................</span>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="bg-white max-w-4xl mx-auto p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">✍️ ระบบลงนามรับทราบนโยบายความปลอดภัย (Employee Acknowledgement)</h3>
+              <p class="text-xs text-slate-500">เลือกชื่อพนักงานเพื่อกดยืนยันรับทราบนโยบายและกฎพิทักษ์ชีวิต 10 ข้อ</p>
+            </div>
+            <span id="pol-ack-counter" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">รับทราบแล้ว: 0 คน</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="pol-ack-emp-select" class="border border-slate-300 rounded-lg px-3 py-2 text-xs flex-1 min-w-[220px]">
+              <option value="">-- เลือกชื่อพนักงาน / ผู้รับเหมา --</option>
+            </select>
+            <button onclick="submitPolicyAck()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-4 py-2 rounded-lg font-bold">
+              ✅ ข้าพเจ้ารับทราบและจะปฏิบัติตามนโยบาย
+            </button>
+          </div>
+          <div id="pol-ack-list" class="mt-3 text-xs text-slate-600 max-h-36 overflow-y-auto border-t pt-2"></div>
+        </div>
+      </div>
+
+      <!-- PLAN 2: HIRA / JSA -->
+      <div id="pane-plan-hira" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h3 class="font-bold text-base text-slate-800 mb-1">🛡️ ทะเบียนชี้บ่งอันตรายและประเมินความเสี่ยง (HIRA / JSA Register)</h3>
+          <p class="text-xs text-slate-500 mb-4">ครอบคลุม 6 กลุ่มงานหลัก (CM/NOD, OFC, B2B, PM, Rigger, Special Project)</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs mb-4">
+            <div>
+              <label class="font-bold block mb-1">กลุ่มงาน (Work Group)</label>
+              <select id="hira-group" class="w-full border rounded px-2.5 py-1.5 bg-white">
+                <option value="CM/NOD">CM/NOD (งานแก้เหตุขัดข้อง/ตู้ Node)</option>
+                <option value="OFC">OFC (งานโครงข่ายสายใยแก้วนำแสง)</option>
+                <option value="B2B">B2B (งานลูกค้าองค์กร)</option>
+                <option value="PM">PM (งานบำรุงรักษาเชิงป้องกัน)</option>
+                <option value="Rigger">Rigger (งานบนเสาสัญญาณ)</option>
+                <option value="Special Project">Special Project (งานโครงการพิเศษ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">กิจกรรม / ขั้นตอนงาน</label>
+              <input type="text" id="hira-task" placeholder="เช่น ปีนเสาโทรคมนาคม / เปิดฝาบ่อพักสาย" class="w-full border rounded px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ลักษณะอันตรายที่พบ</label>
+              <input type="text" id="hira-hazard" placeholder="เช่น พลัดตกจากที่สูง / ก๊าซพิษ / ไฟดูด" class="w-full border rounded px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">มาตรการควบคุมป้องกัน</label>
+              <input type="text" id="hira-control" placeholder="เช่น ใช้ Full Body Harness + Double Lanyard" class="w-full border rounded px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">PPE บังคับใช้</label>
+              <input type="text" id="hira-ppe" placeholder="เช่น หมวกนิรภัย, เข็มขัดกันตก, ถุงมือกันไฟ" class="w-full border rounded px-2.5 py-1.5" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold block mb-1">ความเสี่ยงก่อน (L x S)</label>
+                <select id="hira-before" class="w-full border rounded px-2 py-1.5 bg-white">
+                  <option value="4x4=16 (สูง)">สูง (16)</option>
+                  <option value="3x4=12 (ปานกลาง)">ปานกลาง (12)</option>
+                  <option value="5x4=20 (สูงมาก)">สูงมาก (20)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">ความเสี่ยงหลังควบคุม</label>
+                <select id="hira-after" class="w-full border rounded px-2 py-1.5 bg-white">
+                  <option value="1x4=4 (ต่ำ)">ต่ำ (4)</option>
+                  <option value="2x3=6 (ปานกลาง)">ปานกลาง (6)</option>
+                </select>
+              </div>
+            </div>
+            <div class="md:col-span-3 flex justify-end">
+              <button onclick="saveHiraRecord()" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg font-bold">➕ บันทึกรายการประเมินความเสี่ยง</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2">รหัส</th>
+                  <th class="px-3 py-2">กลุ่มงาน</th>
+                  <th class="px-3 py-2">กิจกรรม</th>
+                  <th class="px-3 py-2">อันตราย</th>
+                  <th class="px-3 py-2">มาตรการควบคุม & PPE</th>
+                  <th class="px-3 py-2">ก่อน/หลัง</th>
+                </tr>
+              </thead>
+              <tbody id="hira-tbody" class="divide-y divide-slate-200">
+                <tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูล HIRA หรือกำลังโหลด...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAN 3: TRAINING & COMPETENCY -->
+      <div id="pane-plan-training" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">🎓 ทะเบียนใบรับรองความปลอดภัย (Training & Competency Matrix)</h3>
+              <p class="text-xs text-slate-500">ตรวจสอบสถานะใบเซอร์รายบุคคล (G, EC, T, H, PEA, PE, BEC, PCDL) และคัดกรองคนย้ายทีม</p>
+            </div>
+            <input type="text" id="training-search" onkeyup="renderTrainingTable()" placeholder="🔍 ค้นหาชื่อพนักงาน / รหัส / หลักสูตร..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-64" />
+          </div>
+          <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-white sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">รหัสพนักงาน</th>
+                  <th class="px-3 py-2">ชื่อ-สกุล</th>
+                  <th class="px-3 py-2">Module</th>
+                  <th class="px-3 py-2">หลักสูตร</th>
+                  <th class="px-3 py-2">วันหมดอายุ</th>
+                  <th class="px-3 py-2">ช่วงเวลาคงเหลือ</th>
+                  <th class="px-3 py-2">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="training-tbody" class="divide-y divide-slate-200">
+                <tr><td colspan="7" class="p-4 text-center text-slate-400">กำลังโหลดข้อมูลใบรับรอง...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: DO ==================== -->
+    <div id="view-do" class="hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 px-4 flex gap-6 text-sm overflow-x-auto">
+        <button onclick="switchSubTab('do', 'daily')" id="sub-do-daily" class="subtab-active py-3 whitespace-nowrap">1. ตรวจ Safety รายวัน & สถานะงาน (Daily)</button>
+        <button onclick="switchSubTab('do', 'vehicle')" id="sub-do-vehicle" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">2. ตรวจสภาพรถ 3 โหมด (Vehicle)</button>
+        <button onclick="switchSubTab('do', 'ppe')" id="sub-do-ppe" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">3. ติดตาม PPE / ยา / ถังดับเพลิงรายเดือน</button>
+        <button onclick="switchSubTab('do', 'quiz')" id="sub-do-quiz" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">4. ติดตามผล Safety Quiz / BBS</button>
+      </div>
+
+      <!-- DO 1: DAILY -->
+      <div id="pane-do-daily" class="space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">🦺 บันทึกสถานะปฏิบัติงานรายวัน & ตรวจความปลอดภัยก่อนเริ่มงาน (Daily Pre-Work Safety)</h3>
+              <p class="text-xs text-slate-500">รองรับกฎ Highest Risk Rule (หากช่วงเช้า EXEMPT แล้วช่วงบ่ายออกหน้างาน ให้เลือก WORK-PARTIAL เพื่อทับสถานะเดิมและเปิดฟอร์มตรวจอัตโนมัติ)</p>
+            </div>
+            <span class="text-xs bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full">บันทึกลง: Daily_Safety_Inspection_Log</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label class="font-bold block mb-1">วันที่ปฏิบัติงาน *</label>
+              <input type="date" id="daily-date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">เลือกทีมปฏิบัติงาน (Team Code) *</label>
+              <select id="daily-team" onchange="onDailyTeamOrStatusChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="">-- เลือกรหัสทีม --</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ประเภททีม (Team Type)</label>
+              <input type="text" id="daily-teamtype" readonly placeholder="แสดงอัตโนมัติตามทีม" class="w-full border border-slate-200 bg-slate-100 rounded-lg px-3 py-2 font-bold text-sky-700" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="font-bold block mb-1">สถานะการปฏิบัติงานวันนี้ (Work Status Rule) *</label>
+              <select id="daily-status" onchange="onDailyTeamOrStatusChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold">
+                <option value="">-- เลือกสถานะปฏิบัติงาน --</option>
+              </select>
+              <p id="daily-rule-hint" class="text-[11px] text-amber-700 mt-1 font-medium"></p>
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">ชื่อผู้บันทึก / หัวหน้าทีม / จป. *</label>
+              <input type="text" id="daily-inspector" value="นาย ณัฐพล แก้วกันทา" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="font-bold block mb-1">รายละเอียดภารกิจ / หมายเหตุหน้างาน (Mission Note)</label>
+              <input type="text" id="daily-mission" placeholder="เช่น แก้เหตุขัดข้อง Node CMI / ช่วงเช้าเอารถเข้าศูนย์ ช่วงบ่ายออกงาน" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">พิกัด GPS หน้างาน (Lat, Lng)</label>
+              <div class="flex gap-1">
+                <input type="text" id="daily-gps" placeholder="กดปุ่มจับพิกัด ->" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-50" />
+                <button type="button" onclick="captureGPS('daily-gps', 'daily-maps')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-bold shrink-0">📍 จับ GPS</button>
+              </div>
+              <input type="hidden" id="daily-maps" />
+            </div>
+          </div>
+
+          <div id="daily-checklist-box" class="hidden mt-5 border-t pt-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-sm text-rose-700">📋 รายการตรวจความปลอดภัยก่อนเริ่มงาน (บังคับตรวจตามประเภททีม)</h4>
+              <span class="text-[11px] text-slate-500">เลือกผลตรวจแต่ละหมวด: PASS / FAIL / N/A</span>
+            </div>
+            <div id="daily-checklist-items" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mt-4 border-t pt-4">
+            <div>
+              <label class="font-bold block mb-1">ผลการประเมินภาพรวม (Overall Result)</label>
+              <select id="daily-overall" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-bold">
+                <option value="PASS">✅ PASS (ผ่าน / พร้อมปฏิบัติงาน)</option>
+                <option value="FAIL">❌ FAIL (ไม่ผ่าน / พบข้อบกพร่อง)</option>
+                <option value="EXEMPT">⚪ EXEMPT (ยกเว้นตามสถานะงาน)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">รายละเอียดข้อบกพร่อง (ถ้ามี)</label>
+              <input type="text" id="daily-defect" placeholder="ระบุสิ่งที่ต้องแก้ไข (ถ้ามี)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ลิงก์รูปถ่ายหลักฐาน (Photo Link Evidence)</label>
+              <input type="url" id="daily-photo" placeholder="https://photos.app.goo.gl/..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <button onclick="submitDailyInspection()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold shadow">
+              💾 บันทึกข้อมูลการปฏิบัติงานและผลตรวจรายวัน
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b flex justify-between items-center">
+            <h4 class="font-bold text-xs text-slate-800">📜 ประวัติการส่งตรวจรายวันล่าสุด (Daily_Safety_Inspection_Log)</h4>
+            <span id="daily-log-count" class="text-xs text-slate-500">0 รายการ</span>
+          </div>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600">
+                <tr>
+                  <th class="px-3 py-2">วันที่</th>
+                  <th class="px-3 py-2">รหัสทีม</th>
+                  <th class="px-3 py-2">สถานะงาน</th>
+                  <th class="px-3 py-2">นับ KPI</th>
+                  <th class="px-3 py-2">ผลตรวจ</th>
+                  <th class="px-3 py-2">GPS / หลักฐาน</th>
+                </tr>
+              </thead>
+              <tbody id="daily-log-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DO 2: VEHICLE -->
+      <div id="pane-do-vehicle" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">🚐 ระบบตรวจสภาพยานพาหนะ 3 โหมดในหน้าเดียว (Vehicle Inspection)</h3>
+              <p class="text-xs text-slate-500">กรองข้อตรวจ VH-CHK-01 ถึง VH-CHK-15 อัตโนมัติตาม โหมดการตรวจ, ประเภททีม และลูกค้า</p>
+            </div>
+            <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full">บันทึกลง: Vehicle_Inspection_Log</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="font-bold block mb-1 text-sky-700">1. โหมดการตรวจ (Inspection Mode) *</label>
+              <select id="vh-mode" onchange="renderVehicleChecklist()" class="w-full border-2 border-sky-400 rounded-lg px-3 py-2 bg-sky-50 font-bold">
+                <option value="MONTHLY">📅 MONTHLY (ตรวจประจำเดือน)</option>
+                <option value="ONSITE_RANDOM">👷 ONSITE_RANDOM (สุ่มตรวจหน้างานจริง)</option>
+                <option value="ONLINE_RANDOM">📱 ONLINE_RANDOM (สุ่มตรวจออนไลน์/วิดีโอ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">2. รหัสทีม (Team Code) *</label>
+              <select id="vh-team" onchange="onVehicleTeamChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="">-- เลือกทีม --</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">3. ประเภททีม (Team Type)</label>
+              <input type="text" id="vh-teamtype" readonly class="w-full border border-slate-200 bg-slate-100 rounded-lg px-3 py-2 font-bold" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">4. ลูกค้า / โครงการ (Client Project) *</label>
+              <select id="vh-client" onchange="renderVehicleChecklist()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="ALL">ทั่วไป (ALL)</option>
+                <option value="BBTEC">BBTEC</option>
+                <option value="True">True</option>
+                <option value="Ericsson">Ericsson</option>
+                <option value="W&W">W&W</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">วันที่ตรวจ *</label>
+              <input type="date" id="vh-date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ทะเบียนรถ (License Plate) *</label>
+              <input type="text" id="vh-plate" placeholder="เช่น 3ฒฆ-4512 กทม." class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ประเภทรถ (Vehicle Category)</label>
+              <select id="vh-category" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="กระบะแครี่บอย / ตู้ทึบ">กระบะแครี่บอย / ตู้ทึบ</option>
+                <option value="กระบะตอนเดียว / แค็บมีแร็ค">กระบะตอนเดียว / แค็บมีแร็ค</option>
+                <option value="รถตู้ปฏิบัติการ">รถตู้ปฏิบัติการ</option>
+                <option value="รถจักรยานยนต์">รถจักรยานยนต์</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">วันหมดอายุภาษี / ประกันภัย *</label>
+              <input type="date" id="vh-tax-exp" onchange="checkTaxExpiryAlert()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              <span id="vh-tax-alert" class="text-[11px] font-bold"></span>
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">ชื่อผู้ขับขี่ (Driver Name)</label>
+              <input type="text" id="vh-driver" placeholder="ระบุชื่อ-สกุลพนักงานขับรถ" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">เลขไมล์ปัจจุบัน (Mileage)</label>
+              <input type="number" id="vh-mileage" placeholder="เช่น 125400" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">พิกัด GPS จุดตรวจ</label>
+              <div class="flex gap-1">
+                <input type="text" id="vh-gps" placeholder="กดปุ่มจับพิกัด ->" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-slate-50" />
+                <button type="button" onclick="captureGPS('vh-gps', 'vh-maps')" class="bg-emerald-600 text-white px-2.5 py-2 rounded-lg font-bold shrink-0">📍 GPS</button>
+              </div>
+              <input type="hidden" id="vh-maps" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ผู้ตรวจสอบ (Inspector)</label>
+              <input type="text" id="vh-inspector" value="นาย ณัฐพล แก้วกันทา" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="mt-5 border-t pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="font-bold text-sm text-slate-800">📋 รายการตรวจสภาพรถที่ตรงกับเงื่อนไข (<span id="vh-active-count">0</span> ข้อ)</h4>
+              <span id="vh-live-score" class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">คะแนนประเมิน: 100% (PASS)</span>
+            </div>
+            <div id="vh-checklist-container" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs mt-4 border-t pt-4">
+            <div>
+              <label class="font-bold block mb-1">รายละเอียดข้อบกพร่อง (Defect Detail)</label>
+              <input type="text" id="vh-defect" placeholder="ระบุรายการที่ไม่ผ่าน (ถ้ามี)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ลิงก์รูปถ่ายรถภาพรวม (Photo Main)</label>
+              <input type="url" id="vh-photo-main" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ลิงก์รูปจุดชำรุด / กำหนดแก้ไข (Due Date)</label>
+              <div class="flex gap-1">
+                <input type="url" id="vh-photo-defect" placeholder="ลิงก์รูปชำรุด" class="w-1/2 border border-slate-300 rounded-lg px-2 py-2" />
+                <input type="date" id="vh-due-date" class="w-1/2 border border-slate-300 rounded-lg px-2 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <button onclick="submitVehicleInspection()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold shadow">
+              🚐 บันทึกผลการตรวจสภาพยานพาหนะ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DO 3: MONTHLY PPE -->
+      <div id="pane-do-ppe" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">🧰 ตรวจสอบความพร้อม PPE / ชุดปฐมพยาบาล / ถังดับเพลิงรายเดือน (001–032)</h3>
+              <p class="text-xs text-slate-500">ดึงข้อมูลแบบ <strong>Read-Only</strong> จากชีท <code class="bg-slate-100 px-1 rounded">Monthly_Safety_Check_Log</code> เทียบกับเกณฑ์มาตรฐานและคำนวณงบประมาณสั่งซื้อ</p>
+            </div>
+            <span class="text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">🔒 Read-Only Live Data</span>
+          </div>
+
+          <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-white sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">วันที่ส่งตรวจ</th>
+                  <th class="px-3 py-2">ทีมงาน</th>
+                  <th class="px-3 py-2">หัวหน้าทีม / ผู้ตรวจ</th>
+                  <th class="px-3 py-2">รายการชำรุด / หมดอายุที่พบ</th>
+                  <th class="px-3 py-2 text-right">งบประมาณทดแทนโดยประมาณ</th>
+                  <th class="px-3 py-2">รูปถ่ายหลักฐาน</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-ppe-tbody" class="divide-y divide-slate-200">
+                <tr><td colspan="6" class="p-4 text-center text-slate-400">กำลังประมวลผลข้อมูลอุปกรณ์รายเดือน...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DO 4: QUIZ -->
+      <div id="pane-do-quiz" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">📝 ติดตามผลการทำแบบทดสอบความปลอดภัย / BBS Safety Talk</h3>
+              <p class="text-xs text-slate-500">ดึงข้อมูลแบบ <strong>Read-Only</strong> จากชีท <code class="bg-slate-100 px-1 rounded">BBS_SafetyTalk_Log</code></p>
+            </div>
+            <span id="quiz-total-badge" class="text-xs bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full">ทั้งหมด 0 รายการ</span>
+          </div>
+          <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-white sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">ปี-เดือน</th>
+                  <th class="px-3 py-2">ชื่อ-สกุล ผู้เข้าร่วม</th>
+                  <th class="px-3 py-2">ทีมงาน</th>
+                  <th class="px-3 py-2">หัวข้อเรื่อง</th>
+                  <th class="px-3 py-2 text-center">คะแนน</th>
+                  <th class="px-3 py-2">ผลลัพธ์</th>
+                </tr>
+              </thead>
+              <tbody id="quiz-tbody" class="divide-y divide-slate-200">
+                <tr><td colspan="6" class="p-4 text-center text-slate-400">กำลังโหลดข้อมูลแบบทดสอบ...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: CHECK (FULL MODULE) ==================== -->
+    <div id="view-check" class="hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 px-4 flex gap-6 text-sm overflow-x-auto">
+        <button onclick="switchSubTab('check', 'audit')" id="sub-check-audit" class="subtab-active py-3 whitespace-nowrap">1. สุ่มตรวจ Safety หน้างานของ จป. (Online & Onsite)</button>
+        <button onclick="switchSubTab('check', 'incident')" id="sub-check-incident" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">2. แจ้งอุบัติเหตุ & Near Miss Reporting</button>
+      </div>
+
+      <!-- CHECK 1: RANDOM SAFETY AUDIT -->
+      <div id="pane-check-audit" class="space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">🔎 ระบบบันทึกการสุ่มตรวจความปลอดภัยหน้างานของ จป. (Safety Audit)</h3>
+              <p class="text-xs text-slate-500">รองรับทั้งโหมด <strong>สุ่มตรวจออนไลน์ (Online Random - วิดีโอคอล/ตรวจรูป)</strong> และ <strong>สุ่มตรวจออนไซต์ (Onsite Random - ลงพื้นที่จริง)</strong></p>
+            </div>
+            <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-3 py-1 rounded-full">บันทึกลง: App_Safety_Audit_Log</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label class="font-bold block mb-1 text-indigo-700">โหมดการสุ่มตรวจ (Audit Mode) *</label>
+              <select id="aud-mode" class="w-full border-2 border-indigo-400 rounded-lg px-3 py-2 bg-indigo-50 font-bold">
+                <option value="ONLINE_RANDOM">📱 ONLINE_RANDOM (สุ่มตรวจออนไลน์ / วิดีโอคอล)</option>
+                <option value="ONSITE_RANDOM">👷 ONSITE_RANDOM (สุ่มตรวจออนไซต์ / ลงพื้นที่จริง)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">วันที่สุ่มตรวจ *</label>
+              <input type="date" id="aud-date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ทีมงานที่ถูกสุ่มตรวจ (Team Code) *</label>
+              <select id="aud-team" onchange="onAuditTeamChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="">-- เลือกรหัสทีม --</option>
+              </select>
+              <input type="hidden" id="aud-teamtype" />
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">ลูกค้า / โครงการ</label>
+              <select id="aud-client" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="BBTEC">BBTEC</option>
+                <option value="True">True</option>
+                <option value="Ericsson">Ericsson</option>
+                <option value="W&W">W&W</option>
+                <option value="ทั่วไป">ทั่วไป</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ชื่อไซต์งาน / สถานที่ปฏิบัติงาน</label>
+              <input type="text" id="aud-location" placeholder="เช่น ไซต์งานเสา True อ.แม่ริม / ตู้ Node เชียงใหม่" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">พิกัด GPS จุดตรวจ</label>
+              <div class="flex gap-1">
+                <input type="text" id="aud-gps" placeholder="กดปุ่มจับพิกัด ->" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-slate-50" />
+                <button type="button" onclick="captureGPS('aud-gps', 'aud-maps')" class="bg-emerald-600 text-white px-2.5 py-2 rounded-lg font-bold shrink-0">📍 GPS</button>
+              </div>
+              <input type="hidden" id="aud-maps" />
+            </div>
+
+            <div class="md:col-span-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <label class="font-bold block mb-2 text-slate-800">หัวข้อการสุ่มตรวจมาตรฐาน จป. (Life Saving Rules & PPE Compliance)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <label class="flex items-center gap-2 bg-white p-2 rounded border"><input type="checkbox" class="aud-chk" value="สวม PPE ครบตามประเภทงาน" checked> 1. สวม PPE ครบตามประเภทงาน</label>
+                <label class="flex items-center gap-2 bg-white p-2 rounded border"><input type="checkbox" class="aud-chk" value="กั้นเขตพื้นที่/กรวยจราจรถูกต้อง" checked> 2. กั้นเขตพื้นที่/กรวยจราจรถูกต้อง</label>
+                <label class="flex items-center gap-2 bg-white p-2 rounded border"><input type="checkbox" class="aud-chk" value="ตัดแยกพลังงานไฟฟ้า/LOTO ปลอดภัย" checked> 3. ตัดแยกพลังงาน/LOTO ปลอดภัย</label>
+                <label class="flex items-center gap-2 bg-white p-2 rounded border"><input type="checkbox" class="aud-chk" value="อุปกรณ์กันตก/งานที่สูงได้มาตรฐาน" checked> 4. อุปกรณ์กันตก/งานที่สูงได้มาตรฐาน</label>
+                <label class="flex items-center gap-2 bg-white p-2 rounded border"><input type="checkbox" class="aud-chk" value="มีใบอนุญาตทำงาน/JSA หน้างาน" checked> 5. มีใบอนุญาตทำงาน/JSA หน้างาน</label>
+                <label class="flex items-center gap-2 bg-white p-2 rounded border"><input type="checkbox" class="aud-chk" value="ปฏิบัติตามกฎจราจรและไม่ดื่มแอลกอฮอล์" checked> 6. วินัยจราจร/กฎพิทักษ์ชีวิต 10 ข้อ</label>
+              </div>
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">ผลการประเมินสุ่มตรวจ</label>
+              <select id="aud-result" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-bold">
+                <option value="PASS">✅ PASS (ปฏิบัติตามมาตรฐานครบถ้วน)</option>
+                <option value="FAIL">❌ FAIL (พบจุดเสี่ยง / ต้องเปิด CAPA แก้ไข)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">สิ่งที่พบ / ข้อเสนอแนะ (Findings Detail)</label>
+              <input type="text" id="aud-findings" placeholder="ระบุข้อสังเกตหรือสิ่งที่ต้องปรับปรุง" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ลิงก์รูปถ่ายหลักฐาน & กำหนดปิดแก้ไข</label>
+              <div class="flex gap-1">
+                <input type="url" id="aud-photo" placeholder="ลิงก์รูปถ่าย" class="w-1/2 border border-slate-300 rounded-lg px-2 py-2" />
+                <input type="date" id="aud-due" class="w-1/2 border border-slate-300 rounded-lg px-2 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <button onclick="submitSafetyAudit()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold shadow">
+              🔎 บันทึกผลการสุ่มตรวจของ จป.
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b flex justify-between items-center">
+            <h4 class="font-bold text-xs text-slate-800">📜 ประวัติการสุ่มตรวจของ จป. (App_Safety_Audit_Log)</h4>
+            <span id="aud-count-badge" class="text-xs text-slate-500">0 รายการ</span>
+          </div>
+          <div class="overflow-x-auto max-h-64">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600">
+                <tr>
+                  <th class="px-3 py-2">วันที่</th>
+                  <th class="px-3 py-2">โหมด</th>
+                  <th class="px-3 py-2">ทีมงาน</th>
+                  <th class="px-3 py-2">สถานที่</th>
+                  <th class="px-3 py-2">ผลตรวจ</th>
+                  <th class="px-3 py-2">สิ่งที่พบ</th>
+                </tr>
+              </thead>
+              <tbody id="aud-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECK 2: INCIDENT & NEAR MISS -->
+      <div id="pane-check-incident" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-base text-rose-700">🚨 แบบฟอร์มรายงานอุบัติเหตุและเหตุการณ์เกือบเกิดอุบัติเหตุ (Incident & Near Miss)</h3>
+              <p class="text-xs text-slate-500">ใช้ตัวเลือกมาตรฐานจาก Lookup_Master และสร้างงานติดตามแก้ไข (CAPA) ให้อัตโนมัติ</p>
+            </div>
+            <span class="text-xs bg-rose-100 text-rose-800 font-bold px-3 py-1 rounded-full">บันทึกลง: App_Incidents</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="font-bold block mb-1">ประเภทเหตุการณ์ (Incident Type) *</label>
+              <select id="inc-type" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-bold">
+                <option value="Near Miss (เหตุการณ์เกือบเกิดอุบัติเหตุ)">🟡 Near Miss (เหตุการณ์เกือบเกิดอุบัติเหตุ)</option>
+                <option value="First Aid Case (บาดเจ็บปฐมพยาบาล)">🟠 First Aid Case (บาดเจ็บปฐมพยาบาล)</option>
+                <option value="Medical Treatment (รักษาพยาบาล)">🔴 Medical Treatment (รักษาพยาบาล)</option>
+                <option value="Lost Time Injury (หยุดงาน)">🚨 Lost Time Injury (บาดเจ็บถึงขั้นหยุดงาน)</option>
+                <option value="Property Damage (ทรัพย์สิน/รถเสียหาย)">🔵 Property Damage (ทรัพย์สิน/ยานพาหนะเสียหาย)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">วันที่เกิดเหตุ *</label>
+              <input type="date" id="inc-date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">เวลาเกิดเหตุ</label>
+              <input type="time" id="inc-time" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">ทีมงานที่เกี่ยวข้อง *</label>
+              <select id="inc-team" onchange="onIncidentTeamChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="">-- เลือกทีม --</option>
+              </select>
+              <input type="hidden" id="inc-teamtype" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ผู้ประสบเหตุ / ผู้เกี่ยวข้อง</label>
+              <select id="inc-person" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="ไม่มีผู้บาดเจ็บ|ไม่มี">ไม่มีผู้บาดเจ็บ</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">พิกัด GPS สถานที่เกิดเหตุ</label>
+              <div class="flex gap-1">
+                <input type="text" id="inc-gps" placeholder="กดจับ GPS ->" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-slate-50" />
+                <button type="button" onclick="captureGPS('inc-gps', null)" class="bg-emerald-600 text-white px-2.5 py-2 rounded-lg font-bold shrink-0">📍 GPS</button>
+              </div>
+            </div>
+
+            <div class="md:col-span-3">
+              <label class="font-bold block mb-1">รายละเอียดเหตุการณ์ที่เกิดขึ้น (Incident Description) *</label>
+              <textarea id="inc-desc" rows="2" placeholder="อธิบายลำดับเหตุการณ์ กิจกรรมที่กำลังทำ และสิ่งที่เกิดขึ้น..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+            </div>
+
+            <div>
+              <label class="font-bold block mb-1">การแก้ไขเบื้องต้นทันที (Immediate Action)</label>
+              <input type="text" id="inc-immediate" placeholder="เช่น หยุดงานทันที / ปฐมพยาบาล / กั้นเขต" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">สาเหตุรากเหง้า (Root Cause)</label>
+              <select id="inc-root" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="Human Factor (ปัจจัยด้านบุคคล/ไม่ปฏิบัติตามขั้นตอน)">Human Factor (ปัจจัยด้านบุคคล)</option>
+                <option value="Equipment/Tool Failure (อุปกรณ์/เครื่องมือชำรุด)">Equipment Failure (อุปกรณ์/เครื่องมือชำรุด)</option>
+                <option value="Unsafe Condition (สภาพแวดล้อมหน้างานไม่ปลอดภัย)">Unsafe Condition (สภาพแวดล้อมไม่ปลอดภัย)</option>
+                <option value="Management/Procedure (ขาดการควบคุม/อบรม)">Management System (ระบบการจัดการ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ลิงก์รูปถ่ายเหตุการณ์ (Photo Link)</label>
+              <input type="url" id="inc-photo" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <button onclick="submitIncidentReport()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs px-6 py-2.5 rounded-lg font-bold shadow">
+              🚨 บันทึกรายงานเหตุการณ์และเปิด CAPA สอบสวน
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b flex justify-between items-center">
+            <h4 class="font-bold text-xs text-slate-800">📜 ทะเบียนประวัติอุบัติเหตุ & Near Miss (App_Incidents)</h4>
+            <span id="inc-count-badge" class="text-xs text-slate-500">0 รายการ</span>
+          </div>
+          <div class="overflow-x-auto max-h-64">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600">
+                <tr>
+                  <th class="px-3 py-2">รหัสเหตุการณ์</th>
+                  <th class="px-3 py-2">วันที่</th>
+                  <th class="px-3 py-2">ประเภท</th>
+                  <th class="px-3 py-2">ทีมงาน</th>
+                  <th class="px-3 py-2">รายละเอียด</th>
+                  <th class="px-3 py-2">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="inc-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: ACT (FULL MODULE) ==================== -->
+    <div id="view-act" class="hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 px-4 flex gap-6 text-sm overflow-x-auto no-print">
+        <button onclick="switchSubTab('act', 'capa')" id="sub-act-capa" class="subtab-active py-3 whitespace-nowrap">1. ระบบติดตามแก้ไข CAPA Tracker (รวมทุกโมดูล)</button>
+        <button onclick="switchSubTab('act', 'mrm')" id="sub-act-mrm" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">2. รายงานประชุมทบทวนฝ่ายบริหาร (Management Review)</button>
+      </div>
+
+      <!-- ACT 1: CAPA TRACKER -->
+      <div id="pane-act-capa" class="space-y-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">🎯 ศูนย์ติดตามการแก้ไขและป้องกัน (CAPA Tracker)</h3>
+              <p class="text-xs text-slate-500">รวบรวมรายการไม่ผ่าน/ชำรุดจากทุกโมดูล (ตรวจรายวัน, ตรวจรถ, สุ่มตรวจ จป., อุบัติเหตุ) มาอัปเดตหลักฐานและปิดงาน</p>
+            </div>
+            <span id="capa-summary-badge" class="text-xs bg-rose-100 text-rose-800 font-bold px-3 py-1 rounded-full">ค้างปิด: 0 งาน</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2">CAPA ID</th>
+                  <th class="px-3 py-2">วันที่พบ</th>
+                  <th class="px-3 py-2">แหล่งที่มา</th>
+                  <th class="px-3 py-2">ทีมงาน</th>
+                  <th class="px-3 py-2">รายละเอียดปัญหา</th>
+                  <th class="px-3 py-2">สถานะ</th>
+                  <th class="px-3 py-2 text-center">จัดการปิดงาน</th>
+                </tr>
+              </thead>
+              <tbody id="capa-tbody" class="divide-y divide-slate-200">
+                <tr><td colspan="7" class="p-4 text-center text-slate-400">กำลังโหลดรายการ CAPA...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 2: MANAGEMENT REVIEW SUMMARY -->
+      <div id="pane-act-mrm" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center no-print">
+          <span class="text-xs font-bold text-slate-700">📄 รายงานสรุปผลการดำเนินงานด้านความปลอดภัยตามวงจร PDCA (สำหรับเสนอผู้บริหารสูงสุด)</span>
+          <button onclick="printElement('mrm-a4-report')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-4 py-2 rounded-lg font-bold">
+            🖨️ พิมพ์รายงานเสนอ MD (A4)
+          </button>
+        </div>
+
+        <div id="mrm-a4-report" class="bg-white max-w-4xl mx-auto p-8 rounded-xl shadow-md border border-slate-300 text-slate-900 space-y-5">
+          <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-center">
+            <div>
+              <h2 class="font-bold text-base">รายงานการทบทวนฝ่ายบริหารด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (Management Review)</h2>
+              <p class="text-xs text-slate-600">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด (PS-SMS PDCA Summary Report)</p>
+            </div>
+            <div class="text-right text-xs">
+              <p class="font-bold">วันที่ออกรายงาน</p>
+              <p id="mrm-report-date">-</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="border border-slate-300 p-3 rounded bg-slate-50">
+              <p class="text-slate-500 font-bold">1. กำลังพล Active</p>
+              <p id="mrm-emp" class="text-lg font-bold text-slate-900 mt-1">- คน</p>
+            </div>
+            <div class="border border-slate-300 p-3 rounded bg-slate-50">
+              <p class="text-slate-500 font-bold">2. ใบเซอร์ใกล้/หมดอายุ</p>
+              <p id="mrm-cert" class="text-lg font-bold text-rose-700 mt-1">- รายการ</p>
+            </div>
+            <div class="border border-slate-300 p-3 rounded bg-slate-50">
+              <p class="text-slate-500 font-bold">3. ตรวจรายวัน / ตรวจรถ</p>
+              <p id="mrm-insp" class="text-lg font-bold text-sky-800 mt-1">- / - ครั้ง</p>
+            </div>
+            <div class="border border-slate-300 p-3 rounded bg-slate-50">
+              <p class="text-slate-500 font-bold">4. อุบัติเหตุ / CAPA ค้าง</p>
+              <p id="mrm-inc" class="text-lg font-bold text-amber-700 mt-1">- / - งาน</p>
+            </div>
+          </div>
+
+          <div class="text-xs space-y-2">
+            <h3 class="font-bold text-sm bg-slate-100 px-3 py-1.5 border-l-4 border-slate-800">สรุปผลการดำเนินงานตามวงจร PDCA</h3>
+            <p><strong>• PLAN (การวางแผนและนโยบาย):</strong> บริษัทฯ ประกาศใช้นโยบายความปลอดภัย (PST-SHE-POL-001) และกฎพิทักษ์ชีวิต 10 ข้อ มีพนักงานลงนามรับทราบแล้ว <span id="mrm-ack" class="font-bold">0</span> คน และจัดทำทะเบียนประเมินความเสี่ยง (HIRA/JSA) จำนวน <span id="mrm-hira" class="font-bold">0</span> รายการ</p>
+            <p><strong>• DO (การปฏิบัติการหน้างาน):</strong> บันทึกสถานะปฏิบัติงานและตรวจความปลอดภัยก่อนเริ่มงานรายวันแล้ว <span id="mrm-daily" class="font-bold">0</span> ครั้ง ตรวจสภาพยานพาหนะแล้ว <span id="mrm-vh" class="font-bold">0</span> คัน และติดตามความพร้อมอุปกรณ์ PPE/ยา/ถังดับเพลิงรายเดือนครบถ้วน</p>
+            <p><strong>• CHECK (การตรวจสอบและประเมินผล):</strong> จป. ดำเนินการสุ่มตรวจความปลอดภัยหน้างาน (Online & Onsite) แล้ว <span id="mrm-aud" class="font-bold">0</span> ครั้ง และบันทึกสถิติอุบัติเหตุ/Near Miss จำนวน <span id="mrm-inc-total" class="font-bold">0</span> กรณี</p>
+            <p><strong>• ACT (การปรับปรุงแก้ไข):</strong> ติดตามปิดงานแก้ไขข้อบกพร่อง (CAPA) ปิดงานสำเร็จแล้ว <span id="mrm-capa-closed" class="font-bold">0</span> งาน และอยู่ระหว่างดำเนินการแก้ไข <span id="mrm-capa-open" class="font-bold">0</span> งาน</p>
+          </div>
+
+          <table class="w-full border-collapse border border-slate-800 text-xs mt-8 text-center">
+            <tr class="bg-slate-100 font-bold">
+              <td class="border border-slate-800 py-1.5 w-1/2">ผู้จัดทำรายงาน (จป. ระดับเทคนิค)</td>
+              <td class="border border-slate-800 py-1.5 w-1/2">ผู้รับทราบและอนุมัติ (กรรมการผู้จัดการ)</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-800 pt-10 pb-3">
+                <p>ลงชื่อ ......................................................</p>
+                <p class="font-bold mt-1">(นาย ณัฐพล แก้วกันทา)</p>
+                <p>เจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค</p>
+              </td>
+              <td class="border border-slate-800 pt-10 pb-3">
+                <p>ลงชื่อ ......................................................</p>
+                <p class="font-bold mt-1">(นาย พันทอง ทิศหล้า)</p>
+                <p>กรรมการผู้จัดการ / ผู้บริหารสูงสุด</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // PS-SMS COMPLETE PDCA ENGINE (STEP 7 - FULL PRODUCTION VERSION)
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyZaqzBSuiLDTacf6opUuKi8DSvKwhRDHxHutdlZV-7nZ6fqgxdCvzOs4tz1d5dSX-8cQ/exec';
+
+    let DB = {
+      Employee_Master: [],
+      Team_Master: [],
+      Training_log: [],
+      Monthly_Safety_Check_Log: [],
+      BBS_SafetyTalk_Log: [],
+      Attendance_NOD_OFC_Log: [],
+      Lookup_Master: [],
+      PPE_Requirement_Master: [],
+      Master_Inspection_Require: [],
+      Daily_Work_Status_Rules: [],
+      App_Policy_Docs: [],
+      App_JSA_HIRA: [],
+      Daily_Safety_Inspection_Log: [],
+      Vehicle_Inspection_Log: [],
+      App_Safety_Audit_Log: [],
+      App_Incidents: [],
+      App_CAPA: []
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      ['daily-date', 'vh-date', 'aud-date', 'inc-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+      document.getElementById('mrm-report-date').textContent = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+      fetchAllData();
+    });
+
+    function printElement(elementId) {
+      document.querySelectorAll('.print-area').forEach(el => el.classList.remove('print-area'));
+      const target = document.getElementById(elementId);
+      if (target) {
+        target.classList.add('print-area');
+        window.print();
+      }
+    }
+
+    function switchMainTab(tab) {
+      ['dashboard', 'plan', 'do', 'check', 'act'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const btn = document.getElementById('nav-' + t);
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-300');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      const activeBtn = document.getElementById('nav-' + tab);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-slate-300');
+    }
+
+    function switchSubTab(main, sub) {
+      const map = {
+        plan: ['policy', 'hira', 'training'],
+        do: ['daily', 'vehicle', 'ppe', 'quiz'],
+        check: ['audit', 'incident'],
+        act: ['capa', 'mrm']
+      };
+      (map[main] || []).forEach(s => {
+        document.getElementById(`pane-${main}-${s}`).classList.add('hidden');
+        const b = document.getElementById(`sub-${main}-${s}`);
+        b.classList.remove('subtab-active');
+        b.classList.add('text-slate-500');
+      });
+      document.getElementById(`pane-${main}-${sub}`).classList.remove('hidden');
+      const ab = document.getElementById(`sub-${main}-${sub}`);
+      ab.classList.add('subtab-active');
+      ab.classList.remove('text-slate-500');
+    }
+
+    async function fetchAllData() {
+      const statusEl = document.getElementById('sync-status');
+      statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      statusEl.textContent = '⏳ กำลังซิงค์ข้อมูลจาก Google Sheets...';
+
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        if (json.status === 'success') {
+          DB = { ...DB, ...json.data };
+          statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          statusEl.textContent = '🟢 เชื่อมต่อฐานข้อมูลแล้ว (' + new Date().toLocaleTimeString('th-TH') + ')';
+          
+          populateFilterDropdowns();
+          populateEmployeeDropdowns();
+          populateTeamDropdowns();
+          applyGlobalFilters();
+          renderPolicyAckList();
+          renderHiraTable();
+          renderTrainingTable();
+          renderDailyLogsTable();
+          renderVehicleChecklist();
+          renderMonthlyPPETable();
+          renderQuizTable();
+          renderAuditTable();
+          renderIncidentTable();
+          renderCapaTable();
+          updateMrmReport();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        statusEl.textContent = '🔴 เชื่อมต่อไม่สำเร็จ: ' + err.message;
+      }
+    }
+
+    function populateFilterDropdowns() {
+      const teams = DB.Team_Master || [];
+      const locs = [...new Set(teams.map(t => t['Work Location']).filter(Boolean))].sort();
+      const zones = [...new Set(teams.map(t => t['Zone']).filter(Boolean))].sort();
+      const types = [...new Set(teams.map(t => t['Team Type']).filter(Boolean))].sort();
+      const teamCodes = [...new Set(teams.map(t => t['Team']).filter(Boolean))].sort();
+
+      fillSelect('filter-location', locs, 'จังหวัด/พื้นที่: ทั้งหมด');
+      fillSelect('filter-zone', zones, 'Zone: ทั้งหมด');
+      fillSelect('filter-teamtype', types, 'ประเภททีม: ทั้งหมด');
+      fillSelect('filter-team', teamCodes, 'รหัสทีม: ทั้งหมด');
+    }
+
+    function fillSelect(id, items, defaultLabel) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = el.value;
+      el.innerHTML = `<option value="ALL">${defaultLabel}</option>` + items.map(v => `<option value="${v}">${v}</option>`).join('');
+      if (items.includes(current)) el.value = current;
+    }
+
+    function populateEmployeeDropdowns() {
+      const emps = (DB.Employee_Master || []).filter(e => e['Status'] === 'Active');
+      const polSel = document.getElementById('pol-ack-emp-select');
+      if (polSel) {
+        polSel.innerHTML = '<option value="">-- เลือกชื่อพนักงาน / ผู้รับเหมา --</option>' +
+          emps.map(e => `<option value="${e['Employee ID']}|${e['Name-Surname']}">${e['Employee ID']} - ${e['Name-Surname']} (${e['Team'] || '-'})</option>`).join('');
+      }
+      const incSel = document.getElementById('inc-person');
+      if (incSel) {
+        incSel.innerHTML = '<option value="ไม่มีผู้บาดเจ็บ|ไม่มี">ไม่มีผู้บาดเจ็บ</option>' +
+          emps.map(e => `<option value="${e['Employee ID']}|${e['Name-Surname']}">${e['Employee ID']} - ${e['Name-Surname']}</option>`).join('');
+      }
+    }
+
+    function populateTeamDropdowns() {
+      const teams = (DB.Team_Master || []).filter(t => t['Team']);
+      const teamOptions = '<option value="">-- เลือกรหัสทีม --</option>' +
+        teams.map(t => `<option value="${t['Team']}" data-type="${t['Team Type'] || ''}">${t['Team']} (${t['Team Type'] || '-'} - ${t['Work Location'] || '-'})</option>`).join('');
+      
+      ['daily-team', 'vh-team', 'aud-team', 'inc-team'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = teamOptions;
+      });
+
+      const rules = (DB.Daily_Work_Status_Rules || []).filter(r => String(r['Active']).toUpperCase() === 'TRUE');
+      const statusEl = document.getElementById('daily-status');
+      if (statusEl) {
+        statusEl.innerHTML = '<option value="">-- เลือกสถานะปฏิบัติงาน --</option>' +
+          rules.map(r => `<option value="${r['Status_Code']}">${r['Status_Code']} : ${r['Status_Display_TH']}</option>`).join('');
+      }
+    }
+
+    function captureGPS(gpsInputId, mapsInputId) {
+      const gpsEl = document.getElementById(gpsInputId);
+      const mapsEl = mapsInputId ? document.getElementById(mapsInputId) : null;
+      if (!navigator.geolocation) {
+        alert('เบราว์เซอร์ไม่รองรับการดึงพิกัด GPS');
+        return;
+      }
+      gpsEl.value = 'กำลังค้นหาพิกัด...';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          gpsEl.value = `${lat}, ${lng}`;
+          if (mapsEl) mapsEl.value = `https://www.google.com/maps?q=${lat},${lng}`;
+        },
+        err => {
+          gpsEl.value = '';
+          alert('ไม่สามารถดึง GPS ได้ กรุณาเปิดอนุญาต Location ในเบราว์เซอร์: ' + err.message);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // ==================== DO 1: DAILY ====================
+    function onDailyTeamOrStatusChange() {
+      const teamSel = document.getElementById('daily-team');
+      const opt = teamSel.options[teamSel.selectedIndex];
+      const teamType = opt ? (opt.getAttribute('data-type') || '') : '';
+      document.getElementById('daily-teamtype').value = teamType;
+
+      const statusCode = document.getElementById('daily-status').value;
+      const rule = (DB.Daily_Work_Status_Rules || []).find(r => r['Status_Code'] === statusCode);
+      const hintEl = document.getElementById('daily-rule-hint');
+      const boxEl = document.getElementById('daily-checklist-box');
+      const itemsEl = document.getElementById('daily-checklist-items');
+
+      if (!rule) { hintEl.textContent = ''; boxEl.classList.add('hidden'); return; }
+      hintEl.textContent = `📌 เกณฑ์ระบบ: ${rule['App_Workflow_Rule']} | KPI: ${rule['KPI_Denominator_Rule']}`;
+
+      if (String(rule['Require_Safety_Checklist']).toUpperCase() === 'TRUE') {
+        document.getElementById('daily-overall').value = 'PASS';
+        boxEl.classList.remove('hidden');
+        const targetType = (teamType === 'OFC') ? 'OFC' : 'NOD';
+        const reqs = (DB.Master_Inspection_Require || []).filter(r =>
+          r['Inspection_Domain'] === 'DAILY_SAFETY' && r['Team_Type_Code'] === targetType && String(r['Active']).toUpperCase() === 'TRUE'
+        );
+
+        itemsEl.innerHTML = reqs.map(r => {
+          const catKey = r['Category'].replace(/\s+/g, '_');
+          return `
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-800">${r['Requirement_ID']} [${r['Category']}]</span>
+                  ${r['Critical_Level'] === 'CRITICAL' ? '<span class="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded">CRITICAL (Stop Work)</span>' : ''}
+                </div>
+                <p class="font-semibold text-slate-700 mt-1">${r['Inspection_Item']}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${r['Acceptance_Criteria']}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+                <span class="text-[10px] text-sky-700">📷 ${r['Photo_Evidence_Rule']}</span>
+                <select data-daily-cat="${catKey}" class="daily-chk-select border border-slate-300 rounded px-2 py-1 bg-white font-bold">
+                  <option value="PASS">✅ PASS</option>
+                  <option value="FAIL">❌ FAIL</option>
+                  <option value="N/A">➖ N/A (ไม่มีงานส่วนนี้)</option>
+                </select>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        document.getElementById('daily-overall').value = 'EXEMPT';
+        boxEl.classList.add('hidden');
+        itemsEl.innerHTML = '';
+      }
+    }
+
+    async function submitDailyInspection() {
+      const inspectDate = document.getElementById('daily-date').value;
+      const teamCode = document.getElementById('daily-team').value;
+      const teamType = document.getElementById('daily-teamtype').value;
+      const statusCode = document.getElementById('daily-status').value;
+
+      if (!inspectDate || !teamCode || !statusCode) return alert('กรุณาเลือกวันที่ รหัสทีม และสถานะการปฏิบัติงานให้ครบถ้วนครับ');
+
+      const rule = (DB.Daily_Work_Status_Rules || []).find(r => r['Status_Code'] === statusCode) || {};
+      const isEffective = String(rule['Require_Safety_Checklist']).toUpperCase() === 'TRUE' ? 'TRUE' : 'FALSE';
+
+      const catValues = { ELECTRIC: 'N/A', WORK_AT_HEIGHT: 'N/A', BARRICADE: 'N/A', TRAFFIC: 'N/A', ROAD_SIDE_WORK: 'N/A', CLIMB: 'N/A', FIRST_AID: 'N/A', FIRE: 'N/A' };
+      let hasFail = false;
+      document.querySelectorAll('.daily-chk-select').forEach(sel => {
+        catValues[sel.getAttribute('data-daily-cat')] = sel.value;
+        if (sel.value === 'FAIL') hasFail = true;
+      });
+
+      const overall = hasFail ? 'FAIL' : document.getElementById('daily-overall').value;
+      const inspectId = 'DSI-' + Date.now().toString().slice(-7);
+
+      await postToSheet('Daily_Safety_Inspection_Log', {
+        Daily_Inspect_ID: inspectId,
+        Timestamp: new Date().toLocaleString('th-TH'),
+        Inspect_Date: inspectDate,
+        Team_Code: teamCode,
+        Team_Type: teamType,
+        Work_Status_Code: statusCode,
+        Work_Status_Display: rule['Status_Display_TH'] || statusCode,
+        Mission_Note: document.getElementById('daily-mission').value,
+        Is_Effective_Record: isEffective,
+        Inspector_Name: document.getElementById('daily-inspector').value,
+        GPS_Location: document.getElementById('daily-gps').value,
+        Google_Maps_Link: document.getElementById('daily-maps').value,
+        ...catValues,
+        Overall_Result: overall,
+        Defect_Detail: document.getElementById('daily-defect').value,
+        Photo_Link_Evidence: document.getElementById('daily-photo').value,
+        CAPA_Status: overall === 'FAIL' ? 'Open' : 'N/A'
+      });
+
+      if (overall === 'FAIL') {
+        await postToSheet('App_CAPA', {
+          CAPA_ID: 'CAPA-' + Date.now().toString().slice(-6),
+          Created_Date: inspectDate,
+          Source_Module: 'Daily Safety Inspection',
+          Source_Ref_ID: inspectId,
+          Team_Code: teamCode,
+          Team_Type: teamType,
+          Issue_Description: document.getElementById('daily-defect').value || 'ไม่ผ่านเกณฑ์การตรวจความปลอดภัยก่อนเริ่มงาน',
+          Severity: 'Critical',
+          CAPA_Status: 'Open'
+        });
+      }
+
+      alert('✅ บันทึกข้อมูลการปฏิบัติงานและผลตรวจรายวันเรียบร้อยแล้ว!');
+      fetchAllData();
+    }
+
+    function renderDailyLogsTable() {
+      const logs = (DB.Daily_Safety_Inspection_Log || []).slice().reverse();
+      document.getElementById('daily-log-count').textContent = logs.length + ' รายการ';
+      const tbody = document.getElementById('daily-log-tbody');
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีรายการบันทึกตรวจรายวัน</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.slice(0, 30).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2">${r['Inspect_Date'] || '-'}</td>
+          <td class="px-3 py-2 font-bold">${r['Team_Code'] || '-'}</td>
+          <td class="px-3 py-2">${r['Work_Status_Code'] || '-'} <span class="text-slate-500">(${r['Mission_Note'] || '-'})</span></td>
+          <td class="px-3 py-2">${r['Is_Effective_Record'] === 'TRUE' ? '<span class="text-sky-700 font-bold">นับ KPI (+1)</span>' : '<span class="text-slate-400">ยกเว้น (0)</span>'}</td>
+          <td class="px-3 py-2 font-bold ${r['Overall_Result'] === 'FAIL' ? 'text-rose-600' : 'text-emerald-600'}">${r['Overall_Result']}</td>
+          <td class="px-3 py-2">${r['Google_Maps_Link'] ? `<a href="${r['Google_Maps_Link']}" target="_blank" class="text-sky-600 underline">📍 แผนที่</a>` : '-'}</td>
+        </tr>`).join('');
+    }
+
+    // ==================== DO 2: VEHICLE ====================
+    function onVehicleTeamChange() {
+      const sel = document.getElementById('vh-team');
+      const opt = sel.options[sel.selectedIndex];
+      document.getElementById('vh-teamtype').value = opt ? (opt.getAttribute('data-type') || '') : '';
+      renderVehicleChecklist();
+    }
+
+    function checkTaxExpiryAlert() {
+      const expStr = document.getElementById('vh-tax-exp').value;
+      const alertEl = document.getElementById('vh-tax-alert');
+      if (!expStr) { alertEl.textContent = ''; return; }
+      const diffDays = Math.ceil((new Date(expStr) - new Date()) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        alertEl.className = 'text-[11px] font-bold text-rose-600';
+        alertEl.textContent = `🚨 ภาษี/ประกันขาดอายุแล้ว ${Math.abs(diffDays)} วัน!`;
+      } else if (diffDays <= 30) {
+        alertEl.className = 'text-[11px] font-bold text-amber-600';
+        alertEl.textContent = `⚠️ ใกล้หมดอายุในอีก ${diffDays} วัน`;
+      } else {
+        alertEl.className = 'text-[11px] font-bold text-emerald-600';
+        alertEl.textContent = `✅ ปกติ (เหลือ ${diffDays} วัน)`;
+      }
+    }
+
+    function renderVehicleChecklist() {
+      const mode = document.getElementById('vh-mode').value;
+      const teamType = (document.getElementById('vh-teamtype').value || 'ALL').toUpperCase();
+      const client = document.getElementById('vh-client').value;
+
+      const allVh = (DB.Master_Inspection_Require || []).filter(r =>
+        r['Inspection_Domain'] === 'VEHICLE' && String(r['Active']).toUpperCase() === 'TRUE'
+      );
+
+      const filtered = allVh.filter(r => {
+        const freqModes = String(r['Frequency'] || '').split(',').map(s => s.trim());
+        if (!freqModes.includes(mode)) return false;
+        const reqTeams = String(r['Team_Type_Code'] || 'ALL').split(',').map(s => s.trim().toUpperCase());
+        if (!reqTeams.includes('ALL') && teamType !== 'ALL' && !reqTeams.includes(teamType)) return false;
+        const reqClients = String(r['Required_Clients'] || 'ALL').split(',').map(s => s.trim());
+        if (!reqClients.includes('ALL') && client !== 'ALL' && !reqClients.includes(client)) return false;
+        return true;
+      });
+
+      document.getElementById('vh-active-count').textContent = filtered.length;
+      const container = document.getElementById('vh-checklist-container');
+      container.innerHTML = filtered.map(r => `
+        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[240px]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sky-800">${r['Requirement_ID']}</span>
+              <span class="text-[11px] text-slate-500">[${r['Category']}]</span>
+              ${r['Critical_Level'] === 'CRITICAL' ? '<span class="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded">CRITICAL</span>' : ''}
+            </div>
+            <p class="font-bold text-slate-800 mt-0.5">${r['Inspection_Item']}</p>
+            <p class="text-[11px] text-slate-600">${r['Acceptance_Criteria']}</p>
+          </div>
+          <select data-vh-id="${r['Requirement_ID']}" onchange="recalcVehicleScore()" class="vh-chk-select border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-bold">
+            <option value="PASS">✅ PASS</option>
+            <option value="FAIL">❌ FAIL</option>
+            <option value="N/A">➖ N/A</option>
+          </select>
+        </div>`).join('');
+
+      recalcVehicleScore();
+    }
+
+    function recalcVehicleScore() {
+      const selects = document.querySelectorAll('.vh-chk-select');
+      let total = 0, pass = 0, fail = 0;
+      selects.forEach(s => {
+        if (s.value !== 'N/A') { total++; if (s.value === 'PASS') pass++; if (s.value === 'FAIL') fail++; }
+      });
+      const pct = total > 0 ? Math.round((pass / total) * 100) : 100;
+      const badge = document.getElementById('vh-live-score');
+      if (fail > 0) {
+        badge.className = 'text-xs font-bold bg-rose-100 text-rose-800 px-3 py-1 rounded-full';
+        badge.textContent = `คะแนนประเมิน: ${pct}% (❌ FAIL - พบไม่ผ่าน ${fail} ข้อ)`;
+      } else {
+        badge.className = 'text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full';
+        badge.textContent = `คะแนนประเมิน: ${pct}% (✅ PASS)`;
+      }
+      return { pct, overall: fail > 0 ? 'FAIL' : 'PASS' };
+    }
+
+    async function submitVehicleInspection() {
+      const teamCode = document.getElementById('vh-team').value;
+      const plate = document.getElementById('vh-plate').value.trim();
+      const inspectDate = document.getElementById('vh-date').value;
+      if (!teamCode || !plate || !inspectDate) return alert('กรุณาระบุวันที่ รหัสทีม และทะเบียนรถให้ครบถ้วนครับ');
+
+      const chkMap = {};
+      for (let i = 1; i <= 15; i++) chkMap['VH-CHK-' + String(i).padStart(2, '0')] = 'N/A';
+      document.querySelectorAll('.vh-chk-select').forEach(s => chkMap[s.getAttribute('data-vh-id')] = s.value);
+
+      const scoreObj = recalcVehicleScore();
+      const inspectId = 'VH-' + Date.now().toString().slice(-7);
+
+      const record = {
+        Inspect_ID: inspectId,
+        Timestamp: new Date().toLocaleString('th-TH'),
+        Inspect_Date: inspectDate,
+        Inspection_Mode: document.getElementById('vh-mode').value,
+        Team_Code: teamCode,
+        Team_Type: document.getElementById('vh-teamtype').value,
+        Client_Project: document.getElementById('vh-client').value,
+        Driver_Name: document.getElementById('vh-driver').value,
+        License_Plate: plate,
+        Vehicle_Category: document.getElementById('vh-category').value,
+        Tax_Insurance_Expiry: document.getElementById('vh-tax-exp').value,
+        Mileage: document.getElementById('vh-mileage').value,
+        GPS_Location: document.getElementById('vh-gps').value,
+        Google_Maps_Link: document.getElementById('vh-maps').value,
+        ...chkMap,
+        Score_Percent: scoreObj.pct + '%',
+        Overall_Result: scoreObj.overall,
+        Defect_Detail: document.getElementById('vh-defect').value,
+        Photo_Link_Main: document.getElementById('vh-photo-main').value,
+        Photo_Link_Defect: document.getElementById('vh-photo-defect').value,
+        Due_Date: document.getElementById('vh-due-date').value,
+        CAPA_Status: scoreObj.overall === 'FAIL' ? 'Open' : 'N/A',
+        CAPA_Close_Photo: '',
+        Inspector_Name: document.getElementById('vh-inspector').value
+      };
+
+      await postToSheet('Vehicle_Inspection_Log', record);
+
+      if (scoreObj.overall === 'FAIL') {
+        await postToSheet('App_CAPA', {
+          CAPA_ID: 'CAPA-' + Date.now().toString().slice(-6),
+          Created_Date: inspectDate,
+          Source_Module: 'Vehicle Inspection (' + record.Inspection_Mode + ')',
+          Source_Ref_ID: inspectId,
+          Team_Code: teamCode,
+          Team_Type: record.Team_Type,
+          Issue_Description: `รถทะเบียน ${plate}: ` + (record.Defect_Detail || 'ไม่ผ่านเกณฑ์ตรวจสภาพรถ'),
+          Severity: 'Critical',
+          Due_Date: record.Due_Date,
+          CAPA_Status: 'Open'
+        });
+      }
+
+      alert('✅ บันทึกผลการตรวจสภาพรถทะเบียน ' + plate + ' เรียบร้อยแล้ว!');
+      fetchAllData();
+    }
+
+    // ==================== DO 3 & 4: PPE & QUIZ ====================
+    function renderMonthlyPPETable() {
+      const rows = (DB.Monthly_Safety_Check_Log || []).slice().reverse();
+      const tbody = document.getElementById('monthly-ppe-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลในชีท Monthly_Safety_Check_Log</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.slice(0, 50).map(r => {
+        const team = r['Team CM'] || r['Team OFC'] || r['Team B2B'] || r['Team PM'] || '-';
+        const defects = [];
+        let estCost = 0;
+        Object.keys(r).forEach(col => {
+          if (col.includes('[ชำรุด]') || col.includes('[มี,หมดอายุ]')) {
+            const qty = Number(r[col]) || 0;
+            if (qty > 0) {
+              const itemCode = col.substring(0, 3);
+              const masterItem = (DB.PPE_Requirement_Master || []).find(m => String(m['Item']).startsWith(itemCode));
+              const unitPrice = masterItem ? (Number(masterItem['ราคา/หน่วย']) || 0) : 0;
+              estCost += qty * unitPrice;
+              defects.push(`${col.split('[')[0].trim()} (${qty})`);
+            }
+          }
+        });
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2">${r['ประทับเวลา'] || '-'}</td>
+            <td class="px-3 py-2 font-bold text-sky-800">${team}</td>
+            <td class="px-3 py-2">${r['ชื่อ-สกุล หัวหน้าทีม / ผู้ตรวจสอบ'] || '-'}</td>
+            <td class="px-3 py-2">${defects.length > 0 ? `<span class="text-rose-600 font-semibold">⚠️ ${defects.join(', ')}</span>` : '<span class="text-emerald-600">✅ ครบถ้วนสมบูรณ์</span>'}</td>
+            <td class="px-3 py-2 text-right font-bold ${estCost > 0 ? 'text-rose-600' : 'text-slate-500'}">${estCost > 0 ? estCost.toLocaleString() + ' ฿' : '0 ฿'}</td>
+            <td class="px-3 py-2">${r['Link Photo'] ? `<a href="${r['Link Photo']}" target="_blank" class="text-sky-600 underline">📷 ดูรูป</a>` : '-'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderQuizTable() {
+      const rows = (DB.BBS_SafetyTalk_Log || []).slice().reverse();
+      document.getElementById('quiz-total-badge').textContent = `ทั้งหมด ${rows.length} รายการ`;
+      const tbody = document.getElementById('quiz-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลในชีท BBS_SafetyTalk_Log</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.slice(0, 60).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2">${r['Y-M'] || '-'}</td>
+          <td class="px-3 py-2 font-semibold">${r['ชื่อ-สกุล ผู้เข้าร่วม'] || '-'}</td>
+          <td class="px-3 py-2">${r['ทีมงาน'] || '-'}</td>
+          <td class="px-3 py-2">${r['เรื่อง'] || '-'}</td>
+          <td class="px-3 py-2 text-center font-bold text-sky-700">${r['คะแนน'] || '-'}</td>
+          <td class="px-3 py-2">${r['Result'] || '-'}</td>
+        </tr>`).join('');
+    }
+
+    // ==================== CHECK 1 & 2: AUDIT & INCIDENTS ====================
+    function onAuditTeamChange() {
+      const sel = document.getElementById('aud-team');
+      const opt = sel.options[sel.selectedIndex];
+      document.getElementById('aud-teamtype').value = opt ? (opt.getAttribute('data-type') || '') : '';
+    }
+
+    async function submitSafetyAudit() {
+      const audDate = document.getElementById('aud-date').value;
+      const teamCode = document.getElementById('aud-team').value;
+      if (!audDate || !teamCode) return alert('กรุณาระบุวันที่และทีมงานที่สุ่มตรวจครับ');
+
+      const checks = [...document.querySelectorAll('.aud-chk')];
+      const passed = checks.filter(c => c.checked).map(c => c.value);
+      const pct = Math.round((passed.length / checks.length) * 100);
+      const result = document.getElementById('aud-result').value;
+      const auditId = 'AUD-' + Date.now().toString().slice(-7);
+
+      await postToSheet('App_Safety_Audit_Log', {
+        Audit_ID: auditId,
+        Timestamp: new Date().toLocaleString('th-TH'),
+        Audit_Date: audDate,
+        Audit_Mode: document.getElementById('aud-mode').value,
+        Team_Code: teamCode,
+        Team_Type: document.getElementById('aud-teamtype').value,
+        Client_Project: document.getElementById('aud-client').value,
+        Location_Name: document.getElementById('aud-location').value,
+        GPS_Location: document.getElementById('aud-gps').value,
+        Google_Maps_Link: document.getElementById('aud-maps').value,
+        Checklist_Summary: `ผ่าน ${passed.length}/${checks.length} ข้อ`,
+        Score_Percent: pct + '%',
+        Overall_Result: result,
+        Findings_Detail: document.getElementById('aud-findings').value,
+        Photo_Link_Evidence: document.getElementById('aud-photo').value,
+        Due_Date: document.getElementById('aud-due').value,
+        CAPA_Status: result === 'FAIL' ? 'Open' : 'N/A',
+        Auditor_Name: 'นาย ณัฐพล แก้วกันทา'
+      });
+
+      if (result === 'FAIL') {
+        await postToSheet('App_CAPA', {
+          CAPA_ID: 'CAPA-' + Date.now().toString().slice(-6),
+          Created_Date: audDate,
+          Source_Module: 'Safety Audit (' + document.getElementById('aud-mode').value + ')',
+          Source_Ref_ID: auditId,
+          Team_Code: teamCode,
+          Team_Type: document.getElementById('aud-teamtype').value,
+          Issue_Description: document.getElementById('aud-findings').value || 'พบข้อบกพร่องจากการสุ่มตรวจหน้างาน',
+          Severity: 'Major',
+          Due_Date: document.getElementById('aud-due').value,
+          CAPA_Status: 'Open'
+        });
+      }
+
+      alert('✅ บันทึกผลการสุ่มตรวจของ จป. เรียบร้อยแล้ว');
+      fetchAllData();
+    }
+
+    function renderAuditTable() {
+      const list = (DB.App_Safety_Audit_Log || []).slice().reverse();
+      document.getElementById('aud-count-badge').textContent = list.length + ' รายการ';
+      const tbody = document.getElementById('aud-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีประวัติการสุ่มตรวจ</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.slice(0, 30).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2">${r['Audit_Date'] || '-'}</td>
+          <td class="px-3 py-2 font-semibold text-indigo-700">${r['Audit_Mode'] || '-'}</td>
+          <td class="px-3 py-2 font-bold">${r['Team_Code'] || '-'}</td>
+          <td class="px-3 py-2">${r['Location_Name'] || '-'}</td>
+          <td class="px-3 py-2 font-bold ${r['Overall_Result'] === 'FAIL' ? 'text-rose-600' : 'text-emerald-600'}">${r['Overall_Result']} (${r['Score_Percent']})</td>
+          <td class="px-3 py-2">${r['Findings_Detail'] || '-'}</td>
+        </tr>`).join('');
+    }
+
+    function onIncidentTeamChange() {
+      const sel = document.getElementById('inc-team');
+      const opt = sel.options[sel.selectedIndex];
+      document.getElementById('inc-teamtype').value = opt ? (opt.getAttribute('data-type') || '') : '';
+    }
+
+    async function submitIncidentReport() {
+      const incDate = document.getElementById('inc-date').value;
+      const teamCode = document.getElementById('inc-team').value;
+      const desc = document.getElementById('inc-desc').value.trim();
+      if (!incDate || !teamCode || !desc) return alert('กรุณาระบุวันที่ ทีมงาน และรายละเอียดเหตุการณ์ครับ');
+
+      const [empId, empName] = (document.getElementById('inc-person').value || '|').split('|');
+      const incId = 'INC-' + Date.now().toString().slice(-7);
+      const capaId = 'CAPA-' + Date.now().toString().slice(-6);
+
+      await postToSheet('App_Incidents', {
+        Incident_ID: incId,
+        Timestamp: new Date().toLocaleString('th-TH'),
+        Incident_Date: incDate,
+        Incident_Time: document.getElementById('inc-time').value,
+        Incident_Type: document.getElementById('inc-type').value,
+        Team_Code: teamCode,
+        Team_Type: document.getElementById('inc-teamtype').value,
+        Location_GPS: document.getElementById('inc-gps').value,
+        Injured_Person_ID: empId,
+        Injured_Person_Name: empName,
+        Incident_Description: desc,
+        Immediate_Action: document.getElementById('inc-immediate').value,
+        Root_Cause: document.getElementById('inc-root').value,
+        Photo_Link: document.getElementById('inc-photo').value,
+        CAPA_ID: capaId,
+        Status: 'Open',
+        Investigator_Name: 'นาย ณัฐพล แก้วกันทา'
+      });
+
+      await postToSheet('App_CAPA', {
+        CAPA_ID: capaId,
+        Created_Date: incDate,
+        Source_Module: 'Incident / Near Miss',
+        Source_Ref_ID: incId,
+        Team_Code: teamCode,
+        Team_Type: document.getElementById('inc-teamtype').value,
+        Issue_Description: `[${document.getElementById('inc-type').value}] ${desc}`,
+        Severity: 'Critical',
+        CAPA_Status: 'Open'
+      });
+
+      document.getElementById('inc-desc').value = '';
+      alert('🚨 บันทึกรายงานเหตุการณ์และสร้างรหัส CAPA ติดตามแก้ไขเรียบร้อยแล้ว');
+      fetchAllData();
+    }
+
+    function renderIncidentTable() {
+      const list = (DB.App_Incidents || []).slice().reverse();
+      document.getElementById('inc-count-badge').textContent = list.length + ' รายการ';
+      const tbody = document.getElementById('inc-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีรายงานอุบัติเหตุ / Near Miss (Zero Accident)</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-mono font-bold">${r['Incident_ID']}</td>
+          <td class="px-3 py-2">${r['Incident_Date']}</td>
+          <td class="px-3 py-2 font-semibold text-rose-700">${r['Incident_Type']}</td>
+          <td class="px-3 py-2 font-bold">${r['Team_Code']}</td>
+          <td class="px-3 py-2">${r['Incident_Description']}</td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">${r['Status']}</span></td>
+        </tr>`).join('');
+    }
+
+    // ==================== ACT 1 & 2: CAPA & MANAGEMENT REVIEW ====================
+    function renderCapaTable() {
+      const list = (DB.App_CAPA || []).slice().reverse();
+      const openCount = list.filter(c => c['CAPA_Status'] !== 'Closed').length;
+      document.getElementById('capa-summary-badge').textContent = `ค้างปิด: ${openCount} งาน (ทั้งหมด ${list.length} งาน)`;
+
+      const tbody = document.getElementById('capa-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-emerald-600">✅ ไม่มีรายการข้อบกพร่องค้างแก้ไขในระบบ</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(c => {
+        const isClosed = c['CAPA_Status'] === 'Closed';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-mono font-bold">${c['CAPA_ID']}</td>
+            <td class="px-3 py-2">${c['Created_Date'] || '-'}</td>
+            <td class="px-3 py-2">${c['Source_Module'] || '-'}</td>
+            <td class="px-3 py-2 font-bold">${c['Team_Code'] || '-'}</td>
+            <td class="px-3 py-2">${c['Issue_Description'] || '-'}</td>
+            <td class="px-3 py-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isClosed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${isClosed ? '✅ Closed' : '⏳ Open'}
+              </span>
+            </td>
+            <td class="px-3 py-2 text-center">
+              ${isClosed ? '<span class="text-slate-400">ปิดงานแล้ว</span>' : `<button onclick="closeCapaItem('${c['CAPA_ID']}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded text-[11px] font-bold">✅ ปิดงาน CAPA</button>`}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function closeCapaItem(capaId) {
+      const actionTaken = prompt('ระบุมาตรการที่ได้ดำเนินการแก้ไขเรียบร้อยแล้ว:');
+      if (!actionTaken) return;
+      const closePhoto = prompt('วางลิงก์รูปถ่ายหลังแก้ไขเสร็จ (ถ้ามี):') || '';
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update',
+            sheetName: 'App_CAPA',
+            keyCol: 'CAPA_ID',
+            keyVal: capaId,
+            updates: {
+              Corrective_Action: actionTaken,
+              Completed_Date: new Date().toLocaleDateString('th-TH'),
+              CAPA_Close_Photo: closePhoto,
+              Verification_Result: 'Effective (แก้ไขเรียบร้อย)',
+              CAPA_Status: 'Closed',
+              Verified_By: 'นาย ณัฐพล แก้วกันทา'
+            }
+          })
+        });
+        alert('✅ อัปเดตปิดงาน ' + capaId + ' เรียบร้อยแล้ว');
+        fetchAllData();
+      } catch (e) {
+        alert('เกิดข้อผิดพลาด: ' + e.message);
+      }
+    }
+
+    function updateMrmReport() {
+      const activeEmps = (DB.Employee_Master || []).filter(e => e['Status'] === 'Active').length;
+      const certs = DB.Training_log || [];
+      const alertCerts = certs.filter(c => String(c['Certificate Expiry Range']).includes('🔴') || String(c['Certificate Expiry Range']).includes('🟠') || String(c['Certificate Status']).includes('Expired')).length;
+      const dailyCount = (DB.Daily_Safety_Inspection_Log || []).length;
+      const vhCount = (DB.Vehicle_Inspection_Log || []).length;
+      const incCount = (DB.App_Incidents || []).length;
+      const capaList = DB.App_CAPA || [];
+      const capaOpen = capaList.filter(c => c['CAPA_Status'] !== 'Closed').length;
+      const capaClosed = capaList.filter(c => c['CAPA_Status'] === 'Closed').length;
+      const ackCount = (DB.App_Policy_Docs || []).filter(p => p['Status'] === 'Acknowledged').length;
+
+      document.getElementById('mrm-emp').textContent = activeEmps + ' คน';
+      document.getElementById('mrm-cert').textContent = alertCerts + ' รายการ';
+      document.getElementById('mrm-insp').textContent = `${dailyCount} / ${vhCount} ครั้ง`;
+      document.getElementById('mrm-inc').textContent = `${incCount} / ${capaOpen} งาน`;
+
+      document.getElementById('mrm-ack').textContent = ackCount;
+      document.getElementById('mrm-hira').textContent = (DB.App_JSA_HIRA || []).length;
+      document.getElementById('mrm-daily').textContent = dailyCount;
+      document.getElementById('mrm-vh').textContent = vhCount;
+      document.getElementById('mrm-aud').textContent = (DB.App_Safety_Audit_Log || []).length;
+      document.getElementById('mrm-inc-total').textContent = incCount;
+      document.getElementById('mrm-capa-closed').textContent = capaClosed;
+      document.getElementById('mrm-capa-open').textContent = capaOpen;
+    }
+
+    // ==================== GLOBAL FILTERS & DASHBOARD ====================
+    function resetFilters() {
+      ['filter-year', 'filter-month', 'filter-location', 'filter-zone', 'filter-teamtype', 'filter-team'].forEach(id => {
+        document.getElementById(id).value = 'ALL';
+      });
+      applyGlobalFilters();
+    }
+
+    function applyGlobalFilters() {
+      const fLoc = document.getElementById('filter-location').value;
+      const fZone = document.getElementById('filter-zone').value;
+      const fType = document.getElementById('filter-teamtype').value;
+      const fTeam = document.getElementById('filter-team').value;
+
+      const filteredTeams = (DB.Team_Master || []).filter(t => {
+        if (fLoc !== 'ALL' && t['Work Location'] !== fLoc) return false;
+        if (fZone !== 'ALL' && t['Zone'] !== fZone) return false;
+        if (fType !== 'ALL' && t['Team Type'] !== fType) return false;
+        if (fTeam !== 'ALL' && t['Team'] !== fTeam) return false;
+        return true;
+      });
+
+      const activeEmps = (DB.Employee_Master || []).filter(e => e['Status'] === 'Active');
+      const understaffedCount = filteredTeams.filter(t => String(t['Manpower Status']).includes('ไม่ครบ') || Number(t['Additional Manpower Required']) > 0).length;
+
+      document.getElementById('kpi-manpower').textContent = activeEmps.length + ' คน';
+      document.getElementById('kpi-teams').textContent = filteredTeams.length + ' ทีม';
+      document.getElementById('kpi-understaffed').textContent = understaffedCount > 0 ? `⚠️ ทีมกำลังคนไม่ครบ: ${understaffedCount} ทีม` : '✅ กำลังพลครบตามเกณฑ์ทุกทีม';
+
+      document.getElementById('team-table-badge').textContent = filteredTeams.length + ' ทีม';
+      const teamTbody = document.getElementById('dashboard-team-tbody');
+      if (filteredTeams.length === 0) {
+        teamTbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">ไม่พบข้อมูลทีมตามเงื่อนไขที่กรอง</td></tr>';
+      } else {
+        teamTbody.innerHTML = filteredTeams.slice(0, 50).map(t => {
+          const isShort = String(t['Manpower Status']).includes('ไม่ครบ') || Number(t['Additional Manpower Required']) > 0;
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-slate-800">${t['Team'] || '-'}</td>
+            <td class="px-3 py-2">${t['Team Type'] || '-'}</td>
+            <td class="px-3 py-2">${t['Work Location'] || '-'} / ${t['Zone'] || '-'}</td>
+            <td class="px-3 py-2 text-center font-bold">${t['Current Manpower'] || 0} / ${t['Required Manpower'] || 0}</td>
+            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isShort ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${t['Manpower Status'] || 'ปกติ'}</span></td>
+          </tr>`;
+        }).join('');
+      }
+
+      const certs = DB.Training_log || [];
+      const alertCerts = certs.filter(c => String(c['Certificate Expiry Range']).includes('🔴') || String(c['Certificate Expiry Range']).includes('🟠') || String(c['Certificate Status']).includes('Expired'));
+      document.getElementById('kpi-cert-valid').textContent = (certs.length - alertCerts.length) + ' รายการ';
+      document.getElementById('kpi-cert-alert').textContent = `⚠️ หมดอายุ/ใกล้หมดอายุ (<2 เดือน): ${alertCerts.length} รายการ`;
+      document.getElementById('cert-alert-badge').textContent = alertCerts.length + ' รายการ';
+
+      const certTbody = document.getElementById('dashboard-cert-tbody');
+      if (alertCerts.length === 0) {
+        certTbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-emerald-600">✅ ไม่มีใบรับรองหมดอายุในขณะนี้</td></tr>';
+      } else {
+        certTbody.innerHTML = alertCerts.slice(0, 50).map(c => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-mono">${c['Employee ID'] || '-'}</td>
+            <td class="px-3 py-2 font-semibold">${c['Name-Surname'] || '-'}</td>
+            <td class="px-3 py-2">${c['Module'] || '-'}</td>
+            <td class="px-3 py-2">${c['Expiry Date'] || '-'}</td>
+            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">${c['Certificate Expiry Range'] || c['Certificate Status']}</span></td>
+          </tr>`).join('');
+      }
+
+      const effectiveDaily = (DB.Daily_Safety_Inspection_Log || []).filter(d => d['Is_Effective_Record'] === 'TRUE');
+      document.getElementById('kpi-daily-count').textContent = effectiveDaily.length + ' ครั้ง';
+      document.getElementById('kpi-vehicle-count').textContent = 'รถตรวจแล้ว ' + (DB.Vehicle_Inspection_Log || []).length + ' คัน';
+      document.getElementById('kpi-quiz-count').textContent = 'BBS/Quiz เข้าร่วม: ' + (DB.BBS_SafetyTalk_Log || []).length + ' รายการ';
+
+      const openCapa = (DB.App_CAPA || []).filter(c => c['CAPA_Status'] !== 'Closed');
+      document.getElementById('kpi-capa-open').textContent = openCapa.length + ' งาน';
+      document.getElementById('kpi-audit-count').textContent = 'สุ่มตรวจ จป. แล้ว: ' + (DB.App_Safety_Audit_Log || []).length + ' ครั้ง';
+    }
+
+    // ==================== PLAN FUNCTIONS ====================
+    function updatePolicyPreview() {
+      const rev = document.getElementById('pol-rev-input').value || 'Rev. 00';
+      const dt = document.getElementById('pol-date-input').value || '....................................';
+      document.getElementById('pol-rev-display').textContent = rev;
+      document.getElementById('pol-date-display').textContent = dt;
+      document.getElementById('pol-announce-display').textContent = dt;
+    }
+
+    async function savePolicyRevision() {
+      const rev = document.getElementById('pol-rev-input').value;
+      const dt = document.getElementById('pol-date-input').value;
+      await postToSheet('App_Policy_Docs', {
+        Policy_ID: 'POL-' + Date.now(),
+        Doc_Code: 'PST-SHE-POL-001',
+        Revision: rev,
+        Effective_Date: dt,
+        Status: 'Active',
+        Prepared_By: 'นาย ณัฐพล แก้วกันทา',
+        Approved_By: 'นาย พันทอง ทิศหล้า',
+        Ack_Employee_ID: '-',
+        Ack_Employee_Name: 'ประกาศใช้นโยบายฉบับใหม่',
+        Ack_Timestamp: new Date().toLocaleString('th-TH')
+      });
+      alert('✅ บันทึกการอัปเดตนโยบายเรียบร้อยแล้ว');
+      fetchAllData();
+    }
+
+    async function submitPolicyAck() {
+      const val = document.getElementById('pol-ack-emp-select').value;
+      if (!val) return alert('กรุณาเลือกชื่อพนักงานก่อนกดรับทราบครับ');
+      const [empId, empName] = val.split('|');
+      await postToSheet('App_Policy_Docs', {
+        Policy_ID: 'ACK-' + Date.now(),
+        Doc_Code: 'PST-SHE-POL-001',
+        Revision: document.getElementById('pol-rev-input').value || 'Rev. 00',
+        Effective_Date: document.getElementById('pol-date-input').value || '-',
+        Status: 'Acknowledged',
+        Prepared_By: 'นาย ณัฐพล แก้วกันทา',
+        Approved_By: 'นาย พันทอง ทิศหล้า',
+        Ack_Employee_ID: empId,
+        Ack_Employee_Name: empName,
+        Ack_Timestamp: new Date().toLocaleString('th-TH')
+      });
+      alert('✅ บันทึกการรับทราบนโยบายของ ' + empName + ' เรียบร้อยแล้ว');
+      fetchAllData();
+    }
+
+    function renderPolicyAckList() {
+      const acks = (DB.App_Policy_Docs || []).filter(r => r['Status'] === 'Acknowledged');
+      document.getElementById('pol-ack-counter').textContent = `รับทราบแล้ว: ${acks.length} คน`;
+      const container = document.getElementById('pol-ack-list');
+      if (acks.length === 0) {
+        container.innerHTML = '<span class="text-slate-400">ยังไม่มีรายการลงนามรับทราบในระบบ</span>';
+      } else {
+        container.innerHTML = acks.map(a => `<div class="py-1 border-b border-slate-100 flex justify-between"><span>✅ <strong>${a['Ack_Employee_Name']}</strong> (${a['Ack_Employee_ID']}) - ${a['Revision']}</span><span class="text-slate-400">${a['Ack_Timestamp']}</span></div>`).join('');
+      }
+    }
+
+    async function saveHiraRecord() {
+      const task = document.getElementById('hira-task').value.trim();
+      const hazard = document.getElementById('hira-hazard').value.trim();
+      if (!task || !hazard) return alert('กรุณากรอกกิจกรรมและลักษณะอันตรายให้ครบถ้วนครับ');
+
+      await postToSheet('App_JSA_HIRA', {
+        HIRA_ID: 'HIRA-' + Date.now().toString().slice(-6),
+        Work_Group: document.getElementById('hira-group').value,
+        Activity_Task: task,
+        Hazard_Description: hazard,
+        Potential_Impact: 'บาดเจ็บ / ทรัพย์สินเสียหาย',
+        Risk_Level_Before: document.getElementById('hira-before').value,
+        Control_Measures: document.getElementById('hira-control').value,
+        Required_PPE: document.getElementById('hira-ppe').value,
+        Risk_Level_After: document.getElementById('hira-after').value,
+        Legal_Ref: 'พ.ร.บ. ความปลอดภัยฯ พ.ศ. 2554',
+        Last_Updated: new Date().toLocaleDateString('th-TH')
+      });
+      document.getElementById('hira-task').value = '';
+      document.getElementById('hira-hazard').value = '';
+      alert('✅ บันทึกรายการประเมินความเสี่ยงเรียบร้อยแล้ว');
+      fetchAllData();
+    }
+
+    function renderHiraTable() {
+      const list = DB.App_JSA_HIRA || [];
+      const tbody = document.getElementById('hira-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีรายการ HIRA ในระบบ</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-mono">${r['HIRA_ID']}</td>
+          <td class="px-3 py-2 font-bold text-sky-700">${r['Work_Group']}</td>
+          <td class="px-3 py-2">${r['Activity_Task']}</td>
+          <td class="px-3 py-2 text-rose-700">${r['Hazard_Description']}</td>
+          <td class="px-3 py-2">${r['Control_Measures']} <br><span class="text-[11px] text-slate-500">PPE: ${r['Required_PPE']}</span></td>
+          <td class="px-3 py-2"><span class="text-rose-600 font-semibold">${r['Risk_Level_Before']}</span> ➔ <span class="text-emerald-600 font-semibold">${r['Risk_Level_After']}</span></td>
+        </tr>`).join('');
+    }
+
+    function renderTrainingTable() {
+      const q = (document.getElementById('training-search').value || '').toLowerCase();
+      const list = (DB.Training_log || []).filter(r =>
+        String(r['Name-Surname']).toLowerCase().includes(q) ||
+        String(r['Employee ID']).toLowerCase().includes(q) ||
+        String(r['Module']).toLowerCase().includes(q) ||
+        String(r['Course']).toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('training-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">ไม่พบข้อมูลใบรับรองที่ค้นหา</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.slice(0, 100).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-mono">${r['Employee ID'] || '-'}</td>
+          <td class="px-3 py-2 font-semibold">${r['Name-Surname'] || '-'}</td>
+          <td class="px-3 py-2 font-bold text-sky-700">${r['Module'] || '-'}</td>
+          <td class="px-3 py-2">${r['Course'] || '-'}</td>
+          <td class="px-3 py-2">${r['Expiry Date'] || '-'}</td>
+          <td class="px-3 py-2">${r['Certificate Expiry Range'] || '-'}</td>
+          <td class="px-3 py-2">${r['Certificate Status'] || '-'}</td>
+        </tr>`).join('');
+    }
+
+    async function postToSheet(sheetName, record) {
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'append', sheetName, record })
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  </script>
+</body>
+</html>
