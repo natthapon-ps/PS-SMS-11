@@ -18,6 +18,10 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
     body {
       font-family: 'Prompt', 'Sarabun', sans-serif;
       background: radial-gradient(circle at top right, #e0f2fe 0%, #f1f5f9 45%, #eef2ff 100%);
@@ -88,11 +92,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row antialiased">
-
-  <!-- ==================== หน้าต่างรายงานฉบับทางการรายโมดูลพร้อมรูปภาพ (Official Module Report Modal) ==================== -->
-  <div id="moduleOfficialReportModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
-    <div class="max-w-4xl mx-auto space-y-3">
+<body class="min-h-screen flex flex-col lg:flex-row antialiased">
+  <!-- ==================== หน้าต่างรายงานทางการรายโมดูล (A4 Official Module Report Modal) ==================== -->
+  <div id="moduleOfficialReportModal" onclick="closeModuleOfficialReport()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div onclick="event.stopPropagation()" class="max-w-4xl mx-auto space-y-3 my-2">
       <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-xl no-print">
         <span id="moduleReportModalTitle" class="text-xs sm:text-sm font-bold">รายงานฉบับทางการขนาด A4 พร้อมภาพถ่ายหลักฐาน</span>
         <div class="flex items-center gap-2">
@@ -107,6 +110,46 @@
       </div>
       <div id="moduleOfficialReportPrintArea" class="font-doc bg-white shadow-2xl border border-slate-300 p-6 sm:p-10 mx-auto text-slate-900 text-xs sm:text-sm space-y-4" style="max-width: 210mm; min-height: 297mm;">
         <!-- เนื้อหารายงานทางการ + ตาราง + รูปภาพประกอบ สร้างอัตโนมัติด้วย JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== หน้าต่างรายละเอียดทีม (Team Leader + สมาชิก + รูปถ่ายพนักงาน) ==================== -->
+  <div id="teamDetailModal" onclick="closeTeamDetailModal()" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-950 text-white flex items-center justify-between">
+        <div>
+          <span id="tdModalBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950">TEAM DETAIL</span>
+          <h3 id="tdModalTitle" class="font-bold text-base mt-1">รายละเอียดทีมปฏิบัติการ</h3>
+          <p id="tdModalSub" class="text-xs text-sky-200">พื้นที่ปฏิบัติงาน / Zone / สถานะกำลังพล</p>
+        </div>
+        <button onclick="closeTeamDetailModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="tdModalBody" class="p-5 max-h-[75vh] overflow-y-auto space-y-4 text-xs">
+        <!-- เติมรายละเอียด Team Leader และสมาชิกในทีมพร้อมรูปถ่ายด้วย JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== หน้าต่างประวัติการอบรมรายบุคคล + รูปถ่ายพนักงาน ==================== -->
+  <div id="empTrainingHistoryModal" onclick="closeEmpHistoryModal()" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+      <div class="px-5 py-4 bg-gradient-to-r from-rose-950 via-slate-900 to-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img id="ehModalPhoto" src="" onerror="this.src='https://placehold.co/120x120/1e293b/f8fafc?text=EMP'" class="w-12 h-12 rounded-full object-cover border-2 border-amber-400 bg-slate-800 shrink-0" />
+          <div>
+            <h3 id="ehModalName" class="font-bold text-base">ชื่อ-สกุล พนักงาน</h3>
+            <p id="ehModalMeta" class="text-xs text-slate-300">รหัสพนักงาน | ตำแหน่ง | ทีมงาน</p>
+          </div>
+        </div>
+        <button onclick="closeEmpHistoryModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="ehModalBody" class="p-5 max-h-[75vh] overflow-y-auto space-y-3 text-xs">
+        <!-- เติมประวัติการอบรมทั้งหมดของพนักงานคนนี้ด้วย JS -->
       </div>
     </div>
   </div>
@@ -129,22 +172,22 @@
     </div>
   </div>
 
-  <!-- ==================== เมนูด้านข้าง (Sidebar สำหรับคอมพิวเตอร์ / Drawer สำหรับมือถือ) ==================== -->
-  <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden md:hidden"></div>
+  <!-- ==================== เมนูด้านข้าง (Sidebar ตรึงอยู่กับที่บนคอมพิวเตอร์ / Drawer สำหรับมือถือ) ==================== -->
+  <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
 
-  <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-slate-900 text-slate-100 flex flex-col transition-transform -translate-x-full md:translate-x-0 shrink-0">
+  <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 xl:w-72 bg-slate-900 text-slate-100 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0 shadow-2xl">
     <!-- โลโก้และชื่อระบบ -->
-    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+    <div class="p-4 xl:p-5 border-b border-slate-800 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg shrink-0">
           PS
         </div>
-        <div>
-          <h1 class="font-bold text-base tracking-tight text-white">PS-SMS <span class="text-xs font-normal text-amber-400">PDCA</span></h1>
-          <p class="text-[11px] text-slate-400 leading-tight">POONSUB TELECOM SALES & SERVICES CO., LTD.</p>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base tracking-tight text-white truncate">PS-SMS <span class="text-xs font-normal text-amber-400">PDCA</span></h1>
+          <p class="text-[11px] text-slate-400 leading-tight truncate">POONSUB TELECOM SALES & SERVICES CO., LTD.</p>
         </div>
       </div>
-      <button onclick="toggleSidebar(false)" class="md:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800">
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
     </div>
@@ -267,72 +310,130 @@
     </div>
   </aside>
 
-  <!-- ==================== พื้นที่เนื้อหาหลัก (Main Content) ==================== -->
-  <div class="flex-1 flex flex-col min-w-0">
+  <!-- ==================== พื้นที่เนื้อหาหลัก (Main Content เว้นระยะด้านซ้ายรับกับ Fixed Sidebar) ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 w-full lg:pl-64 xl:pl-72">
     
-    <!-- แถบด้านบน (Top Header + Global Filters) -->
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
+    <!-- แถบด้านบน (Top Header + Cascading Multi-Select Global Filters) -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-5 py-3">
       <div class="max-w-7xl mx-auto flex flex-col gap-3">
-        <!-- แถวที่ 1: ปุ่มเปิดเมนูมือถือ + ชื่อหน้าปัจจุบัน + ปุ่มซิงก์ -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+        <!-- แถวที่ 1: ปุ่มเปิดเมนูมือถือ/แท็บเล็ต/หน้าต่างย่อ + ชื่อหน้าปัจจุบัน + ปุ่มซิงก์ -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
               <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
-            <div>
-              <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900">Dashboard ภาพรวมผู้บริหาร & จป.</h2>
-              <p class="text-xs text-slate-500 hidden sm:block">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด | เป้าหมาย Zero Accident</p>
+            <div class="min-w-0">
+              <h2 id="pageTitle" class="text-sm sm:text-base lg:text-lg font-bold text-slate-900 truncate">Dashboard ภาพรวมผู้บริหาร & จป.</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 truncate">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด | เป้าหมาย Zero Accident</p>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <span id="syncTimeText" class="text-[11px] text-slate-500 hidden lg:inline">ข้อมูลชุดตั้งต้น (Demo)</span>
-            <button onclick="syncFromGoogleSheets()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm">
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> โหมดตั้งต้น (Demo)
+            </span>
+            <span id="syncTimeText" class="text-[11px] text-slate-500 hidden xl:inline">พร้อมซิงก์</span>
+            <button onclick="syncFromGoogleSheets(true)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               <span>ซิงก์ข้อมูล</span>
             </button>
           </div>
         </div>
 
-        <!-- แถวที่ 2: แถบตัวกรองกลางอิสระ (Global Filter Bar) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 border-t border-slate-100">
-          <select id="filterYear" onchange="applyGlobalFilters()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium">
-            <option value="2026">ปี: 2026</option>
-            <option value="2025">ปี: 2025</option>
-          </select>
-          <select id="filterMonth" onchange="applyGlobalFilters()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium">
-            <option value="ALL">เดือน: ทั้งหมด</option>
-            <option value="01">มกราคม</option>
-            <option value="02">กุมภาพันธ์</option>
-            <option value="03">มีนาคม</option>
-            <option value="04">เมษายน</option>
-            <option value="05">พฤษภาคม</option>
-            <option value="06">มิถุนายน</option>
-            <option value="07">กรกฎาคม</option>
-            <option value="08">สิงหาคม</option>
-            <option value="09">กันยายน</option>
-            <option value="10">ตุลาคม</option>
-            <option value="11">พฤศจิกายน</option>
-            <option value="12" selected>ธันวาคม</option>
-          </select>
-          <select id="filterLocation" onchange="applyGlobalFilters()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium">
-            <option value="ALL">จังหวัด/พื้นที่: ทั้งหมด</option>
-          </select>
-          <select id="filterZone" onchange="applyGlobalFilters()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium">
-            <option value="ALL">Zone: ทั้งหมด</option>
-          </select>
-          <select id="filterTeamType" onchange="applyGlobalFilters()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium">
-            <option value="ALL">ประเภททีม (6 กลุ่ม): ทั้งหมด</option>
-            <option value="NOD">CM / NOD</option>
-            <option value="OFC">OFC</option>
-            <option value="B2B">B2B</option>
-            <option value="PM">PM</option>
-            <option value="RIGGER">Rigger</option>
-            <option value="SPECIAL">Special Project</option>
-          </select>
-          <select id="filterTeamCode" onchange="applyGlobalFilters()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium">
-            <option value="ALL">รหัสทีม: ทั้งหมด</option>
-          </select>
+        <!-- แถวที่ 2: แถบตัวกรองกลางหลายตัวเลือกแบบต่อเนื่อง (Cascading Multi-Select Global Filter Bar) -->
+        <div id="globalFilterBar" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 pt-2 border-t border-slate-100">
+          <!-- 1. ปี (Multi-Select) -->
+          <div class="relative multi-filter-box" data-filter-key="year">
+            <button type="button" onclick="toggleMultiFilterDropdown('year', event)" class="w-full flex items-center justify-between gap-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium transition">
+              <span id="msLabel-year" class="truncate">ปี: ทั้งหมด</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="msDropdown-year" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute left-0 mt-1.5 w-52 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between pb-1 border-b border-slate-100 text-[11px]">
+                <span class="font-bold text-slate-600">เลือกปี (หลายตัวเลือก)</span>
+                <button type="button" onclick="clearSingleMultiFilter('year')" class="text-blue-600 hover:underline font-semibold">ทั้งหมด</button>
+              </div>
+              <div id="msOptions-year" class="max-h-48 overflow-y-auto space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- 2. เดือน (Multi-Select) -->
+          <div class="relative multi-filter-box" data-filter-key="month">
+            <button type="button" onclick="toggleMultiFilterDropdown('month', event)" class="w-full flex items-center justify-between gap-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium transition">
+              <span id="msLabel-month" class="truncate">เดือน: ทั้งหมด</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="msDropdown-month" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute left-0 mt-1.5 w-56 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between pb-1 border-b border-slate-100 text-[11px]">
+                <span class="font-bold text-slate-600">เลือกเดือน (หลายตัวเลือก)</span>
+                <button type="button" onclick="clearSingleMultiFilter('month')" class="text-blue-600 hover:underline font-semibold">ทั้งหมด</button>
+              </div>
+              <div id="msOptions-month" class="max-h-56 overflow-y-auto space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- 3. จังหวัด/พื้นที่ (Cascading Multi-Select) -->
+          <div class="relative multi-filter-box" data-filter-key="location">
+            <button type="button" onclick="toggleMultiFilterDropdown('location', event)" class="w-full flex items-center justify-between gap-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium transition">
+              <span id="msLabel-location" class="truncate">จังหวัด/พื้นที่: ทั้งหมด</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="msDropdown-location" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute left-0 mt-1.5 w-56 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between pb-1 border-b border-slate-100 text-[11px]">
+                <span class="font-bold text-slate-600">เลือกพื้นที่ (ต่อเนื่อง)</span>
+                <button type="button" onclick="clearSingleMultiFilter('location')" class="text-blue-600 hover:underline font-semibold">ทั้งหมด</button>
+              </div>
+              <input type="text" oninput="filterDropdownSearch('location', this.value)" placeholder="ค้นหาพื้นที่..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-[11px]" />
+              <div id="msOptions-location" class="max-h-52 overflow-y-auto space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- 4. Zone (Cascading Multi-Select) -->
+          <div class="relative multi-filter-box" data-filter-key="zone">
+            <button type="button" onclick="toggleMultiFilterDropdown('zone', event)" class="w-full flex items-center justify-between gap-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium transition">
+              <span id="msLabel-zone" class="truncate">Zone: ทั้งหมด</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="msDropdown-zone" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute right-0 sm:left-0 mt-1.5 w-56 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between pb-1 border-b border-slate-100 text-[11px]">
+                <span class="font-bold text-slate-600">เลือก Zone (ต่อเนื่อง)</span>
+                <button type="button" onclick="clearSingleMultiFilter('zone')" class="text-blue-600 hover:underline font-semibold">ทั้งหมด</button>
+              </div>
+              <input type="text" oninput="filterDropdownSearch('zone', this.value)" placeholder="ค้นหา Zone..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-[11px]" />
+              <div id="msOptions-zone" class="max-h-52 overflow-y-auto space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- 5. ประเภททีม 6 กลุ่ม (Cascading Multi-Select) -->
+          <div class="relative multi-filter-box" data-filter-key="teamType">
+            <button type="button" onclick="toggleMultiFilterDropdown('teamType', event)" class="w-full flex items-center justify-between gap-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium transition">
+              <span id="msLabel-teamType" class="truncate">ประเภททีม: ทั้งหมด</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="msDropdown-teamType" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute left-0 mt-1.5 w-60 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between pb-1 border-b border-slate-100 text-[11px]">
+                <span class="font-bold text-slate-600">เลือกกลุ่มงาน (ต่อเนื่อง)</span>
+                <button type="button" onclick="clearSingleMultiFilter('teamType')" class="text-blue-600 hover:underline font-semibold">ทั้งหมด</button>
+              </div>
+              <div id="msOptions-teamType" class="max-h-52 overflow-y-auto space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- 6. รหัสทีม (Cascading Multi-Select) -->
+          <div class="relative multi-filter-box" data-filter-key="teamCode">
+            <button type="button" onclick="toggleMultiFilterDropdown('teamCode', event)" class="w-full flex items-center justify-between gap-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium transition">
+              <span id="msLabel-teamCode" class="truncate">รหัสทีม: ทั้งหมด</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="msDropdown-teamCode" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute right-0 mt-1.5 w-64 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between pb-1 border-b border-slate-100 text-[11px]">
+                <span class="font-bold text-slate-600">เลือกรหัสทีม (ต่อเนื่อง)</span>
+                <button type="button" onclick="clearSingleMultiFilter('teamCode')" class="text-blue-600 hover:underline font-semibold">ทั้งหมด</button>
+              </div>
+              <input type="text" oninput="filterDropdownSearch('teamCode', this.value)" placeholder="ค้นหารหัสทีม..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-[11px]" />
+              <div id="msOptions-teamCode" class="max-h-56 overflow-y-auto space-y-1"></div>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -406,7 +507,7 @@
           </div>
 
           <!-- KPI 3 -->
-          <div onclick="switchPage('training')" class="cursor-pointer card-3d rounded-2xl p-5 border-l-4 border-l-rose-500 flex flex-col justify-between">
+          <div onclick="scrollToCertAlertTable()" class="cursor-pointer card-3d rounded-2xl p-5 border-l-4 border-l-rose-500 flex flex-col justify-between">
             <div class="flex items-start justify-between">
               <div>
                 <p class="text-xs font-semibold text-slate-500">ใบเซอร์หมดอายุ / ใกล้หมด (30 วัน)</p>
@@ -417,78 +518,30 @@
               </div>
             </div>
             <p id="kpiCertSub" class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
-              คลิกเพื่อตรวจสอบรายชื่อและคัดกรองคนย้ายทีม
-            </p>
-          </div>
-
-          <!-- KPI 4 -->
-          <div onclick="switchPage('vehicle')" class="cursor-pointer card-3d rounded-2xl p-5 border-l-4 border-l-blue-500 flex flex-col justify-between">
-            <div class="flex items-start justify-between">
-              <div>
-                <p class="text-xs font-semibold text-slate-500">ความพร้อมยานพาหนะ (3 โหมด)</p>
-                <h4 id="kpiVehicleReady" class="text-2xl font-extrabold text-blue-600 mt-1">96.0%</h4>
-              </div>
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
-                <i data-lucide="truck" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <p id="kpiVehicleSub" class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
-              รวม Monthly, Onsite Random และ Online Random
-            </p>
-          </div>
-
-          <!-- KPI 5 -->
-          <div onclick="switchPage('equipment')" class="cursor-pointer card-3d rounded-2xl p-5 border-l-4 border-l-orange-500 flex flex-col justify-between">
-            <div class="flex items-start justify-between">
-              <div>
-                <p class="text-xs font-semibold text-slate-500">PPE / ยา / ถังดับเพลิง ชำรุดหรือขาด</p>
-                <h4 id="kpiPpeDefects" class="text-2xl font-extrabold text-orange-600 mt-1">2 ทีม</h4>
-              </div>
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20">
-                <i data-lucide="hard-hat" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
-              ดึงข้อมูล Read-Only จาก Monthly Safety Check (001–032)
-            </p>
-          </div>
-
-          <!-- KPI 6 -->
-          <div onclick="switchPage('capa')" class="cursor-pointer card-3d rounded-2xl p-5 border-l-4 border-l-purple-500 flex flex-col justify-between">
-            <div class="flex items-start justify-between">
-              <div>
-                <p class="text-xs font-semibold text-slate-500">CAPA & งานมอบหมายทีมค้างดำเนินการ</p>
-                <h4 id="kpiCapaOpen" class="text-2xl font-extrabold text-purple-600 mt-1">0 รายการ</h4>
-              </div>
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-purple-500/20">
-                <i data-lucide="wrench" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
-              คลิกเพื่อติดตามปิดงานแก้ไขและหลักฐานภาพถ่าย
+              คลิกเพื่อเลื่อนดูตารางแจ้งเตือนใบเซอร์หมดอายุ ↓
             </p>
           </div>
         </div>
 
-        <!-- กราฟวิเคราะห์ความพร้อมรายกลุ่มงาน 6 ส่วน + Risk Overview -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 card-3d rounded-2xl overflow-hidden">
+        <!-- ตารางกราฟวิเคราะห์ความพร้อมรายกลุ่มงาน 6 ส่วน + Risk Overview -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div class="xl:col-span-8 card-3d rounded-2xl overflow-hidden flex flex-col justify-between">
             <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70">
               <div>
                 <h3 class="font-bold text-sm text-slate-900">วิเคราะห์ความพร้อมแยกตามกลุ่มงานปฏิบัติการหลัก 6 ส่วน</h3>
                 <p class="text-xs text-slate-500">คลิกที่แถวเพื่อกรองดูข้อมูลเฉพาะกลุ่มงานนั้นทันที</p>
               </div>
-              <button onclick="resetGlobalFilters()" class="text-xs font-semibold text-blue-600 hover:underline">ล้างตัวกรองทั้งหมด</button>
+              <button onclick="resetGlobalFilters()" class="text-xs font-semibold text-blue-600 hover:underline shrink-0">ล้างตัวกรองทั้งหมด</button>
             </div>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto flex-1">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="bg-slate-100/80 text-slate-600 border-b border-slate-200">
                     <th class="py-3 px-4 font-semibold">กลุ่มงานหลัก</th>
-                    <th class="py-3 px-4 font-semibold text-center">จำนวนทีม</th>
-                    <th class="py-3 px-4 font-semibold text-center">กำลังคนรวม</th>
-                    <th class="py-3 px-4 font-semibold">กราฟความพร้อม</th>
-                    <th class="py-3 px-4 font-semibold text-center">สถานะ</th>
+                    <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">จำนวนทีม</th>
+                    <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">กำลังคนรวม</th>
+                    <th class="py-3 px-4 font-semibold whitespace-nowrap">กราฟความพร้อม</th>
+                    <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">สถานะ</th>
                   </tr>
                 </thead>
                 <tbody id="dashboardGroupTable" class="divide-y divide-slate-100">
@@ -499,23 +552,78 @@
           </div>
 
           <!-- สรุประดับความเสี่ยง Risk Matrix Mini Card -->
-          <div class="card-3d rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="xl:col-span-4 card-3d rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div>
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <h3 class="font-bold text-sm text-slate-900">สรุประดับความเสี่ยงหน้างาน (RA)</h3>
-                <button onclick="switchPage('jsa')" class="text-xs font-semibold text-sky-600 hover:underline">ดูตาราง Risk Matrix →</button>
+                <button onclick="switchPage('jsa')" class="text-xs font-semibold text-sky-600 hover:underline shrink-0">ดู Risk Matrix →</button>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">ประเมินจากทะเบียน HIRA / JSA ทั้ง 6 กลุ่มงาน</p>
+              <p class="text-xs text-slate-500 mt-1">ประเมินจากทะเบียน HIRA / JSA ทั้ง 6 กลุ่มงาน</p>
             </div>
-            <div id="dashboardRiskSummary" class="space-y-2.5 text-xs">
+            <div id="dashboardRiskSummary" class="space-y-3 text-xs">
               <!-- เติมด้วย JS -->
             </div>
-            <div class="p-3 rounded-xl bg-slate-900 text-white text-[11px] flex items-center justify-between">
-            <span>เป้าหมาย Zero Accident</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold">LTI = 0 ราย</span>
+            <div class="space-y-2 pt-1">
+              <div onclick="switchPage('capa')" class="cursor-pointer p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 flex items-center justify-between text-xs transition">
+                <span class="font-semibold text-indigo-950">งาน CAPA &amp; งานมอบหมายทีมค้างส่ง</span>
+                <span id="kpiCapaOpen" class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-bold">1 รายการ</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900 text-white text-xs flex items-center justify-between shadow-sm">
+                <span class="font-medium">เป้าหมาย Zero Accident</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-bold">LTI = 0 ราย</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+
+        <!-- ตารางรายชื่อทีมปฏิบัติการทั้งหมด + ตารางผู้ที่ใบเซอร์ใกล้หมด/หมดอายุ -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div class="card-3d rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm text-slate-900">รายชื่อทีมปฏิบัติการ (คลิกดูหัวหน้าทีม &amp; สมาชิก)</h3>
+                <p class="text-[11px] text-slate-500">คลิกที่ทีมเพื่อดูรูปถ่ายพนักงานและประวัติการอบรม</p>
+              </div>
+              <span id="dashTeamListCount" class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold shrink-0">0 ทีม</span>
+            </div>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 border-b">
+                    <th class="py-2.5 px-4 whitespace-nowrap">รหัสทีม / กลุ่มงาน</th>
+                    <th class="py-2.5 px-4 whitespace-nowrap">พื้นที่ / Zone</th>
+                    <th class="py-2.5 px-4 text-center whitespace-nowrap">กำลังพล</th>
+                    <th class="py-2.5 px-4 text-center whitespace-nowrap">สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardTeamListBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="certAlertCardContainer" class="card-3d rounded-2xl overflow-hidden transition-all duration-300">
+            <div class="px-5 py-3.5 border-b border-slate-100 bg-rose-50/70 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm text-slate-900">แจ้งเตือนใบเซอร์หมดอายุ / ใกล้หมดอายุ</h3>
+                <p class="text-[11px] text-slate-500">คัดกรองใบใหม่ทดแทนแล้วอัตโนมัติ (คลิกดูประวัติรายบุคคล)</p>
+              </div>
+              <span id="dashCertAlertCount" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold shrink-0">0 รายการ</span>
+            </div>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 border-b">
+                    <th class="py-2.5 px-4 whitespace-nowrap">พนักงาน / ทีม</th>
+                    <th class="py-2.5 px-4 whitespace-nowrap">หลักสูตร</th>
+                    <th class="py-2.5 px-4 whitespace-nowrap">วันหมดอายุ</th>
+                    <th class="py-2.5 px-4 text-center whitespace-nowrap">สถานะ / จำนวนวัน</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardCertAlertBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
     </section>
 
     <!-- ==================== VIEW P1: SHE POLICY & กฎพิทักษ์ชีวิต 10 ข้อ ==================== -->
@@ -628,56 +736,52 @@
           </div>
         </div>
 
-        <!-- ประกาศ ณ วันที่ และตารางลงนามตรงตามต้นฉบับ PDF -->
-        <div class="pt-2 space-y-2 text-[12px]">
-          <p contenteditable="false" class="text-center font-bold">ประกาศ ณ วันที่ <span id="docAnnounceDateDisplay">01 มกราคม 2569</span></p>
-          <table class="w-full border-collapse border border-slate-900 text-center">
-            <tr>
-              <th class="border border-slate-900 py-1.5 px-3 bg-slate-100 w-1/2">ผู้จัดทำและทบทวน (Prepared By)</th>
-              <th class="border border-slate-900 py-1.5 px-3 bg-slate-100 w-1/2">ผู้อนุมัติ (Approved By)</th>
-            </tr>
-            <tr>
-              <td contenteditable="false" class="border border-slate-900 py-4 px-3 space-y-1">
-                <p class="pt-4">ลงชื่อ .......................................................</p>
-                <p class="font-bold">(นาย ณัฐพล แก้วกันทา)</p>
-                <p>เจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค</p>
-                <p class="pt-1">วันที่ ............ / ............ / ................</p>
-              </td>
-              <td contenteditable="false" class="border border-slate-900 py-4 px-3 space-y-1">
-                <p class="pt-4">ลงชื่อ .......................................................</p>
-                <p class="font-bold">(นาย พันทอง ทิศหล้า)</p>
-                <p>กรรมการผู้จัดการ / ผู้บริหารสูงสุด</p>
-                <p class="pt-1">วันที่ ............ / ............ / ................</p>
-              </td>
-            </tr>
-          </table>
-        </div>
+        <!-- ส่วนลงนามอนุมัติ 2 ฝ่าย -->
+        <table class="w-full border-collapse border border-slate-900 text-center text-[11.5px] mt-4">
+          <tr>
+            <th class="border border-slate-900 py-1.5 px-3 bg-slate-100 w-1/2">ผู้จัดทำและทบทวนนโยบาย</th>
+            <th class="border border-slate-900 py-1.5 px-3 bg-slate-100 w-1/2">ผู้อนุมัติและประกาศใช้</th>
+          </tr>
+          <tr>
+            <td contenteditable="false" class="border border-slate-900 py-3 px-3 space-y-0.5">
+              <p class="pt-3">ลงชื่อ .......................................................</p>
+              <p class="font-bold">(นาย ณัฐพล แก้วกันทา)</p>
+              <p>เจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค</p>
+              <p class="pt-1">วันที่ ............ / ............ / ................</p>
+            </td>
+            <td contenteditable="false" class="border border-slate-900 py-3 px-3 space-y-0.5">
+              <p class="pt-3">ลงชื่อ .......................................................</p>
+              <p class="font-bold">(นาย พันทอง ทิศหล้า)</p>
+              <p>กรรมการผู้จัดการ / ผู้บริหารสูงสุด</p>
+              <p class="pt-1">วันที่ ............ / ............ / ................</p>
+            </td>
+          </tr>
+        </table>
       </div>
     </section>
 
-    <!-- ==================== VIEW P2: RISK MATRIX + RA / JSA ==================== -->
+    <!-- ==================== VIEW P2: RISK MATRIX 5x5 & ทะเบียน RA / JSA ==================== -->
     <section id="view-jsa" class="page-view hidden space-y-6">
-      <!-- ส่วนที่ 1: ตาราง Risk Matrix 5x5 แบบ Interactive -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-6 card-3d rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- ส่วนที่ 1: ตารางประเมินระดับความเสี่ยง Risk Matrix (5x5) -->
+        <div class="xl:col-span-6 card-3d rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm text-slate-900">ตารางประเมินความเสี่ยง (5x5 Risk Matrix)</h3>
-              <p class="text-xs text-slate-500">คลิกที่ช่องคะแนนเพื่อคำนวณระดับความเสี่ยงลงในแบบฟอร์ม RA/JSA</p>
+              <h3 class="font-bold text-sm text-slate-900">ตารางประเมินระดับความเสี่ยง (Risk Matrix 5×5)</h3>
+              <p class="text-xs text-slate-500">คลิกที่ช่องคะแนนเพื่อเลือกโอกาสเกิด (L) × ความรุนแรง (S)</p>
             </div>
             <span id="selectedRiskBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white shadow">คะแนน: 20 (สูงมาก)</span>
           </div>
-
           <div class="overflow-x-auto">
             <table class="w-full text-center border-collapse text-[11px] font-bold">
               <thead>
-                <tr>
-                  <th class="p-2 bg-slate-800 text-white border border-slate-700">โอกาส (L) \ รุนแรง (S)</th>
-                  <th class="p-2 bg-slate-100 border border-slate-300">1<br/><span class="font-normal text-[10px]">เล็กน้อย</span></th>
-                  <th class="p-2 bg-slate-100 border border-slate-300">2<br/><span class="font-normal text-[10px]">ปานกลาง</span></th>
-                  <th class="p-2 bg-slate-100 border border-slate-300">3<br/><span class="font-normal text-[10px]">รุนแรง</span></th>
-                  <th class="p-2 bg-slate-100 border border-slate-300">4<br/><span class="font-normal text-[10px]">รุนแรงมาก</span></th>
-                  <th class="p-2 bg-slate-100 border border-slate-300">5<br/><span class="font-normal text-[10px]">วิกฤต/เสียชีวิต</span></th>
+                <tr class="bg-slate-800 text-white">
+                  <th class="p-2 border border-slate-700 text-left">โอกาสเกิด (L) \ รุนแรง (S)</th>
+                  <th class="p-2 border border-slate-700">1<br/><span class="font-normal text-[10px]">เล็กน้อย</span></th>
+                  <th class="p-2 border border-slate-700">2<br/><span class="font-normal text-[10px]">ปานกลาง</span></th>
+                  <th class="p-2 border border-slate-700">3<br/><span class="font-normal text-[10px]">สูง</span></th>
+                  <th class="p-2 border border-slate-700">4<br/><span class="font-normal text-[10px]">รุนแรงมาก</span></th>
+                  <th class="p-2 border border-slate-700">5<br/><span class="font-normal text-[10px]">วิกฤต/ตาย</span></th>
                 </tr>
               </thead>
               <tbody id="riskMatrixGridBody">
@@ -694,7 +798,7 @@
         </div>
 
         <!-- ส่วนที่ 2: ฟอร์มบันทึก / แก้ไข RA (ชี้บ่งอันตราย) & JSA -->
-        <div class="lg:col-span-6 card-3d rounded-2xl p-5 space-y-3">
+        <div class="xl:col-span-6 card-3d rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 id="jsaFormTitle" class="font-bold text-sm text-slate-900">บันทึก / แก้ไขการชี้บ่งอันตราย (RA) และ JSA</h3>
             <button type="button" onclick="resetJsaForm()" class="text-xs text-slate-500 hover:text-slate-800 underline">ล้างฟอร์ม</button>
@@ -1586,9 +1690,33 @@
 
   <script>
     // ==================== สถานะและข้อมูลกลางของแอป (App State) ====================
+    function loadSavedFilters_() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ps_sms_saved_filters') || 'null');
+        if (saved && typeof saved === 'object') {
+          return {
+            year: Array.isArray(saved.year) ? saved.year : [],
+            month: Array.isArray(saved.month) ? saved.month : [],
+            location: Array.isArray(saved.location) ? saved.location : [],
+            zone: Array.isArray(saved.zone) ? saved.zone : [],
+            teamType: Array.isArray(saved.teamType) ? saved.teamType : [],
+            teamCode: Array.isArray(saved.teamCode) ? saved.teamCode : []
+          };
+        }
+      } catch (e) {}
+      return { year: [], month: [], location: [], zone: [], teamType: [], teamCode: [] };
+    }
+
+    function saveFiltersToStorage_() {
+      try {
+        localStorage.setItem('ps_sms_saved_filters', JSON.stringify(APP_STATE.filters));
+      } catch (e) {}
+    }
+
     const APP_STATE = {
       apiUrl: localStorage.getItem('ps_sms_api_url') || '',
       isConnected: false,
+      filters: loadSavedFilters_(),
       rawData: {
         Team_Master: [
           { Work_Location: 'CMI', Zone: 'CMI1/LPN', Team_Type: 'B2B', Team: 'PS-CMI-B2B-001', Current_Manpower: 1, Required_Manpower: 1, Manpower_Status: 'Normal' },
@@ -1723,10 +1851,15 @@
         const json = await res.json();
         if (json && json.ok && json.data) {
           Object.keys(json.data).forEach(k => {
-            if (Array.isArray(json.data[k]) && json.data[k].length > 0) {
+            if (Array.isArray(json.data[k])) {
               APP_STATE.rawData[k] = json.data[k];
             }
           });
+          // บันทึกแคชลงเครื่องเพื่อให้เปิดครั้งถัดไปโหลดเร็วทันที
+          try {
+            localStorage.setItem('ps_sms_cached_data', JSON.stringify(APP_STATE.rawData));
+          } catch (e) {}
+
           APP_STATE.isConnected = true;
           updateConnectionUI();
           populateFilterOptions();
@@ -1740,6 +1873,24 @@
       }
     }
 
+    // ตัวช่วยอ่านค่าคอลัมน์จาก Google Sheets รองรับทั้งแบบมีช่องว่าง ('Work Location') และขีดล่าง ('Work_Location')
+    function getCol(row, ...keys) {
+      if (!row) return '';
+      for (const k of keys) {
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
+          return row[k];
+        }
+      }
+      return '';
+    }
+
+    function formatDateDisplay(val) {
+      if (!val) return '-';
+      const s = String(val).trim();
+      if (s.includes('T') && s.length >= 10) return s.slice(0, 10);
+      return s;
+    }
+
     async function postRecordToSheet(tableName, recordObj) {
       return await mutateSheetRecord('create', tableName, recordObj);
     }
@@ -1751,17 +1902,31 @@
       if (document.getElementById('dailyDateInput')) document.getElementById('dailyDateInput').value = todayStr;
       if (document.getElementById('taskDueDateInput')) document.getElementById('taskDueDateInput').value = todayStr;
 
+      // ปิดเมนูตัวกรองเมื่อคลิกพื้นที่ว่าง
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.ms-dropdown').forEach(d => d.classList.add('hidden'));
+      });
+
+      // โหลดข้อมูลจากแคชขึ้นมาแสดงทันทีก่อนซิงก์เบื้องหลัง (ทำให้แอปเปิดเร็วมาก)
+      const cachedRaw = localStorage.getItem('ps_sms_cached_data');
+      if (cachedRaw) {
+        try {
+          const parsed = JSON.parse(cachedRaw);
+          Object.assign(APP_STATE.rawData, parsed);
+        } catch (e) {}
+      }
+
       renderRiskMatrixGrid();
+      populateFilterOptions();
+      renderDashboard();
+      renderJsaTable();
+      renderTrainingModule();
+      initDoModules();
+      initCheckActModules();
+
       if (APP_STATE.apiUrl) {
         document.getElementById('apiUrlInput').value = APP_STATE.apiUrl;
         syncFromGoogleSheets();
-      } else {
-        populateFilterOptions();
-        renderDashboard();
-        renderJsaTable();
-        renderTrainingModule();
-        initDoModules();
-        initCheckActModules();
       }
     };
 
@@ -1927,11 +2092,13 @@
       const syncText = document.getElementById('syncTimeText');
 
       if (APP_STATE.isConnected) {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> เชื่อมต่อ Google Sheets สำเร็จ';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> เชื่อมต่อ Google Sheets สำเร็จ';
+        }
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
         if (banner) banner.classList.add('hidden');
-        syncText.textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
+        if (syncText) syncText.textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
       }
     }
 
@@ -2138,19 +2305,18 @@
       const hazard = document.getElementById('jsaHazardInput').value.trim();
       const control = document.getElementById('jsaControlInput').value.trim();
       if (!activity || !hazard || !control) {
-        showToast('กรุณากรอกขั้นตอนงาน อันตราย และมาตรการควบคุมให้ครบครับ');
+        showToast('กรุณากรอกขั้นตอนการทำงาน อันตราย และมาตรการควบคุมให้ครบถ้วนครับ');
         return;
       }
 
       const editId = document.getElementById('jsaEditIdInput').value;
-      const l = Number(document.getElementById('jsaLikelihoodInput').value || 4);
-      const s = Number(document.getElementById('jsaSeverityInput').value || 5);
+      const l = Math.min(5, Math.max(1, Number(document.getElementById('jsaLikelihoodInput').value || 1)));
+      const s = Math.min(5, Math.max(1, Number(document.getElementById('jsaSeverityInput').value || 1)));
       const score = l * s;
       const info = classifyRiskScore(score);
 
       const rec = {
         JSA_ID: editId || ('JSA-' + Date.now()),
-        Created_Date: new Date().toISOString().slice(0, 10),
         Work_Group_6: document.getElementById('jsaWorkGroupInput').value,
         Activity_Name: activity,
         Hazard_Description: hazard,
@@ -2161,11 +2327,10 @@
         Control_Measures: control,
         Life_Saving_Rule_Ref: document.getElementById('jsaLsrInput').value,
         Risk_Level_After: document.getElementById('jsaAfterRiskInput').value,
-        Prepared_By: 'นาย ณัฐพล แก้วกันทา',
-        Status: 'Active',
         Photo_Link_Evidence: document.getElementById('jsaPhotoInput').value.trim()
       };
 
+      APP_STATE.rawData.App_JSA_HIRA = APP_STATE.rawData.App_JSA_HIRA || [];
       if (editId) {
         const idx = APP_STATE.rawData.App_JSA_HIRA.findIndex(j => j.JSA_ID === editId);
         if (idx !== -1) APP_STATE.rawData.App_JSA_HIRA[idx] = rec;
@@ -2185,29 +2350,40 @@
     function renderJsaTable() {
       const tbody = document.getElementById('jsaTableBody');
       if (!tbody) return;
-      const rows = APP_STATE.rawData.App_JSA_HIRA || [];
-      tbody.innerHTML = rows.map(r => {
-        const score = Number(r.Risk_Score_Before || 15);
+      const fTypes = APP_STATE.filters.teamType || [];
+      const list = (APP_STATE.rawData.App_JSA_HIRA || []).filter(j => {
+        if (fTypes.length === 0) return true;
+        const wg = String(j.Work_Group_6 || '').toUpperCase();
+        return fTypes.some(t => wg.includes(t) || (t === 'NOD' && wg.includes('CM')));
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-5 px-4 text-center text-slate-400">ไม่พบรายการ RA / JSA ในตัวกรองนี้</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(j => {
+        const score = Number(j.Risk_Score_Before || 0);
         const info = classifyRiskScore(score);
         return `
           <tr class="hover:bg-slate-50 align-top">
-            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${r.Work_Group_6 || '-'}</td>
+            <td class="py-3 px-4 font-bold text-sky-900 whitespace-nowrap">${j.Work_Group_6 || '-'}</td>
             <td class="py-3 px-4">
-              <p class="font-bold text-slate-900">${r.Activity_Name || '-'}</p>
-              <p class="text-[11px] text-rose-700 mt-0.5">⚠️ อันตราย: ${r.Hazard_Description || '-'}</p>
+              <p class="font-bold text-slate-900">${j.Activity_Name || '-'}</p>
+              <p class="text-rose-700 text-[11px] mt-0.5">⚠️ อันตราย: ${j.Hazard_Description || '-'}</p>
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${info.cls}">${score} - ${r.Risk_Level_Before || info.label}</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${info.cls}">${score} (${j.Risk_Level_Before || info.label})</span>
             </td>
             <td class="py-3 px-4">
-              <p class="text-slate-800">${r.Control_Measures || '-'}</p>
-              <span class="inline-block mt-1 px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-semibold">${r.Life_Saving_Rule_Ref || ''}</span>
+              <p class="text-slate-800">${j.Control_Measures || '-'}</p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-semibold">${j.Life_Saving_Rule_Ref || ''}</span>
             </td>
-            <td class="py-3 px-4">${renderPhotoGalleryHtml(r.Photo_Link_Evidence)}</td>
+            <td class="py-3 px-4">${renderPhotoGalleryHtml(j.Photo_Link_Evidence)}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
-                <button onclick="editJsaRecord('${r.JSA_ID}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-[11px]">แก้ไข</button>
-                <button onclick="deleteJsaRecord('${r.JSA_ID}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-semibold text-[11px]">ลบ</button>
+                <button onclick="editJsaRecord('${j.JSA_ID}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold">แก้ไข</button>
+                <button onclick="deleteJsaRecord('${j.JSA_ID}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-semibold">ลบ</button>
               </div>
             </td>
           </tr>
@@ -2219,87 +2395,356 @@
       const emps = APP_STATE.rawData.Employee_Master || [];
       const teams = APP_STATE.rawData.Team_Master || [];
       const empSel = document.getElementById('transferEmpSelect');
-      if (empSel && empSel.options.length === 0) {
+      const teamSel = document.getElementById('transferTargetTeamSelect');
+
+      if (empSel) {
         empSel.innerHTML = '<option value="">-- เลือกพนักงาน --</option>' +
-          emps.map(e => `<option value="${e['Employee ID']}">${e['Name-Surname']} (ทีมเดิม: ${e.Team})</option>`).join('');
+          emps.map(e => {
+            const id = getCol(e, 'Employee ID', 'Employee_ID');
+            const name = getCol(e, 'Name-Surname', 'Name');
+            const curTeam = getCol(e, 'Team');
+            return `<option value="${id}">${id} - ${name} (ทีมปัจจุบัน: ${curTeam || '-'})</option>`;
+          }).join('');
       }
-      const tSel = document.getElementById('transferTargetTeamSelect');
-      if (tSel && tSel.options.length === 0) {
-        tSel.innerHTML = '<option value="">-- เลือกทีมปลายทาง --</option>' +
-          teams.map(t => `<option value="${t.Team}" data-type="${t.Team_Type}">${t.Team} (ประเภท: ${t.Team_Type})</option>`).join('');
+
+      if (teamSel) {
+        teamSel.innerHTML = '<option value="">-- เลือกทีมปลายทาง --</option>' +
+          teams.map(t => {
+            const code = getCol(t, 'Team', 'Team_Code');
+            const type = getCol(t, 'Team Type', 'Team_Type');
+            return `<option value="${code}" data-type="${type}">${code} (${type})</option>`;
+          }).join('');
       }
+
       renderTrainingTable();
     }
 
     function evaluateTransferReadiness() {
-      const empId = document.getElementById('transferEmpSelect').value;
-      const tSel = document.getElementById('transferTargetTeamSelect');
-      const targetTeam = tSel.value;
+      const empId = document.getElementById('transferEmpSelect')?.value;
+      const teamSel = document.getElementById('transferTargetTeamSelect');
+      const targetTeam = teamSel?.value;
       const box = document.getElementById('transferResultBox');
-      if (!empId || !targetTeam || !box) return;
+      if (!box) return;
 
-      const targetType = tSel.options[tSel.selectedIndex]?.dataset?.type || '';
-      const reqMap = { NOD: ['G', 'EC'], OFC: ['G', 'T'], B2B: ['G', 'EC'], PM: ['G', 'EC'], RIGGER: ['G', 'H'], SPECIAL: ['G', 'H', 'EC'] };
-      const needed = reqMap[targetType] || ['G'];
-      const empCerts = (APP_STATE.rawData.Training_log || []).filter(c => String(c['Employee ID']) === String(empId) && String(c['Certificate Status']).toLowerCase() === 'valid');
-      const ownedModules = empCerts.map(c => c.Module);
-      const missing = needed.filter(m => !ownedModules.includes(m));
+      if (!empId || !targetTeam) {
+        box.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700';
+        box.textContent = 'กรุณาเลือกพนักงานและทีมปลายทาง ระบบจะตรวจสอบใบเซอร์บังคับ (G, EC, H, T, PCDL) ให้อัตโนมัติครับ';
+        return;
+      }
 
-      if (missing.length === 0) {
-        box.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 font-semibold';
-        box.innerHTML = `✅ <strong>ผ่านเกณฑ์พร้อมย้ายทีม:</strong> พนักงานมีใบเซอร์บังคับครบถ้วน (${needed.join(', ')}) สามารถย้ายไปปฏิบัติงานทีม ${targetTeam} ได้ทันที`;
+      const targetType = String(teamSel.options[teamSel.selectedIndex]?.dataset?.type || '').toUpperCase();
+      const reqMap = {
+        NOD: ['G', 'EC'],
+        OFC: ['G', 'T'],
+        B2B: ['G', 'EC'],
+        PM: ['G', 'EC'],
+        RIGGER: ['G', 'H', 'EC'],
+        SPECIAL: ['G', 'H']
+      };
+      const requiredMods = reqMap[targetType] || ['G'];
+
+      const empCerts = (APP_STATE.rawData.Training_log || []).filter(
+        c => String(getCol(c, 'Employee ID', 'Employee_ID')).trim() === String(empId).trim()
+      );
+
+      const missingOrExpired = [];
+      requiredMods.forEach(mod => {
+        const matched = empCerts.filter(c => String(getCol(c, 'Module')).toUpperCase() === mod);
+        const hasValid = matched.some(c => {
+          const info = getCertExpiryBadgeInfo(
+            getCol(c, 'Expiry Date', 'Expiry_Date'),
+            getCol(c, 'Certificate Status', 'Certificate_Status')
+          );
+          return !info.isExpired;
+        });
+        if (!hasValid) missingOrExpired.push(mod);
+      });
+
+      if (missingOrExpired.length === 0) {
+        box.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold';
+        box.textContent = `✅ ผ่านเกณฑ์การย้ายทีมไปยัง ${targetTeam} (${targetType}) : มีใบเซอร์บังคับ (${requiredMods.join(', ')}) ครบถ้วนและยังไม่หมดอายุ`;
       } else {
-        box.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 font-semibold';
-        box.innerHTML = `⚠️ <strong>ยังไม่ผ่านเกณฑ์ย้ายทีม (กฎพิทักษ์ชีวิต ข้อ 10):</strong> ขาดใบเซอร์ที่ยังไม่หมดอายุสำหรับทีม ${targetType} ได้แก่ <u>${missing.join(', ')}</u> กรุณาส่งอบรมก่อนเข้าหน้างาน`;
+        box.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 font-semibold';
+        box.textContent = `⚠️ แจ้งเตือนก่อนย้ายไปยัง ${targetTeam} (${targetType}) : ขาดใบเซอร์หรือหมดอายุในหมวด [${missingOrExpired.join(', ')}] กรุณาส่งอบรมก่อนปฏิบัติงานจริง`;
       }
     }
 
     function updateLinkedJsaHint() {
-      const type = document.getElementById('dailyTeamTypeInput')?.value || '';
+      const teamSel = document.getElementById('dailyTeamSelect');
       const box = document.getElementById('linkedJsaContent');
-      if (!box) return;
-      const matched = (APP_STATE.rawData.App_JSA_HIRA || []).filter(j => String(j.Work_Group_6).toUpperCase().includes(type) || (type === 'NOD' && String(j.Work_Group_6).includes('CM')));
+      if (!teamSel || !box) return;
+      const opt = teamSel.options[teamSel.selectedIndex];
+      const teamType = String(opt?.dataset?.type || '').toUpperCase();
+      if (!teamType) {
+        box.textContent = 'เลือกทีมเพื่อดูมาตรการควบคุมความเสี่ยงและกฎพิทักษ์ชีวิตที่ต้องปฏิบัติ';
+        return;
+      }
+      const matched = (APP_STATE.rawData.App_JSA_HIRA || []).filter(j => {
+        const wg = String(j.Work_Group_6 || '').toUpperCase();
+        return wg.includes(teamType) || (teamType === 'NOD' && wg.includes('CM'));
+      });
       if (matched.length === 0) {
-        box.textContent = 'ปฏิบัติตามกฎพิทักษ์ชีวิต 10 ข้อ ตรวจ PPE และกั้นเขตพื้นที่ก่อนเริ่มงานทุกครั้ง';
+        box.textContent = `กลุ่มงาน ${teamType}: ปฏิบัติตามกฎพิทักษ์ชีวิต 10 ข้อ ตรวจ PPE และกั้นเขตพื้นที่ก่อนเริ่มงานทุกครั้ง`;
       } else {
-        box.innerHTML = matched.map(m => `• <strong>${m.Activity_Name}:</strong> ${m.Control_Measures} <span class="text-sky-700 font-semibold">(${m.Life_Saving_Rule_Ref})</span>`).join('<br/>');
+        box.innerHTML = matched.map(m =>
+          `• <strong>${m.Activity_Name}:</strong> ${m.Control_Measures} <span class="font-semibold text-sky-700">(${m.Life_Saving_Rule_Ref})</span>`
+        ).join('<br/>');
       }
     }
 
-    // ==================== ฟังก์ชันพื้นฐาน: ตัวกรองกลาง, Dashboard และ GPS ====================
+    function scrollToCertAlertTable() {
+      const card = document.getElementById('certAlertCardContainer');
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('ring-4', 'ring-rose-400');
+      setTimeout(() => card.classList.remove('ring-4', 'ring-rose-400'), 1800);
+    }
+
+    // คำนวณสถานะวันหมดอายุจริงเทียบกับวันที่ปัจจุบัน (ไม่ตัดบรรทัด)
+    function getCertExpiryBadgeInfo(expiryDateStr, rawStatus) {
+      const cleanDate = formatDateDisplay(expiryDateStr);
+      let diffDays = null;
+
+      if (cleanDate && cleanDate !== '-') {
+        let parsed = null;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+          const [y, m, d] = cleanDate.split('-').map(Number);
+          parsed = new Date(y, m - 1, d);
+        } else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(cleanDate)) {
+          const [d, m, y] = cleanDate.split('/').map(Number);
+          parsed = new Date(y > 2400 ? y - 543 : y, m - 1, d);
+        } else {
+          const tmp = new Date(cleanDate);
+          if (!isNaN(tmp.getTime())) parsed = new Date(tmp.getFullYear(), tmp.getMonth(), tmp.getDate());
+        }
+
+        if (parsed && !isNaN(parsed.getTime())) {
+          const now = new Date();
+          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          diffDays = Math.round((parsed.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        }
+      }
+
+      if (diffDays !== null) {
+        if (diffDays < 0) {
+          return {
+            isAlert: true,
+            isExpired: true,
+            text: `🔴 หมดอายุแล้ว ${Math.abs(diffDays)} วัน`,
+            cls: 'bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap'
+          };
+        } else if (diffDays === 0) {
+          return {
+            isAlert: true,
+            isExpired: false,
+            text: `🟠 หมดอายุวันนี้`,
+            cls: 'bg-amber-100 text-amber-900 border border-amber-200 whitespace-nowrap'
+          };
+        } else if (diffDays <= 30) {
+          return {
+            isAlert: true,
+            isExpired: false,
+            text: `🟠 อีก ${diffDays} วันหมดอายุ`,
+            cls: 'bg-amber-100 text-amber-900 border border-amber-200 whitespace-nowrap'
+          };
+        } else {
+          return {
+            isAlert: false,
+            isExpired: false,
+            text: `🟢 Valid (อีก ${diffDays} วัน)`,
+            cls: 'bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap'
+          };
+        }
+      }
+
+      const stLower = String(rawStatus || 'Valid').toLowerCase();
+      if (stLower.includes('expired')) {
+        return { isAlert: true, isExpired: true, text: '🔴 Expired', cls: 'bg-rose-100 text-rose-800 whitespace-nowrap' };
+      }
+      if (stLower.includes('expiring')) {
+        return { isAlert: true, isExpired: false, text: '🟠 Expiring Soon', cls: 'bg-amber-100 text-amber-800 whitespace-nowrap' };
+      }
+      return { isAlert: false, isExpired: false, text: `🟢 ${rawStatus || 'Valid'}`, cls: 'bg-emerald-100 text-emerald-800 whitespace-nowrap' };
+    }
+
+    // ==================== ฟังก์ชันพื้นฐาน: ตัวกรองกลางหลายตัวเลือกแบบต่อเนื่อง (Cascading Multi-Select) ====================
+    const MONTH_ITEMS = [
+      { value: '01', label: 'มกราคม' },
+      { value: '02', label: 'กุมภาพันธ์' },
+      { value: '03', label: 'มีนาคม' },
+      { value: '04', label: 'เมษายน' },
+      { value: '05', label: 'พฤษภาคม' },
+      { value: '06', label: 'มิถุนายน' },
+      { value: '07', label: 'กรกฎาคม' },
+      { value: '08', label: 'สิงหาคม' },
+      { value: '09', label: 'กันยายน' },
+      { value: '10', label: 'ตุลาคม' },
+      { value: '11', label: 'พฤศจิกายน' },
+      { value: '12', label: 'ธันวาคม' }
+    ];
+
+    const TEAM_TYPE_LABELS = {
+      NOD: 'CM / NOD',
+      OFC: 'OFC',
+      B2B: 'B2B',
+      PM: 'PM',
+      RIGGER: 'Rigger',
+      SPECIAL: 'Special Project'
+    };
+
+    function toggleMultiFilterDropdown(key, evt) {
+      if (evt) evt.stopPropagation();
+      const target = document.getElementById('msDropdown-' + key);
+      if (!target) return;
+      const wasHidden = target.classList.contains('hidden');
+      document.querySelectorAll('.ms-dropdown').forEach(d => d.classList.add('hidden'));
+      if (wasHidden) target.classList.remove('hidden');
+    }
+
+    function filterDropdownSearch(key, kw) {
+      const container = document.getElementById('msOptions-' + key);
+      if (!container) return;
+      const q = String(kw || '').toLowerCase();
+      container.querySelectorAll('label').forEach(lbl => {
+        const text = lbl.textContent.toLowerCase();
+        lbl.classList.toggle('hidden', q && !text.includes(q));
+      });
+    }
+
+    function onMultiFilterToggle(key, val, checked) {
+      const arr = APP_STATE.filters[key] || [];
+      if (checked) {
+        if (!arr.includes(val)) arr.push(val);
+      } else {
+        APP_STATE.filters[key] = arr.filter(v => v !== val);
+      }
+      saveFiltersToStorage_();
+      // อัปเดตตัวเลือกต่อเนื่อง (Cascading) ตามลำดับ Location -> Zone -> TeamType -> TeamCode
+      populateFilterOptions();
+      applyGlobalFilters();
+    }
+
+    function clearSingleMultiFilter(key) {
+      APP_STATE.filters[key] = [];
+      saveFiltersToStorage_();
+      populateFilterOptions();
+      applyGlobalFilters();
+    }
+
+    function clearSingleMultiFilter(key) {
+      APP_STATE.filters[key] = [];
+      populateFilterOptions();
+      applyGlobalFilters();
+    }
+
+    function updateMultiFilterButtonLabels() {
+      const f = APP_STATE.filters;
+      const formatLabel = (prefix, selectedArr, mapObj) => {
+        if (!selectedArr || selectedArr.length === 0) return `${prefix}: ทั้งหมด`;
+        const names = selectedArr.map(v => (mapObj && mapObj[v]) ? mapObj[v] : v);
+        if (names.length <= 2) return `${prefix}: ${names.join(', ')}`;
+        return `${prefix}: เลือก ${names.length} รายการ`;
+      };
+
+      const monthMap = Object.fromEntries(MONTH_ITEMS.map(m => [m.value, m.label]));
+      if (document.getElementById('msLabel-year')) document.getElementById('msLabel-year').textContent = formatLabel('ปี', f.year);
+      if (document.getElementById('msLabel-month')) document.getElementById('msLabel-month').textContent = formatLabel('เดือน', f.month, monthMap);
+      if (document.getElementById('msLabel-location')) document.getElementById('msLabel-location').textContent = formatLabel('พื้นที่', f.location);
+      if (document.getElementById('msLabel-zone')) document.getElementById('msLabel-zone').textContent = formatLabel('Zone', f.zone);
+      if (document.getElementById('msLabel-teamType')) document.getElementById('msLabel-teamType').textContent = formatLabel('ประเภททีม', f.teamType, TEAM_TYPE_LABELS);
+      if (document.getElementById('msLabel-teamCode')) document.getElementById('msLabel-teamCode').textContent = formatLabel('รหัสทีม', f.teamCode);
+    }
+
+    function renderCheckboxOptions(containerId, key, items) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const selected = APP_STATE.filters[key] || [];
+      if (items.length === 0) {
+        container.innerHTML = '<p class="text-slate-400 text-[11px] py-2 text-center">ไม่พบตัวเลือกที่สอดคล้อง</p>';
+        return;
+      }
+      container.innerHTML = items.map(it => {
+        const val = typeof it === 'string' ? it : it.value;
+        const label = typeof it === 'string' ? it : it.label;
+        const isChecked = selected.includes(val);
+        return `
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer select-none">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="onMultiFilterToggle('${key}', '${val.replace(/'/g, "\\'")}', this.checked)"
+              class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span class="truncate text-slate-800 ${isChecked ? 'font-bold text-blue-700' : ''}">${label}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
     function populateFilterOptions() {
       const teams = APP_STATE.rawData.Team_Master || [];
-      const locs = [...new Set(teams.map(t => t.Work_Location).filter(Boolean))];
-      const zones = [...new Set(teams.map(t => t.Zone).filter(Boolean))];
+      const f = APP_STATE.filters;
 
-      const locSel = document.getElementById('filterLocation');
-      if (locSel) locSel.innerHTML = '<option value="ALL">จังหวัด/พื้นที่: ทั้งหมด</option>' + locs.map(l => `<option value="${l}">${l}</option>`).join('');
+      // 1. ปี & เดือน
+      renderCheckboxOptions('msOptions-year', 'year', ['2026', '2025']);
+      renderCheckboxOptions('msOptions-month', 'month', MONTH_ITEMS);
 
-      const zoneSel = document.getElementById('filterZone');
-      if (zoneSel) zoneSel.innerHTML = '<option value="ALL">Zone: ทั้งหมด</option>' + zones.map(z => `<option value="${z}">${z}</option>`).join('');
+      // 2. จังหวัด/พื้นที่ (ทั้งหมดที่มีในระบบ)
+      const allLocs = [...new Set(teams.map(t => getCol(t, 'Work Location', 'Work_Location')).filter(Boolean))].sort();
+      f.location = f.location.filter(v => allLocs.includes(v));
+      renderCheckboxOptions('msOptions-location', 'location', allLocs);
 
-      const teamSel = document.getElementById('filterTeamCode');
-      if (teamSel) teamSel.innerHTML = '<option value="ALL">รหัสทีม: ทั้งหมด</option>' + teams.map(t => `<option value="${t.Team}">${t.Team}</option>`).join('');
+      // 3. Zone (กรองต่อเนื่องจาก จังหวัด/พื้นที่ ที่เลือก)
+      const teamsByLoc = teams.filter(t => {
+        const loc = getCol(t, 'Work Location', 'Work_Location');
+        return f.location.length === 0 || f.location.includes(loc);
+      });
+      const availZones = [...new Set(teamsByLoc.map(t => getCol(t, 'Zone')).filter(Boolean))].sort();
+      f.zone = f.zone.filter(v => availZones.includes(v));
+      renderCheckboxOptions('msOptions-zone', 'zone', availZones);
+
+      // 4. ประเภททีม (กรองต่อเนื่องจาก พื้นที่ + Zone ที่เลือก)
+      const teamsByZone = teamsByLoc.filter(t => {
+        const z = getCol(t, 'Zone');
+        return f.zone.length === 0 || f.zone.includes(z);
+      });
+      const availTypes = [...new Set(teamsByZone.map(t => String(getCol(t, 'Team Type', 'Team_Type')).toUpperCase()).filter(Boolean))];
+      const orderedTypes = ['NOD', 'OFC', 'B2B', 'PM', 'RIGGER', 'SPECIAL'].filter(k => availTypes.includes(k));
+      availTypes.forEach(k => { if (!orderedTypes.includes(k)) orderedTypes.push(k); });
+      f.teamType = f.teamType.filter(v => orderedTypes.includes(v));
+      renderCheckboxOptions('msOptions-teamType', 'teamType', orderedTypes.map(k => ({ value: k, label: TEAM_TYPE_LABELS[k] || k })));
+
+      // 5. รหัสทีม (กรองต่อเนื่องจาก พื้นที่ + Zone + ประเภททีม ที่เลือก)
+      const teamsByType = teamsByZone.filter(t => {
+        const tp = String(getCol(t, 'Team Type', 'Team_Type')).toUpperCase();
+        return f.teamType.length === 0 || f.teamType.includes(tp);
+      });
+      const availCodes = [...new Set(teamsByType.map(t => getCol(t, 'Team', 'Team_Code')).filter(Boolean))].sort();
+      f.teamCode = f.teamCode.filter(v => availCodes.includes(v));
+      renderCheckboxOptions('msOptions-teamCode', 'teamCode', availCodes);
+
+      updateMultiFilterButtonLabels();
     }
 
     function resetGlobalFilters() {
-      if (document.getElementById('filterLocation')) document.getElementById('filterLocation').value = 'ALL';
-      if (document.getElementById('filterZone')) document.getElementById('filterZone').value = 'ALL';
-      if (document.getElementById('filterTeamType')) document.getElementById('filterTeamType').value = 'ALL';
-      if (document.getElementById('filterTeamCode')) document.getElementById('filterTeamCode').value = 'ALL';
+      APP_STATE.filters = { year: [], month: [], location: [], zone: [], teamType: [], teamCode: [] };
+      saveFiltersToStorage_();
+      populateFilterOptions();
       applyGlobalFilters();
       showToast('ล้างตัวกรองทั้งหมดเรียบร้อยแล้ว');
     }
 
     function quickFilterGroup(teamTypeCode) {
-      const sel = document.getElementById('filterTeamType');
-      if (sel) {
-        sel.value = sel.value === teamTypeCode ? 'ALL' : teamTypeCode;
-        applyGlobalFilters();
+      const arr = APP_STATE.filters.teamType || [];
+      if (arr.includes(teamTypeCode)) {
+        APP_STATE.filters.teamType = arr.filter(v => v !== teamTypeCode);
+      } else {
+        APP_STATE.filters.teamType = [...arr, teamTypeCode];
       }
+      saveFiltersToStorage_();
+      populateFilterOptions();
+      applyGlobalFilters();
     }
 
     function applyGlobalFilters() {
+      saveFiltersToStorage_();
+      updateMultiFilterButtonLabels();
       renderDashboard();
       renderJsaTable();
       renderTrainingTable();
@@ -2313,43 +2758,273 @@
       if (typeof renderTasksTable === 'function') renderTasksTable();
     }
 
-    function matchGlobalTeamFilter(teamCode, teamType, workLoc, zone) {
-      const locFilter = document.getElementById('filterLocation')?.value || 'ALL';
-      const zoneFilter = document.getElementById('filterZone')?.value || 'ALL';
-      const typeFilter = document.getElementById('filterTeamType')?.value || 'ALL';
-      const codeFilter = document.getElementById('filterTeamCode')?.value || 'ALL';
-
-      const teamInfo = (APP_STATE.rawData.Team_Master || []).find(t => t.Team === teamCode) || {};
-      const effLoc = workLoc || teamInfo.Work_Location || '';
-      const effZone = zone || teamInfo.Zone || '';
-      const effType = String(teamType || teamInfo.Team_Type || '').toUpperCase();
-
-      if (locFilter !== 'ALL' && effLoc && effLoc !== locFilter) return false;
-      if (zoneFilter !== 'ALL' && effZone && effZone !== zoneFilter) return false;
-      if (typeFilter !== 'ALL' && effType && effType !== typeFilter) return false;
-      if (codeFilter !== 'ALL' && teamCode && teamCode !== codeFilter) return false;
+    function matchDateFilter(dateStr) {
+      const f = APP_STATE.filters;
+      if ((!f.year || f.year.length === 0) && (!f.month || f.month.length === 0)) return true;
+      if (!dateStr) return true;
+      const s = String(dateStr).trim();
+      const ymMatch = s.match(/(\d{4})-(\d{2})/);
+      if (!ymMatch) return true;
+      const y = ymMatch[1];
+      const m = ymMatch[2];
+      if (f.year.length > 0 && !f.year.includes(y)) return false;
+      if (f.month.length > 0 && !f.month.includes(m)) return false;
       return true;
+    }
+
+    function matchGlobalTeamFilter(teamCode, teamType, workLoc, zone, recordDate = '') {
+      const f = APP_STATE.filters;
+
+      if (recordDate && !matchDateFilter(recordDate)) return false;
+
+      const teamInfo = (APP_STATE.rawData.Team_Master || []).find(t => getCol(t, 'Team', 'Team_Code') === teamCode) || {};
+      const effLoc = workLoc || getCol(teamInfo, 'Work Location', 'Work_Location');
+      const effZone = zone || getCol(teamInfo, 'Zone');
+      const effType = String(teamType || getCol(teamInfo, 'Team Type', 'Team_Type')).toUpperCase();
+
+      if (f.location.length > 0 && (!effLoc || !f.location.includes(effLoc))) return false;
+      if (f.zone.length > 0 && (!effZone || !f.zone.includes(effZone))) return false;
+      if (f.teamType.length > 0 && (!effType || !f.teamType.includes(effType))) return false;
+      if (f.teamCode.length > 0 && (!teamCode || !f.teamCode.includes(teamCode))) return false;
+      return true;
+    }
+
+    // คัดกรองใบเซอร์ที่หมดอายุ/ใกล้หมดอายุ โดยตัดรายการที่มีบัตรใหม่มาทดแทนแล้วออกอัตโนมัติ
+    function getFilteredAlertCertificates() {
+      const allCerts = APP_STATE.rawData.Training_log || [];
+      const emps = APP_STATE.rawData.Employee_Master || [];
+
+      // จัดกลุ่มตาม (Employee ID + Module) เพื่อหาใบที่ใหม่ที่สุดหรือใบที่ยัง Valid อยู่
+      const latestByEmpModule = {};
+      allCerts.forEach(c => {
+        const empId = String(getCol(c, 'Employee ID', 'Employee_ID')).trim();
+        const mod = String(getCol(c, 'Module', 'Course')).trim();
+        if (!empId || !mod) return;
+        const key = `${empId}__${mod}`;
+        const status = String(getCol(c, 'Certificate Status', 'Certificate_Status')).toLowerCase();
+        const expTime = new Date(getCol(c, 'Expiry Date', 'Expiry_Date') || '1970-01-01').getTime() || 0;
+
+        if (!latestByEmpModule[key]) {
+          latestByEmpModule[key] = { hasValid: status === 'valid', maxExpTime: expTime, records: [c] };
+        } else {
+          if (status === 'valid') latestByEmpModule[key].hasValid = true;
+          if (expTime > latestByEmpModule[key].maxExpTime) latestByEmpModule[key].maxExpTime = expTime;
+          latestByEmpModule[key].records.push(c);
+        }
+      });
+
+      const alerts = [];
+      Object.values(latestByEmpModule).forEach(group => {
+        // หากมีบัตรใหม่ที่สถานะ Valid มาทดแทนในหลักสูตรเดียวกันแล้ว ไม่ต้องแสดงในรายการแจ้งเตือน
+        if (group.hasValid) return;
+
+        // เลือกเฉพาะใบล่าสุดของหลักสูตรนั้น
+        const latestRec = group.records.sort((a, b) => {
+          const tA = new Date(getCol(a, 'Expiry Date', 'Expiry_Date') || '1970-01-01').getTime() || 0;
+          const tB = new Date(getCol(b, 'Expiry Date', 'Expiry_Date') || '1970-01-01').getTime() || 0;
+          return tB - tA;
+        })[0];
+
+        const expRaw = getCol(latestRec, 'Expiry Date', 'Expiry_Date');
+        const stRaw = getCol(latestRec, 'Certificate Status', 'Certificate_Status');
+        const badgeInfo = getCertExpiryBadgeInfo(expRaw, stRaw);
+
+        if (badgeInfo.isAlert) {
+          const empId = String(getCol(latestRec, 'Employee ID', 'Employee_ID')).trim();
+          const empObj = emps.find(e => String(getCol(e, 'Employee ID', 'Employee_ID')).trim() === empId) || {};
+          const teamCode = getCol(empObj, 'Team');
+          const teamType = getCol(empObj, 'Team Type', 'Team_Type');
+          if (matchGlobalTeamFilter(teamCode, teamType)) {
+            alerts.push({ ...latestRec, _teamCode: teamCode, _empObj: empObj, _badgeInfo: badgeInfo });
+          }
+        }
+      });
+
+      return alerts;
+    }
+
+    function getEmployeeAvatarUrl(empObj) {
+      const rawPhoto = getCol(empObj, 'Employee Photo', 'Employee_Photo', 'Photo');
+      const urls = extractImageUrls(rawPhoto);
+      if (urls.length > 0) return toDisplayableDriveImg(urls[0]);
+      const empId = String(getCol(empObj, 'Employee ID', 'Employee_ID') || 'STAFF').trim();
+      return `https://placehold.co/150x150/1e293b/f8fafc?text=${encodeURIComponent(empId)}`;
+    }
+
+    // เปิดหน้าต่างรายละเอียดทีม (แสดง Team Leader + สมาชิกไม่ซ้ำกัน + รูปถ่ายทุกคน)
+    function openTeamDetailModal(teamCode) {
+      const modal = document.getElementById('teamDetailModal');
+      const body = document.getElementById('tdModalBody');
+      if (!modal || !body) return;
+
+      const teamObj = (APP_STATE.rawData.Team_Master || []).find(t => getCol(t, 'Team', 'Team_Code') === teamCode) || {};
+      const teamType = getCol(teamObj, 'Team Type', 'Team_Type') || '-';
+      const loc = getCol(teamObj, 'Work Location', 'Work_Location') || '-';
+      const zone = getCol(teamObj, 'Zone') || '-';
+      const curMp = getCol(teamObj, 'Current Manpower', 'Current_Manpower') || 0;
+      const reqMp = getCol(teamObj, 'Required Manpower', 'Required_Manpower') || 0;
+
+      document.getElementById('tdModalBadge').textContent = `กลุ่มงาน: ${teamType}`;
+      document.getElementById('tdModalTitle').textContent = `ทีมปฏิบัติการ: ${teamCode}`;
+      document.getElementById('tdModalSub').textContent = `พื้นที่: ${loc} | Zone: ${zone} | กำลังพล: ${curMp}/${reqMp} คน`;
+
+      // กรองรายชื่อไม่ให้ซ้ำกันตาม Employee ID หรือชื่อ-สกุล
+      const rawMembers = (APP_STATE.rawData.Employee_Master || []).filter(e => String(getCol(e, 'Team')).trim() === String(teamCode).trim());
+      const seenKeys = new Set();
+      const members = rawMembers.filter(m => {
+        const uid = String(getCol(m, 'Employee ID', 'Employee_ID') || getCol(m, 'Name-Surname', 'Name')).trim();
+        if (!uid || seenKeys.has(uid)) return false;
+        seenKeys.add(uid);
+        return true;
+      });
+
+      const leaders = members.filter(m => String(getCol(m, 'Position')).toLowerCase().includes('leader') || String(getCol(m, 'Position')).includes('หัวหน้า'));
+      const staffs = members.filter(m => !leaders.includes(m));
+
+      const renderMemberCard = (emp, isLeader) => {
+        const empId = getCol(emp, 'Employee ID', 'Employee_ID') || '-';
+        const empName = getCol(emp, 'Name-Surname', 'Name') || '-';
+        const pos = getCol(emp, 'Position') || '-';
+        const phone = getCol(emp, 'Phone') || '-';
+        const status = getCol(emp, 'Status') || 'Active';
+        const avatar = getEmployeeAvatarUrl(emp);
+        const rawPhotoLink = getCol(emp, 'Employee Photo', 'Employee_Photo');
+
+        return `
+          <div onclick="openEmployeeTrainingHistory('${empId}')" class="cursor-pointer p-3.5 rounded-2xl border ${isLeader ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70'} hover:shadow-md transition flex items-center gap-3.5">
+            <img src="${avatar}" onclick="event.stopPropagation(); openImageLightbox('${avatar}', '${rawPhotoLink || avatar}', '${empName} (${pos})')"
+              onerror="this.src='https://placehold.co/150x150/1e293b/f8fafc?text=STAFF'"
+              class="w-16 h-16 rounded-2xl object-cover border-2 ${isLeader ? 'border-amber-500' : 'border-slate-300'} shadow-sm shrink-0 bg-slate-200" />
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${isLeader ? '<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[10px] whitespace-nowrap">👑 TEAM LEADER</span>' : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold text-[10px] whitespace-nowrap">สมาชิกทีม</span>'}
+                <span class="font-mono text-[11px] text-slate-500">${empId}</span>
+              </div>
+              <p class="font-bold text-sm text-slate-900 mt-1 truncate">${empName}</p>
+              <p class="text-[11px] text-slate-600">ตำแหน่ง: <strong>${pos}</strong> | โทร: ${phone}</p>
+              <p class="text-[11px] text-blue-600 font-semibold mt-0.5">คลิกเพื่อดูประวัติการอบรม &amp; ใบเซอร์ →</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${String(status).toLowerCase() === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${status}</span>
+          </div>
+        `;
+      };
+
+      body.innerHTML = `
+        <div class="space-y-2">
+          <h4 class="font-bold text-xs text-amber-800 uppercase tracking-wider">👑 หัวหน้าทีม (Team Leader) (${leaders.length} คน)</h4>
+          ${leaders.length > 0
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${leaders.map(l => renderMemberCard(l, true)).join('')}</div>`
+            : '<p class="text-slate-400 italic bg-slate-50 p-3 rounded-xl border border-slate-200">ยังไม่ได้ระบุตำแหน่ง Team Leader ในชีท Employee_Master สำหรับทีมนี้</p>'}
+        </div>
+        <div class="space-y-2 pt-2">
+          <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider">👷 สมาชิกในทีม (Team Members) (${staffs.length} คน)</h4>
+          ${staffs.length > 0
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${staffs.map(m => renderMemberCard(m, false)).join('')}</div>`
+            : `<p class="text-slate-500 italic bg-slate-50 p-3 rounded-xl border border-slate-200">${leaders.length > 0 ? 'ทีมนี้ปฏิบัติงานโดยหัวหน้าทีม (ไม่มีสมาชิกเพิ่มเติม)' : 'ไม่พบรายชื่อพนักงานที่สังกัดทีมนี้ในชีท Employee_Master'}</p>`}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeTeamDetailModal() {
+      document.getElementById('teamDetailModal')?.classList.add('hidden');
+    }
+
+    // เปิดหน้าต่างประวัติการอบรมทั้งหมดของพนักงาน + รูปภาพพนักงาน
+    function openEmployeeTrainingHistory(empId) {
+      const modal = document.getElementById('empTrainingHistoryModal');
+      const body = document.getElementById('ehModalBody');
+      if (!modal || !body) return;
+
+      const empObj = (APP_STATE.rawData.Employee_Master || []).find(e => String(getCol(e, 'Employee ID', 'Employee_ID')).trim() === String(empId).trim()) || {};
+      const allRecords = (APP_STATE.rawData.Training_log || []).filter(c => String(getCol(c, 'Employee ID', 'Employee_ID')).trim() === String(empId).trim());
+
+      const empName = getCol(empObj, 'Name-Surname', 'Name') || (allRecords[0] ? getCol(allRecords[0], 'Name-Surname') : empId);
+      const team = getCol(empObj, 'Team') || '-';
+      const pos = getCol(empObj, 'Position') || '-';
+      const phone = getCol(empObj, 'Phone') || '-';
+      const avatar = getEmployeeAvatarUrl(empObj);
+
+      document.getElementById('ehModalPhoto').src = avatar;
+      document.getElementById('ehModalName').textContent = empName;
+      document.getElementById('ehModalMeta').textContent = `รหัส: ${empId} | ตำแหน่ง: ${pos} | ทีม: ${team} | โทร: ${phone}`;
+
+      if (allRecords.length === 0) {
+        body.innerHTML = '<p class="text-center text-slate-400 py-6">ไม่พบประวัติการฝึกอบรมของพนักงานรหัสนี้ในชีท Training_log</p>';
+      } else {
+        body.innerHTML = `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b">
+                  <th class="py-2.5 px-3">หลักสูตร (Module)</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">หลักสูตร (Module)</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">เลขที่ใบเซอร์</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">วันที่อบรม</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">วันหมดอายุ</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap">สถานะ / จำนวนวัน</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${allRecords.map(r => {
+                  const expVal = getCol(r, 'Expiry Date', 'Expiry_Date');
+                  const stVal = getCol(r, 'Certificate Status', 'Certificate_Status');
+                  const bInfo = getCertExpiryBadgeInfo(expVal, stVal);
+                  return `
+                    <tr>
+                      <td class="py-2.5 px-3">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200 font-bold mr-1">${getCol(r, 'Module') || '-'}</span>
+                        ${getCol(r, 'Course') || '-'}
+                      </td>
+                      <td class="py-2.5 px-3 font-mono whitespace-nowrap">${getCol(r, 'Certificate No.') || '-'}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${formatDateDisplay(getCol(r, 'Training Date'))}</td>
+                      <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${formatDateDisplay(expVal)}</td>
+                      <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${bInfo.cls}">${bInfo.text}</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeEmpHistoryModal() {
+      document.getElementById('empTrainingHistoryModal')?.classList.add('hidden');
     }
 
     function renderDashboard() {
       const teams = APP_STATE.rawData.Team_Master || [];
-      const locFilter = document.getElementById('filterLocation')?.value || 'ALL';
-      const zoneFilter = document.getElementById('filterZone')?.value || 'ALL';
-      const typeFilter = document.getElementById('filterTeamType')?.value || 'ALL';
-      const codeFilter = document.getElementById('filterTeamCode')?.value || 'ALL';
+      const f = APP_STATE.filters;
 
       const activeFilters = [];
-      if (locFilter !== 'ALL') activeFilters.push(`พื้นที่: ${locFilter}`);
-      if (zoneFilter !== 'ALL') activeFilters.push(`Zone: ${zoneFilter}`);
-      if (typeFilter !== 'ALL') activeFilters.push(`กลุ่มงาน: ${typeFilter}`);
-      if (codeFilter !== 'ALL') activeFilters.push(`ทีม: ${codeFilter}`);
+      if (f.year.length > 0) activeFilters.push(`ปี: ${f.year.join(', ')}`);
+      if (f.month.length > 0) {
+        const mMap = Object.fromEntries(MONTH_ITEMS.map(m => [m.value, m.label]));
+        activeFilters.push(`เดือน: ${f.month.map(v => mMap[v] || v).join(', ')}`);
+      }
+      if (f.location.length > 0) activeFilters.push(`พื้นที่: ${f.location.join(', ')}`);
+      if (f.zone.length > 0) activeFilters.push(`Zone: ${f.zone.join(', ')}`);
+      if (f.teamType.length > 0) activeFilters.push(`กลุ่มงาน: ${f.teamType.join(', ')}`);
+      if (f.teamCode.length > 0) activeFilters.push(`ทีม: ${f.teamCode.join(', ')}`);
+
       const badgeEl = document.getElementById('activeFilterSummaryBadge');
       if (badgeEl) {
         badgeEl.textContent = activeFilters.length > 0 ? `กำลังกรอง: ${activeFilters.join(' | ')}` : 'ตัวกรอง: ทั้งบริษัท (ทุกพื้นที่)';
       }
 
-      const filteredTeams = teams.filter(t => matchGlobalTeamFilter(t.Team, t.Team_Type, t.Work_Location, t.Zone));
-      const shortageTeams = filteredTeams.filter(t => String(t.Manpower_Status).toLowerCase() !== 'normal');
+      const filteredTeams = teams.filter(t => matchGlobalTeamFilter(
+        getCol(t, 'Team', 'Team_Code'),
+        getCol(t, 'Team Type', 'Team_Type'),
+        getCol(t, 'Work Location', 'Work_Location'),
+        getCol(t, 'Zone')
+      ));
+      const shortageTeams = filteredTeams.filter(t => String(getCol(t, 'Manpower Status', 'Manpower_Status')).toLowerCase() !== 'normal');
 
       if (document.getElementById('kpiManpowerShort')) {
         document.getElementById('kpiManpowerShort').textContent = `${shortageTeams.length} ทีม`;
@@ -2357,19 +3032,19 @@
       }
 
       // คำนวณตัวเลขจากบันทึกจริงตามตัวกรอง
-      const dailyLogs = (APP_STATE.rawData.Daily_Safety_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
+      const dailyLogs = (APP_STATE.rawData.Daily_Safety_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type, '', '', r.Inspect_Date));
       const effectiveDaily = dailyLogs.filter(r => r.Is_Effective_Record === 'TRUE');
       const passDaily = effectiveDaily.filter(r => r.Overall_Result === 'PASS');
       const dailyPct = effectiveDaily.length > 0 ? Math.round((passDaily.length / effectiveDaily.length) * 100) : 95;
       if (document.getElementById('kpiDailyRate')) document.getElementById('kpiDailyRate').textContent = `${dailyPct}%`;
       if (document.getElementById('kpiDailyBar')) document.getElementById('kpiDailyBar').style.width = `${dailyPct}%`;
 
-      const certLogs = APP_STATE.rawData.Training_log || [];
-      const alertCerts = certLogs.filter(c => ['expired', 'expiring soon'].includes(String(c['Certificate Status'] || '').toLowerCase()));
+      // ใช้ฟังก์ชันคัดกรองใบเซอร์ที่ตัดคนที่ต่อบัตรใหม่ทดแทนแล้วออกอัตโนมัติ
+      const alertCerts = getFilteredAlertCertificates();
       if (document.getElementById('kpiCertAlert')) document.getElementById('kpiCertAlert').textContent = `${alertCerts.length} รายการ`;
 
-      const capas = (APP_STATE.rawData.App_CAPA || []).filter(c => String(c.Status).toLowerCase() !== 'closed' && matchGlobalTeamFilter(c.Team_Code, c.Team_Type));
-      const openTasks = (APP_STATE.rawData.App_Safety_Tasks || []).filter(t => !String(t.Status).includes('เสร็จ') && matchGlobalTeamFilter(t.Team_Code, t.Team_Type));
+      const capas = (APP_STATE.rawData.App_CAPA || []).filter(c => String(c.Status).toLowerCase() !== 'closed' && matchGlobalTeamFilter(c.Team_Code, c.Team_Type, '', '', c.Created_Date));
+      const openTasks = (APP_STATE.rawData.App_Safety_Tasks || []).filter(t => !String(t.Status).includes('เสร็จ') && matchGlobalTeamFilter(t.Team_Code, t.Team_Type, '', '', t.Assigned_Date));
       if (document.getElementById('kpiCapaOpen')) {
         document.getElementById('kpiCapaOpen').textContent = `${capas.length + openTasks.length} รายการ`;
       }
@@ -2377,10 +3052,12 @@
       // ระบบวิเคราะห์และเสนอแนะอัจฉริยะ (Smart Recommendation Engine)
       const adviceList = [];
       if (shortageTeams.length > 0) {
-        adviceList.push(`⚠️ <strong>ด้านกำลังคน:</strong> พบ ${shortageTeams.length} ทีมกำลังคนต่ำกว่าเกณฑ์ (${shortageTeams.map(t => t.Team).join(', ')}) แนะนำให้ใช้ระบบ <em>คัดกรองใบเซอร์ก่อนย้ายทีม</em> เพื่อเกลี่ยกำลังพลทดแทนชั่วคราว`);
+        adviceList.push(`⚠️ <strong>ด้านกำลังคน:</strong> พบ ${shortageTeams.length} ทีมกำลังคนต่ำกว่าเกณฑ์ (${shortageTeams.slice(0, 4).map(t => getCol(t, 'Team', 'Team_Code')).join(', ')}) แนะนำให้คลิกดูรายชื่อสมาชิกในทีมและใช้ระบบ <em>คัดกรองใบเซอร์ก่อนย้ายทีม</em>`);
       }
       if (alertCerts.length > 0) {
-        adviceList.push(`🎓 <strong>ด้านใบรับรอง (Training):</strong> มีใบเซอร์หมดอายุ/ใกล้หมดอายุ ${alertCerts.length} รายการ (เช่น ${alertCerts[0]['Name-Surname']} หลักสูตร ${alertCerts[0].Module}) ควรวางแผนส่งอบรมต่ออายุทันทีก่อนเข้าหน้างานลูกค้า BBTEC/True`);
+        const firstEmp = getCol(alertCerts[0], 'Name-Surname');
+        const firstMod = getCol(alertCerts[0], 'Module');
+        adviceList.push(`🎓 <strong>ด้านใบรับรอง (Training):</strong> มีใบเซอร์หมดอายุ/ใกล้หมดอายุที่ยังไม่ได้ต่ออายุใหม่ ${alertCerts.length} รายการ (เช่น ${firstEmp} หลักสูตร ${firstMod}) คลิกที่ตารางด้านล่างเพื่อดูประวัติอบรมทั้งหมด`);
       }
       if (capas.length > 0 || openTasks.length > 0) {
         adviceList.push(`🛠️ <strong>ด้านการติดตามแก้ไข:</strong> มีงาน CAPA ค้างปิด ${capas.length} รายการ และงานมอบหมายทีมค้างส่ง ${openTasks.length} งาน แนะนำให้ติดตามรูปหลักฐานปิดงานก่อนครบกำหนด Due Date`);
@@ -2406,14 +3083,15 @@
       const tbody = document.getElementById('dashboardGroupTable');
       if (tbody) {
         tbody.innerHTML = groups.map(g => {
-          const gTeams = filteredTeams.filter(t => String(t.Team_Type).toUpperCase() === g.code);
-          const totalMp = gTeams.reduce((acc, cur) => acc + Number(cur.Current_Manpower || 0), 0);
-          const reqMp = gTeams.reduce((acc, cur) => acc + Number(cur.Required_Manpower || 0), 0);
+          const gTeams = filteredTeams.filter(t => String(getCol(t, 'Team Type', 'Team_Type')).toUpperCase() === g.code);
+          const totalMp = gTeams.reduce((acc, cur) => acc + Number(getCol(cur, 'Current Manpower', 'Current_Manpower') || 0), 0);
+          const reqMp = gTeams.reduce((acc, cur) => acc + Number(getCol(cur, 'Required Manpower', 'Required_Manpower') || 0), 0);
           const readyPct = reqMp > 0 ? Math.min(100, Math.round((totalMp / reqMp) * 100)) : (gTeams.length > 0 ? 100 : 0);
+          const isSelectedGroup = (APP_STATE.filters.teamType || []).includes(g.code);
 
           return `
-            <tr onclick="quickFilterGroup('${g.code}')" class="cursor-pointer hover:bg-blue-50/60 transition">
-              <td class="py-3 px-4 font-semibold text-slate-900">${g.label}</td>
+            <tr onclick="quickFilterGroup('${g.code}')" class="cursor-pointer ${isSelectedGroup ? 'bg-blue-50/90' : 'hover:bg-blue-50/60'} transition">
+              <td class="py-3 px-4 font-semibold text-slate-900">${g.label} ${isSelectedGroup ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white">เลือกอยู่</span>' : ''}</td>
               <td class="py-3 px-4 text-center font-bold">${gTeams.length}</td>
               <td class="py-3 px-4 text-center">${totalMp} / ${reqMp || totalMp} คน</td>
               <td class="py-3 px-4 w-44">
@@ -2432,6 +3110,71 @@
             </tr>
           `;
         }).join('');
+      }
+
+      // เติมตาราง 1: รายชื่อทีมปฏิบัติการ (กดเปิด Team Detail Modal)
+      const teamListBody = document.getElementById('dashboardTeamListBody');
+      const teamListCount = document.getElementById('dashTeamListCount');
+      if (teamListCount) teamListCount.textContent = `${filteredTeams.length} ทีม`;
+      if (teamListBody) {
+        if (filteredTeams.length === 0) {
+          teamListBody.innerHTML = '<tr><td colspan="4" class="py-5 px-4 text-center text-slate-400">ไม่พบรายชื่อทีมในตัวกรองนี้</td></tr>';
+        } else {
+          teamListBody.innerHTML = filteredTeams.map(t => {
+            const tCode = getCol(t, 'Team', 'Team_Code');
+            const tType = getCol(t, 'Team Type', 'Team_Type');
+            const tLoc = getCol(t, 'Work Location', 'Work_Location');
+            const tZone = getCol(t, 'Zone');
+            const cur = getCol(t, 'Current Manpower', 'Current_Manpower') || 0;
+            const req = getCol(t, 'Required Manpower', 'Required_Manpower') || 0;
+            const st = getCol(t, 'Manpower Status', 'Manpower_Status') || 'Normal';
+            const isNormal = String(st).toLowerCase() === 'normal';
+            return `
+              <tr onclick="openTeamDetailModal('${tCode}')" class="cursor-pointer hover:bg-sky-50 transition">
+                <td class="py-2.5 px-4">
+                  <p class="font-bold text-blue-700 hover:underline">${tCode}</p>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${tType}</span>
+                </td>
+                <td class="py-2.5 px-4 text-slate-700">${tLoc} / ${tZone}</td>
+                <td class="py-2.5 px-4 text-center font-bold">${cur}/${req}</td>
+                <td class="py-2.5 px-4 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isNormal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${st}</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // เติมตาราง 2: แจ้งเตือนใบเซอร์หมดอายุ/ใกล้หมดอายุ (กดเปิดประวัติการอบรม + รูปพนักงาน)
+      const certAlertBody = document.getElementById('dashboardCertAlertBody');
+      const certAlertCount = document.getElementById('dashCertAlertCount');
+      if (certAlertCount) certAlertCount.textContent = `${alertCerts.length} รายการ`;
+      if (certAlertBody) {
+        if (alertCerts.length === 0) {
+          certAlertBody.innerHTML = '<tr><td colspan="4" class="py-5 px-4 text-center text-emerald-600 font-semibold">✅ ไม่มีใบเซอร์หมดอายุค้างดำเนินการ</td></tr>';
+        } else {
+          certAlertBody.innerHTML = alertCerts.map(c => {
+            const empId = getCol(c, 'Employee ID', 'Employee_ID');
+            const empName = getCol(c, 'Name-Surname');
+            const mod = getCol(c, 'Module');
+            const exp = formatDateDisplay(getCol(c, 'Expiry Date', 'Expiry_Date'));
+            const bInfo = c._badgeInfo || getCertExpiryBadgeInfo(exp, getCol(c, 'Certificate Status', 'Certificate_Status'));
+            return `
+              <tr onclick="openEmployeeTrainingHistory('${empId}')" class="cursor-pointer hover:bg-rose-50/70 transition">
+                <td class="py-2.5 px-4">
+                  <p class="font-bold text-slate-900 hover:text-rose-700">${empName}</p>
+                  <p class="text-[10px] text-slate-500">${c._teamCode || empId}</p>
+                </td>
+                <td class="py-2.5 px-4 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold">${mod}</span></td>
+                <td class="py-2.5 px-4 font-mono text-[11px] whitespace-nowrap">${exp}</td>
+                <td class="py-2.5 px-4 text-center whitespace-nowrap">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${bInfo.cls}">${bInfo.text}</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
       }
 
       // การ์ดสรุประดับความเสี่ยง
@@ -2483,26 +3226,36 @@
       const tbody = document.getElementById('trainingTableBody');
       if (!tbody) return;
       const kw = (document.getElementById('certSearchInput')?.value || '').toLowerCase();
+      const emps = APP_STATE.rawData.Employee_Master || [];
+
       const logs = (APP_STATE.rawData.Training_log || []).filter(l => {
+        const empId = String(getCol(l, 'Employee ID', 'Employee_ID') || '').trim();
+        const empObj = emps.find(e => String(getCol(e, 'Employee ID', 'Employee_ID') || '').trim() === empId) || {};
+        const teamCode = getCol(empObj, 'Team');
+        const teamType = getCol(empObj, 'Team Type', 'Team_Type');
+        const expDate = formatDateDisplay(getCol(l, 'Expiry Date', 'Expiry_Date'));
+
+        if (!matchGlobalTeamFilter(teamCode, teamType, '', '', expDate)) return false;
+
         if (!kw) return true;
-        return String(l['Name-Surname'] || '').toLowerCase().includes(kw) ||
-               String(l['Employee ID'] || '').toLowerCase().includes(kw) ||
-               String(l.Module || '').toLowerCase().includes(kw);
+        return String(getCol(l, 'Name-Surname') || '').toLowerCase().includes(kw) ||
+               empId.toLowerCase().includes(kw) ||
+               String(getCol(l, 'Module') || '').toLowerCase().includes(kw);
       });
 
-      tbody.innerHTML = logs.slice(0, 50).map(l => {
-        const st = String(l['Certificate Status'] || 'Valid');
-        let badge = 'bg-emerald-100 text-emerald-800';
-        if (st.toLowerCase().includes('expiring')) badge = 'bg-amber-100 text-amber-800';
-        if (st.toLowerCase().includes('expired')) badge = 'bg-rose-100 text-rose-800';
+      tbody.innerHTML = logs.slice(0, 80).map(l => {
+        const empId = getCol(l, 'Employee ID', 'Employee_ID') || '-';
+        const expVal = getCol(l, 'Expiry Date', 'Expiry_Date');
+        const stVal = getCol(l, 'Certificate Status', 'Certificate_Status');
+        const bInfo = getCertExpiryBadgeInfo(expVal, stVal);
 
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-mono">${l['Employee ID'] || '-'}</td>
-            <td class="py-3 px-4 font-medium text-slate-900">${l['Name-Surname'] || '-'}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold mr-1">${l.Module || '-'}</span> ${l.Course || ''}</td>
-            <td class="py-3 px-4">${l['Expiry Date'] || '-'}</td>
-            <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${st}</span></td>
+          <tr onclick="openEmployeeTrainingHistory('${empId}')" class="cursor-pointer hover:bg-slate-50">
+            <td class="py-3 px-4 font-mono text-blue-700 font-semibold whitespace-nowrap">${empId}</td>
+            <td class="py-3 px-4 font-medium text-slate-900">${getCol(l, 'Name-Surname') || '-'}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold mr-1">${getCol(l, 'Module') || '-'}</span> ${getCol(l, 'Course') || ''}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${formatDateDisplay(expVal)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap"><span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${bInfo.cls}">${bInfo.text}</span></td>
           </tr>
         `;
       }).join('');
@@ -2541,13 +3294,17 @@
     function initDoModules() {
       const teams = APP_STATE.rawData.Team_Master || [];
       const optionsHtml = '<option value="">-- เลือกทีมปฏิบัติงาน --</option>' +
-        teams.map(t => `<option value="${t.Team}" data-type="${t.Team_Type}">${t.Team} (${t.Team_Type})</option>`).join('');
+        teams.map(t => {
+          const code = getCol(t, 'Team', 'Team_Code');
+          const type = getCol(t, 'Team Type', 'Team_Type');
+          return `<option value="${code}" data-type="${type}">${code} (${type})</option>`;
+        }).join('');
 
       const dSel = document.getElementById('dailyTeamSelect');
-      if (dSel && dSel.options.length <= 1) dSel.innerHTML = optionsHtml;
+      if (dSel) dSel.innerHTML = optionsHtml;
 
       const vSel = document.getElementById('vehTeamSelect');
-      if (vSel && vSel.options.length <= 1) vSel.innerHTML = optionsHtml;
+      if (vSel) vSel.innerHTML = optionsHtml;
 
       renderDailyChecklist();
       renderDailyLogTable();
@@ -2953,7 +3710,11 @@
     function renderEquipmentMonitor() {
       const tbody = document.getElementById('equipmentTableBody');
       if (!tbody) return;
-      const rows = APP_STATE.rawData.Monthly_Safety_Check_Log || [];
+      const rows = (APP_STATE.rawData.Monthly_Safety_Check_Log || []).filter(r => {
+        const teamCode = r['Team CM'] || r['Team OFC'] || r['Team B2B'] || r['Team PM'] || '';
+        const ts = formatDateDisplay(r['ประทับเวลา']);
+        return matchGlobalTeamFilter(teamCode, '', '', '', ts);
+      });
       tbody.innerHTML = rows.map((r, idx) => {
         const teamCode = r['Team CM'] || r['Team OFC'] || r['Team B2B'] || r['Team PM'] || 'PS-TEAM';
         const inspector = r['ชื่อ-สกุล หัวหน้าทีม / ผู้ตรวจสอบ'] || '-';
@@ -2963,15 +3724,15 @@
 
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-bold text-slate-900">${teamCode}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${teamCode}</td>
             <td class="py-3 px-4">${inspector}</td>
             <td class="py-3 px-4 text-rose-700 font-medium">${remark}</td>
-            <td class="py-3 px-4 text-right font-bold text-slate-800">${estBudget}</td>
-            <td class="py-3 px-4 text-center">
+            <td class="py-3 px-4 text-right font-bold text-slate-800 whitespace-nowrap">${estBudget}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
               ${photoUrl ? `<a href="${photoUrl}" target="_blank" class="text-blue-600 underline font-semibold">เปิดดูรูป</a>` : '-'}
             </td>
-            <td class="py-3 px-4 text-center">
-              <button id="eqConfirmBtn_${idx}" onclick="confirmEquipmentRow(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold text-[11px]">
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button id="eqConfirmBtn_${idx}" onclick="confirmEquipmentRow(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold text-[11px] whitespace-nowrap">
                 ยืนยันรับทราบ
               </button>
             </td>
@@ -2992,16 +3753,16 @@
     function renderQuizMonitor() {
       const tbody = document.getElementById('quizTableBody');
       if (!tbody) return;
-      const rows = (APP_STATE.rawData.BBS_SafetyTalk_Log || []).filter(r => matchGlobalTeamFilter(r['ทีมงาน'], ''));
+      const rows = (APP_STATE.rawData.BBS_SafetyTalk_Log || []).filter(r => matchGlobalTeamFilter(r['ทีมงาน'], '', '', '', formatDateDisplay(r['ประทับเวลา'])));
       tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4">${r['ประทับเวลา'] || '-'}</td>
-          <td class="py-3 px-4 font-bold">${r['ทีมงาน'] || '-'}</td>
+          <td class="py-3 px-4 whitespace-nowrap">${r['ประทับเวลา'] || '-'}</td>
+          <td class="py-3 px-4 font-bold whitespace-nowrap">${r['ทีมงาน'] || '-'}</td>
           <td class="py-3 px-4">${r['ชื่อ-สกุล ผู้เข้าร่วม'] || '-'}</td>
           <td class="py-3 px-4">${r['เรื่อง'] || '-'}</td>
-          <td class="py-3 px-4 text-center font-bold text-blue-700">${r['คะแนน'] || '-'}</td>
-          <td class="py-3 px-4 text-center">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">${r.Result || 'ผ่านเกณฑ์'}</span>
+          <td class="py-3 px-4 text-center font-bold text-blue-700 whitespace-nowrap">${r['คะแนน'] || '-'}</td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold whitespace-nowrap">${r.Result || 'ผ่านเกณฑ์'}</span>
           </td>
         </tr>
       `).join('');
@@ -3019,11 +3780,17 @@
 
       const teams = APP_STATE.rawData.Team_Master || [];
       const optionsHtml = '<option value="">-- เลือกทีมงาน --</option>' +
-        teams.map(t => `<option value="${t.Team}" data-type="${t.Team_Type}" data-loc="${t.Work_Location}" data-zone="${t.Zone}">${t.Team} (${t.Team_Type})</option>`).join('');
+        teams.map(t => {
+          const code = getCol(t, 'Team', 'Team_Code');
+          const type = getCol(t, 'Team Type', 'Team_Type');
+          const loc = getCol(t, 'Work Location', 'Work_Location');
+          const zone = getCol(t, 'Zone');
+          return `<option value="${code}" data-type="${type}" data-loc="${loc}" data-zone="${zone}">${code} (${type})</option>`;
+        }).join('');
 
       ['auditTeamSelect', 'incTeamSelect', 'taskTeamSelect'].forEach(selId => {
         const el = document.getElementById(selId);
-        if (el && el.options.length <= 1) el.innerHTML = optionsHtml;
+        if (el) el.innerHTML = optionsHtml;
       });
 
       renderAuditTable();
