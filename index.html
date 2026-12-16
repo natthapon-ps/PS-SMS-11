@@ -295,6 +295,10 @@
 
           <!-- Session Switcher / Logout -->
           <div class="flex items-center gap-1.5">
+            <button id="sync-status-btn" onclick="openApiConfigModal()" title="ตั้งค่าเชื่อมต่อ Google Sheets" class="px-2.5 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition flex items-center gap-1">
+              <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+              <span id="sync-status-label">เชื่อมต่อ Google Sheet</span>
+            </button>
             <button onclick="exportAllToCsv()" title="ส่งออก CSV/Excel" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition flex items-center gap-1">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">Export CSV</span>
@@ -1052,6 +1056,37 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: GOOGLE SHEETS API CONFIG ==================== -->
+  <div id="api-config-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeApiConfigModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-gradient-to-r from-blue-900 to-indigo-800 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">ตั้งค่าเชื่อมต่อฐานข้อมูล Google Sheets</h3>
+          <p class="text-xs text-blue-100">วางลิงก์ Web App URL ที่ได้จากการ Deploy ไฟล์ Code.gs</p>
+        </div>
+        <button onclick="closeApiConfigModal()" class="p-1.5 rounded-lg hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-slate-700">
+        <div>
+          <label class="block font-bold text-slate-800 mb-1.5">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+          <input type="url" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 space-y-1">
+          <p class="font-bold">วิธีนำลิงก์มาเชื่อมต่อ:</p>
+          <p>1. เปิดไฟล์ <strong>Code.gs</strong> ใน Google Apps Script แล้วกด <strong>Deploy &gt; Manage deployments</strong></p>
+          <p>2. คัดลอก <strong>Web app URL</strong> แล้วนำมาวางในช่องด้านบน จากนั้นกดบันทึกและซิงค์ข้อมูล</p>
+        </div>
+        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="clearApiUrlSetting()" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold">ล้างค่า URL</button>
+          <button type="button" onclick="closeApiConfigModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold">ยกเลิก</button>
+          <button type="button" onclick="saveApiUrlSetting()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm">บันทึกและซิงค์ข้อมูล</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT MASTER LOGIC ==================== -->
   <script>
     /**
@@ -1198,174 +1233,81 @@
       DSI: 'ps_sms_dsi_v2',
       VEHICLE: 'ps_sms_vehicle_v2',
       INCIDENTS: 'ps_sms_incidents_v2',
-      CAPA: 'ps_sms_capa_v2'
+      CAPA: 'ps_sms_capa_v2',
+      API_URL: 'PS_SMS_API_URL'
     };
 
-    let appState = {
-      session: null,
-      statuses: [],
-      dsis: [],
-      vehicles: [],
-      incidents: [],
-      capas: [],
-      tempPhotos: { dsi: [], vh: [], inc: [] },
-      charts: {},
-      pendingDelete: null
-    };
+    let API_URL = localStorage.getItem(KEYS.API_URL) || '';
 
-    function makeDemoSvg(title, sub, bg = '#eff6ff', stroke = '#1d4ed8') {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-          <rect width="600" height="360" fill="${bg}"/>
-          <rect x="20" y="20" width="560" height="320" rx="14" fill="#fff" stroke="${stroke}" stroke-width="2"/>
-          <text x="300" y="165" text-anchor="middle" font-family="Prompt,sans-serif" font-size="20" font-weight="700" fill="#0f172a">${title}</text>
-          <text x="300" y="198" text-anchor="middle" font-family="Sarabun,sans-serif" font-size="14" fill="#475569">${sub}</text>
-          <text x="300" y="305" text-anchor="middle" font-family="Prompt,sans-serif" font-size="11" font-weight="600" fill="${stroke}">PS-SMS • บจก. พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส</text>
-        </svg>
-      `.trim();
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    function openApiConfigModal() {
+      const input = document.getElementById('api-url-input');
+      if (input) input.value = API_URL;
+      document.getElementById('api-config-modal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
-    function seedInitialData() {
-      const today = new Date().toISOString().slice(0, 10);
-      if (!localStorage.getItem(KEYS.STATUS)) {
-        const demoStatuses = [
-          {
-            id: 'st-1',
-            date: today,
-            teamCode: 'PS-NR-CMI-NOD-001',
-            teamType: 'CM/NOD',
-            customer: 'BBTEC',
-            code: 'WORK-PARTIAL',
-            kpiEffect: 'COUNT_AS_REQUIRED',
-            priority: 1,
-            gps: '18.7961, 98.9792',
-            evidence: 'https://drive.google.com/ps-sms/nod-001-field',
-            note: 'ช่วงเช้าเข้าประชุม safety สำนักงาน ช่วงบ่ายออกแก้ไข Node CM-019 (บังคับตรวจ DSI ก่อนเริ่มงานหน้างาน)'
-          },
-          {
-            id: 'st-2',
-            date: today,
-            teamCode: 'PS-NR-LPN-OFC-001',
-            teamType: 'OFC',
-            customer: 'True',
-            code: 'WORK-FIELD',
-            kpiEffect: 'COUNT_AS_REQUIRED',
-            priority: 1,
-            gps: '18.5745, 99.0087',
-            evidence: 'https://drive.google.com/ps-sms/ofc-001-field',
-            note: 'ลากสาย OFC 12 Core อ.เมือง จ.ลำพูน'
-          },
-          {
-            id: 'st-3',
-            date: today,
-            teamCode: 'PS-CMI-B2B-001',
-            teamType: 'B2B',
-            customer: 'Ericsson',
-            code: 'EXEMPT-VEHICLE',
-            kpiEffect: 'EXEMPT',
-            priority: 2,
-            gps: '18.7654, 99.0123',
-            evidence: 'ใบรับรถศูนย์บริการ #SV-2026-884',
-            note: 'นำรถกระบะเช็กระยะ 80,000 กม. และเปลี่ยนผ้าเบรกทั้งวัน'
-          }
-        ];
-        localStorage.setItem(KEYS.STATUS, JSON.stringify(demoStatuses));
-      }
+    function closeApiConfigModal() {
+      document.getElementById('api-config-modal').classList.add('hidden');
+    }
 
-      if (!localStorage.getItem(KEYS.DSI)) {
-        const demoDsi = [
-          {
-            id: 'dsi-1',
-            docNo: `PS-DSI-${today.replace(/-/g, '')}-001`,
-            date: today,
-            teamCode: 'PS-NR-LPN-OFC-001',
-            teamType: 'OFC',
-            customer: 'True',
-            gps: '18.5745, 99.0087',
-            site: 'แนวเสาไฟฟ้า ถ.ลำพูน-ป่าซาง จ.ลำพูน',
-            inspector: 'นายธนกร สายใย',
-            ladderRule: LADDER_RULES['OFC'].type,
-            overallResult: 'ผ่านเกณฑ์ (PASS)',
-            items: DSI_TEMPLATES['OFC'].map(it => ({ code: it.code, title: it.title, level: it.level, status: 'PASS', note: 'ตรวจผ่านตามเกณฑ์' })),
-            photos: [
-              { id: 'dp-1', name: 'bamboo_ladder_ofc.svg', caption: 'การพาดและมัดบันไดไม้ไผ่ตามกฎทีม OFC', dataUrl: makeDemoSvg('หลักฐานการตรวจ DSI ทีม OFC', 'ใช้บันไดไม้ไผ่ + ตรวจวัดไฟรั่วผ่านเกณฑ์', '#f0fdf4', '#15803d') }
-            ]
-          }
-        ];
-        localStorage.setItem(KEYS.DSI, JSON.stringify(demoDsi));
+    function saveApiUrlSetting() {
+      const val = (document.getElementById('api-url-input')?.value || '').trim();
+      if (!val || !val.startsWith('http')) {
+        showToast('กรุณาระบุลิงก์ Web App URL ที่ขึ้นต้นด้วย https:// ให้ถูกต้อง', 'error');
+        return;
       }
+      API_URL = val;
+      localStorage.setItem(KEYS.API_URL, API_URL);
+      closeApiConfigModal();
+      syncWithGoogleSheets(true);
+    }
 
-      if (!localStorage.getItem(KEYS.VEHICLE)) {
-        const demoVehicles = [
-          {
-            id: 'vh-1',
-            docNo: `PS-VH-${today.replace(/-/g, '')}-001`,
-            mode: 'MONTHLY',
-            date: today,
-            teamCode: 'PS-NR-CMI-NOD-001',
-            teamType: 'CM/NOD',
-            customer: 'BBTEC',
-            plate: 'ผข 4821 เชียงใหม่',
-            inspector: 'นายสมชาย ใจดี',
-            gps: '18.7961, 98.9792',
-            score: 93,
-            defects: [
-              { code: 'VH-CHK-15', title: 'หมอนหนุนล้อ Wheel Chocks อย่างน้อย 1 คู่', level: 'MAJOR', remark: 'พบหมอนหนุนล้อยางชำรุด 1 อัน ดำเนินการเบิกเปลี่ยนใหม่' }
-            ],
-            items: VEHICLE_CHECKLIST_MASTER.map(m => ({
-              code: m.code,
-              title: m.title,
-              level: m.level,
-              status: m.code === 'VH-CHK-15' ? 'DEFECT' : 'PASS',
-              remark: m.code === 'VH-CHK-15' ? 'หมอนหนุนล้อชำรุด 1 อัน' : ''
-            })),
-            photos: [
-              { id: 'vp-1', name: 'vehicle_beacon_cones.svg', caption: 'ตรวจไฟวับวาบสีเหลือง Beacon Light และกรวยจราจรสะท้อนแสง', dataUrl: makeDemoSvg('ตรวจรถมาตรฐานโทรคมนาคม', 'Beacon Light & กรวยสะท้อนแสง 5 อัน • ผ่าน', '#eff6ff', '#1d4ed8') }
-            ]
-          }
-        ];
-        localStorage.setItem(KEYS.VEHICLE, JSON.stringify(demoVehicles));
+    function clearApiUrlSetting() {
+      API_URL = '';
+      localStorage.removeItem(KEYS.API_URL);
+      updateSyncBadge('unconfigured');
+      closeApiConfigModal();
+      showToast('ล้างค่าลิงก์ Google Sheets แล้ว (ทำงานในโหมดออฟไลน์)', 'info');
+    }
+
+    function updateSyncBadge(state) {
+      const btn = document.getElementById('sync-status-btn');
+      const label = document.getElementById('sync-status-label');
+      if (!btn || !label) return;
+      if (state === 'syncing') {
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold transition flex items-center gap-1';
+        label.textContent = 'กำลังซิงค์...';
+      } else if (state === 'connected') {
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition flex items-center gap-1';
+        label.textContent = 'ซิงค์ออนไลน์แล้ว';
+      } else if (state === 'error') {
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition flex items-center gap-1';
+        label.textContent = 'ซิงค์ไม่สำเร็จ (ตั้งค่า)';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition flex items-center gap-1';
+        label.textContent = 'เชื่อมต่อ Google Sheet';
       }
+    }
 
-      if (!localStorage.getItem(KEYS.INCIDENTS)) {
-        const demoInc = [
-          {
-            id: 'inc-1',
-            docNo: 'PS-INC-20261210-20261211-001',
-            incidentDate: '2026-12-10',
-            investigationDate: '2026-12-11',
-            type: 'Near Miss',
-            team: 'OFC',
-            customer: 'True',
-            title: 'ตรวจพบสายสื่อสารหย่อนต่ำกว่ามาตรฐานเหนือผิวจราจรก่อนเข้าปฏิบัติงาน',
-            location: 'ต.เหมืองง่า อ.เมือง จ.ลำพูน (18.5912, 99.0145)',
-            description: 'ทีม OFC ตรวจพบสาย Drop Wire ข้ามถนนหย่อนตัวต่ำกว่า 4.5 เมตร จึงตั้งกรวยจราจรและเปิดไฟวับวาบแจ้งเตือนรถบรรทุก ก่อนดึงปรับระดับสายให้ปลอดภัย',
-            fourMCategory: 'Media',
-            capaStatus: 'ปิดงานแล้ว (Closed)',
-            rootCause: 'กิ่งไม้พาดทับสายช่วงฝนตกหนักทำให้แคลมป์ยึดสายคลายตัว',
-            capaAction: 'ปรับตึงสายและเปลี่ยนแคลมป์ยึดใหม่ พร้อมตรวจแนวสายใกล้เคียงทั้งหมด',
-            photos: [
-              { id: 'ip-1', name: 'ofc_nearmiss.svg', caption: 'การตั้งกรวยเตือนจราจรก่อนปรับระดับสาย OFC', dataUrl: makeDemoSvg('หลักฐาน Near Miss ทีม OFC', 'การกั้นเขตจราจรก่อนปรับระดับสายสื่อสาร', '#fefce8', '#ca8a04') }
-            ]
-          }
-        ];
-        localStorage.setItem(KEYS.INCIDENTS, JSON.stringify(demoInc));
+    async function syncWithGoogleSheets(notify = false) {
+      if (!API_URL || !API_URL.startsWith('http')) {
+        updateSyncBadge('unconfigured');
+        return;
       }
-
-      if (!localStorage.getItem(KEYS.CAPA)) {
-        const demoCapa = [
-          {
-            id: 'capa-1',
-            refNo: `PS-VH-${today.replace(/-/g, '')}-001`,
-            source: 'Vehicle Inspection (VH-CHK-15)',
-            teamInfo: 'PS-NR-CMI-NOD-001 (CM/NOD • BBTEC)',
-            detail: 'VH-CHK-15: หมอนหนุนล้อ Wheel Chocks ชำรุด 1 อัน — เบิกชุดหมอนหนุนล้อยางใหม่ทดแทน',
-            level: 'MAJOR',
-            status: 'OPEN'
-          }
-        ];
-        localStorage.setItem(KEYS.CAPA, JSON.stringify(demoCapa));
+      updateSyncBadge('syncing');
+      try {
+        const sep = API_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${API_URL}${sep}refresh=1`);
+        const payload = await res.json();
+        if (payload && payload.status === 'success' && payload.data) {
+          updateSyncBadge('connected');
+          if (notify) showToast('เชื่อมต่อและดึงข้อมูลจาก Google Sheets สำเร็จ', 'success');
+        } else {
+          throw new Error(payload?.message || 'ไม่สามารถอ่านข้อมูลได้');
+        }
+      } catch (err) {
+        updateSyncBadge('error');
+        if (notify) showToast('เชื่อมต่อ Google Sheets ไม่สำเร็จ กรุณาตรวจสอบลิงก์และสิทธิ์ Deploy', 'error');
       }
     }
 
@@ -2941,6 +2883,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadAllData();
+      syncWithGoogleSheets(false);
       lucide.createIcons();
     });
   </script>
