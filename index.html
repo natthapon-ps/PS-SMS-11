@@ -1849,6 +1849,366 @@
 
   <script>
     // =========================================================================
+    // 1. GLOBAL STATE, CONFIGURATION & CORE NAVIGATION
+    // =========================================================================
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbz-o-n2_jQ2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q/exec';
+    let API_URL = localStorage.getItem('PS_SMS_API_URL') || '';
+
+    let DB = {
+      Monthly_Safety_Check_Log: [],
+      BBS_SafetyTalk_Log: [],
+      Training_log: [],
+      Employee_Master: [],
+      Team_Master: [],
+      Lookup_Master: [],
+      Training_Requirement_Master: [],
+      PPE_Requirement_Master: [],
+      Master_Inspection_Require: [],
+      Daily_Work_Status_Rules: [],
+      App_Policy_Docs: [],
+      App_JSA_HIRA: [],
+      Daily_Safety_Inspection_Log: [],
+      Vehicle_Inspection_Log: [],
+      App_Safety_Audit_Log: [],
+      App_Incidents: [],
+      App_CAPA: [],
+      App_PPE_Transfer: []
+    };
+
+    const FILTER_STATE = {
+      years: new Set(),
+      months: new Set(),
+      locations: new Set(),
+      zones: new Set(),
+      teamTypes: new Set(),
+      teams: new Set()
+    };
+
+    const PHOTO_STORES = {
+      daily: [],
+      vhMain: [],
+      vhDefect: [],
+      audit: [],
+      incident: [],
+      capaClose: []
+    };
+
+    const CHARTS = { teamType: null, certStatus: null, pdca: null };
+    let IS_POLICY_EDITING = false;
+    let DEFAULT_POLICY_HTML = '';
+    let CURRENT_GALLERY_URLS = [];
+    let CURRENT_LIGHTBOX_INDEX = 0;
+    let deferredInstallPrompt = null;
+
+    const QUICK_COMMANDS = [
+      { icon: '📊', title: 'ไปที่ Dashboard ภาพรวม', desc: 'ดู KPI กำลังพล ใบเซอร์ และกราฟ PDCA', action: () => switchMainTab('dashboard') },
+      { icon: '📜', title: 'นโยบายความปลอดภัย (SHE Policy)', desc: 'แก้ไข พิมพ์ A4 และลงนามรับทราบนโยบาย', action: () => { switchMainTab('plan'); switchSubTab('plan', 'policy'); } },
+      { icon: '🛡️', title: 'JSA / Risk Assessment & 5x5 Matrix', desc: 'ประเมินความเสี่ยงและโหลดชุดมาตรฐานงานโทรคมนาคม', action: () => { switchMainTab('plan'); switchSubTab('plan', 'hira'); } },
+      { icon: '🎓', title: 'ตรวจสอบใบรับรอง (Training Matrix)', desc: 'ค้นหาวันหมดอายุใบเซอร์รายบุคคล', action: () => { switchMainTab('plan'); switchSubTab('plan', 'training'); } },
+      { icon: '🦺', title: 'บันทึกตรวจ Safety รายวัน', desc: 'ตรวจความปลอดภัยก่อนเริ่มงานและทบทวน JSA หน้างาน', action: () => { switchMainTab('do'); switchSubTab('do', 'daily'); } },
+      { icon: '🚐', title: 'ตรวจสภาพยานพาหนะ (3 โหมด)', desc: 'ตรวจประจำเดือน สุ่มหน้างาน หรือสุ่มออนไลน์', action: () => { switchMainTab('do'); switchSubTab('do', 'vehicle'); } },
+      { icon: '🔎', title: 'สุ่มตรวจหน้างานของ จป. (Audit)', desc: 'บันทึกผลสุ่มตรวจออนไลน์ / ออนไซต์', action: () => { switchMainTab('check'); switchSubTab('check', 'audit'); } },
+      { icon: '🚨', title: 'แจ้งอุบัติเหตุ / Near Miss', desc: 'รายงานเหตุการณ์ สอบสวน และเปิดงาน CAPA', action: () => { switchMainTab('check'); switchSubTab('check', 'incident'); } },
+      { icon: '🎯', title: 'ติดตามแก้ไข CAPA Tracker', desc: 'ดูบอร์ดงานค้างแก้ไขและอัปโหลดรูปปิดงาน', action: () => { switchMainTab('act'); switchSubTab('act', 'capa'); } },
+      { icon: '⚙️', title: 'ตั้งค่า Google Apps Script URL', desc: 'เชื่อมต่อหรือเปลี่ยนลิงก์ Web App API', action: () => promptApiUrlSetting() }
+    ];
+
+    function switchMainTab(tabName) {
+      ['dashboard', 'plan', 'do', 'check', 'act'].forEach(t => {
+        const view = document.getElementById('view-' + t);
+        const nav = document.getElementById('nav-' + t);
+        if (view) view.classList.toggle('hidden', t !== tabName);
+        if (nav) {
+          nav.className = (t === tabName)
+            ? 'nav-item-active px-3 py-1.5 rounded-lg transition'
+            : 'text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition';
+        }
+      });
+
+      const titles = {
+        dashboard: 'Dashboard ภาพรวม',
+        plan: 'PLAN (นโยบาย / JSA-RA / ใบเซอร์)',
+        do: 'DO (ตรวจรายวัน / รถ / PPE)',
+        check: 'CHECK (สุ่มตรวจ จป. / อุบัติเหตุ)',
+        act: 'ACT (CAPA บอร์ด / ประชุมทบทวน)'
+      };
+      const bcMain = document.getElementById('breadcrumb-main');
+      const bcSep = document.getElementById('breadcrumb-sep');
+      const bcSub = document.getElementById('breadcrumb-sub');
+      if (bcMain) bcMain.textContent = titles[tabName] || tabName;
+      if (bcSep) bcSep.classList.toggle('hidden', tabName === 'dashboard');
+      if (bcSub && tabName === 'dashboard') bcSub.textContent = '';
+    }
+
+    function switchSubTab(mainTab, subName) {
+      const subMap = {
+        plan: ['policy', 'hira', 'training'],
+        do: ['daily', 'vehicle', 'ppe', 'quiz'],
+        check: ['audit', 'incident'],
+        act: ['capa', 'mrm']
+      };
+      (subMap[mainTab] || []).forEach(s => {
+        const pane = document.getElementById(`pane-${mainTab}-${s}`);
+        const btn = document.getElementById(`sub-${mainTab}-${s}`);
+        if (pane) pane.classList.toggle('hidden', s !== subName);
+        if (btn) {
+          btn.className = (s === subName)
+            ? 'subtab-active py-3 whitespace-nowrap'
+            : 'py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap';
+        }
+      });
+      const bcSub = document.getElementById('breadcrumb-sub');
+      const activeBtn = document.getElementById(`sub-${mainTab}-${subName}`);
+      if (bcSub && activeBtn) bcSub.textContent = activeBtn.textContent;
+    }
+
+    function scrollToElement(elId) {
+      const el = document.getElementById(elId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // 2. PWA MANIFEST, APP ICON & INSTALL MODAL
+    // =========================================================================
+    function setupAppIconsAndManifest() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(1, '#312e81');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 180px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('PS', 256, 220);
+        ctx.font = 'bold 64px sans-serif';
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillText('SMS', 256, 360);
+
+        const iconUrl = canvas.toDataURL('image/png');
+        const fav = document.getElementById('pwa-favicon');
+        const apple = document.getElementById('pwa-apple-icon');
+        const preview = document.getElementById('install-preview-icon');
+        if (fav) fav.href = iconUrl;
+        if (apple) apple.href = iconUrl;
+        if (preview) preview.src = iconUrl;
+
+        const manifest = {
+          name: 'PS-SMS | Poonsub Safety Management System',
+          short_name: 'PS-SMS',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestEl = document.getElementById('pwa-manifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('btn-trigger-pwa-install');
+        if (btn) btn.classList.remove('hidden');
+      });
+    }
+
+    function openInstallGuideModal() {
+      document.getElementById('install-guide-modal')?.classList.remove('hidden');
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('install-guide-modal')?.classList.add('hidden');
+    }
+
+    async function triggerNativePwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      closeInstallGuideModal();
+    }
+
+    // =========================================================================
+    // 3. DATA SYNC ENGINE (CACHE + JSONP / FETCH BRIDGE + DEMO SEED)
+    // =========================================================================
+    function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
+    function fetchJsonp(url, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'psSmsJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error('JSONP timeout'));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}`;
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          reject(new Error('JSONP script error'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function seedFallbackMasterDataIfEmpty() {
+      if (!DB.Team_Master || DB.Team_Master.length === 0) {
+        DB.Team_Master = [
+          { Team_Code: 'CMI-NOD-01', Team_Type: 'NOD', Location: 'เชียงใหม่', Zone: 'North-1', Min_Manpower: 2 },
+          { Team_Code: 'CMI-OFC-01', Team_Type: 'OFC', Location: 'เชียงใหม่', Zone: 'North-1', Min_Manpower: 3 },
+          { Team_Code: 'CMI-B2B-01', Team_Type: 'B2B', Location: 'เชียงใหม่', Zone: 'North-1', Min_Manpower: 2 },
+          { Team_Code: 'LPN-PM-01', Team_Type: 'PM', Location: 'ลำพูน', Zone: 'North-1', Min_Manpower: 2 }
+        ];
+      }
+      if (!DB.Employee_Master || DB.Employee_Master.length === 0) {
+        DB.Employee_Master = [
+          { 'Employee ID': 'PS-001', 'Name-Surname': 'นาย ณัฐพล แก้วกันทา', Position: 'Safety Tech. Officer', Team: 'CMI-NOD-01', Status: 'Active', Phone: '081-000-0001' },
+          { 'Employee ID': 'PS-002', 'Name-Surname': 'นาย สมชาย ใจดี', Position: 'Team Leader', Team: 'CMI-NOD-01', Status: 'Active', Phone: '081-000-0002' },
+          { 'Employee ID': 'PS-003', 'Name-Surname': 'นาย อนันต์ รักงาน', Position: 'Technician', Team: 'CMI-NOD-01', Status: 'Active', Phone: '081-000-0003' },
+          { 'Employee ID': 'PS-004', 'Name-Surname': 'นาย วีระชัย มั่นคง', Position: 'Team Leader', Team: 'CMI-OFC-01', Status: 'Active', Phone: '081-000-0004' },
+          { 'Employee ID': 'PS-005', 'Name-Surname': 'นาย กิตติพงษ์ แสงทอง', Position: 'Technician', Team: 'CMI-OFC-01', Status: 'Active', Phone: '081-000-0005' },
+          { 'Employee ID': 'PS-006', 'Name-Surname': 'นาย ธนากร ศรีสุข', Position: 'Team Leader', Team: 'CMI-B2B-01', Status: 'Active', Phone: '081-000-0006' },
+          { 'Employee ID': 'PS-007', 'Name-Surname': 'นาย ภานุวัฒน์ พรมมา', Position: 'Team Leader', Team: 'LPN-PM-01', Status: 'Active', Phone: '081-000-0007' }
+        ];
+      }
+      if (!DB.Daily_Work_Status_Rules || DB.Daily_Work_Status_Rules.length === 0) {
+        DB.Daily_Work_Status_Rules = [
+          { Status_Code: 'FIELD_WORK', Status_Display_TH: 'ออกปฏิบัติงานหน้างานปกติ', Require_Safety_Checklist: 'TRUE' },
+          { Status_Code: 'STANDBY_OFFICE', Status_Display_TH: 'สแตนด์บายสำนักงาน / เตรียมอุปกรณ์', Require_Safety_Checklist: 'FALSE' },
+          { Status_Code: 'VEHICLE_MAINT', Status_Display_TH: 'นำรถเข้าศูนย์บริการ / ซ่อมบำรุง', Require_Safety_Checklist: 'FALSE' },
+          { Status_Code: 'DAY_OFF', Status_Display_TH: 'วันหยุดประจำสัปดาห์ / ลาพักผ่อน', Require_Safety_Checklist: 'FALSE' }
+        ];
+      }
+      if (!DB.Master_Inspection_Require || DB.Master_Inspection_Require.length === 0) {
+        DB.Master_Inspection_Require = [
+          { Requirement_ID: 'VH-CHK-01', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM,ONLINE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'เอกสารรถ', Inspection_Item: 'ป้ายภาษี พรบ. และประกันภัยยังไม่หมดอายุ', Acceptance_Criteria: 'แสดงป้ายชัดเจนและยังไม่หมดอายุ', Critical_Level: 'CRITICAL', Active: 'TRUE' },
+          { Requirement_ID: 'VH-CHK-02', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM,ONLINE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'ระบบความปลอดภัย', Inspection_Item: 'ระบบเบรก ไฟหน้า ไฟท้าย ไฟเลี้ยว และแตร', Acceptance_Criteria: 'ทำงานปกติครบทุกจุด', Critical_Level: 'CRITICAL', Active: 'TRUE' },
+          { Requirement_ID: 'VH-CHK-03', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM,ONLINE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'ยางและล้อ', Inspection_Item: 'สภาพดอกยางทั้ง 4 ล้อ และยางอะไหล่', Acceptance_Criteria: 'ดอกยางลึกไม่ต่ำกว่า 2 มม. ไม่บวมฉีกขาด', Critical_Level: 'CRITICAL', Active: 'TRUE' },
+          { Requirement_ID: 'VH-CHK-04', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'อุปกรณ์ฉุกเฉิน', Inspection_Item: 'ถังดับเพลิงเคมีแห้งประจำรถและชุดปฐมพยาบาล', Acceptance_Criteria: 'เข็มแรงดันอยู่แถบสีเขียว ไม่หมดอายุ', Critical_Level: 'MAJOR', Active: 'TRUE' },
+          { Requirement_ID: 'VH-CHK-05', Inspection_Domain: 'VEHICLE', Frequency: 'MONTHLY,ONSITE_RANDOM', Team_Type_Code: 'ALL', Required_Clients: 'ALL', Category: 'การบรรทุก', Inspection_Item: 'สายรัดบันไดและอุปกรณ์บนแร็คหลังคา', Acceptance_Criteria: 'มัดแน่นหนาไม่ยื่นเกินตัวรถ', Critical_Level: 'CRITICAL', Active: 'TRUE' }
+        ];
+      }
+      if (!DB.App_JSA_HIRA || DB.App_JSA_HIRA.length === 0) {
+        seedDefaultJsaTemplates(true);
+      }
+    }
+
+    function promptApiUrlSetting() {
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 bg-slate-900/75 z-[80] flex items-center justify-center p-4';
+      overlay.innerHTML = `
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-xs">
+          <h3 class="font-bold text-sm text-slate-900">⚙️ ตั้งค่า Google Apps Script Web App URL</h3>
+          <p class="text-slate-500">วางลิงก์ Web App URL จาก Google Apps Script เพื่อซิงค์ข้อมูลกับ Google Sheets และอัปโหลดรูปภาพลง Google Drive</p>
+          <input type="url" id="modal-api-url-input" value="${API_URL}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-api-url" class="px-3.5 py-2 rounded-lg border font-semibold">ปิด</button>
+            <button type="button" id="btn-save-api-url" class="px-4 py-2 rounded-lg bg-sky-600 text-white font-bold">💾 บันทึกและซิงค์</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      overlay.querySelector('#btn-cancel-api-url').onclick = () => overlay.remove();
+      overlay.querySelector('#btn-save-api-url').onclick = () => {
+        const val = overlay.querySelector('#modal-api-url-input').value.trim();
+        API_URL = val;
+        if (val) localStorage.setItem('PS_SMS_API_URL', val);
+        else localStorage.removeItem('PS_SMS_API_URL');
+        overlay.remove();
+        fetchAllData(true);
+      };
+    }
+
+    async function fetchAllData(forceRefresh = false) {
+      const badge = document.getElementById('sync-status');
+      if (badge) {
+        badge.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap';
+        badge.textContent = '⏳ กำลังซิงค์...';
+      }
+
+      // โหลดจาก Cache ในเครื่องก่อนเพื่อความรวดเร็ว
+      const cached = localStorage.getItem('PS_SMS_LOCAL_DB_CACHE');
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          DB = { ...DB, ...parsed };
+          seedFallbackMasterDataIfEmpty();
+          renderEntireApp();
+        } catch (e) {}
+      } else {
+        seedFallbackMasterDataIfEmpty();
+        renderEntireApp();
+      }
+
+      if (!API_URL) {
+        if (badge) {
+          badge.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap';
+          badge.textContent = '💾 โหมดออฟไลน์ (คลิกตั้งค่า API)';
+          badge.onclick = promptApiUrlSetting;
+        }
+        return;
+      }
+
+      try {
+        const url = forceRefresh ? `${API_URL}?refresh=1` : API_URL;
+        let payload = null;
+        try {
+          const res = await fetchWithTimeout(url, {}, 18000);
+          payload = await res.json();
+        } catch (fetchErr) {
+          payload = await fetchJsonp(url, 18000);
+        }
+
+        if (payload && payload.status === 'success' && payload.data) {
+          DB = { ...DB, ...payload.data };
+          seedFallbackMasterDataIfEmpty();
+          try {
+            localStorage.setItem('PS_SMS_LOCAL_DB_CACHE', JSON.stringify(DB));
+          } catch (quotaErr) {}
+          renderEntireApp();
+          if (badge) {
+            badge.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap';
+            badge.textContent = '🟢 ซิงค์ออนไลน์แล้ว';
+            badge.onclick = () => fetchAllData(true);
+          }
+          if (forceRefresh) showToast('ซิงค์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว', 'success');
+        } else {
+          throw new Error((payload && payload.message) || 'รูปแบบข้อมูลไม่ถูกต้อง');
+        }
+      } catch (err) {
+        console.warn('Sync warning:', err);
+        if (badge) {
+          badge.className = 'cursor-pointer text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap';
+          badge.textContent = '⚠️ ซิงค์ไม่สำเร็จ (คลิกลองใหม่)';
+          badge.onclick = promptApiUrlSetting;
+        }
+      }
+    }
+
+    // =========================================================================
     // 4. DATE PARSING, TEAM NORMALIZER & CERTIFICATE DEDUPLICATION HELPERS
     // =========================================================================
     function getNormalizedTeams() {
@@ -3297,72 +3657,6 @@
       return { pct, overall: fail > 0 ? 'FAIL' : 'PASS' };
     }
 
-    async function submitVehicleInspection() {
-      const teamCode = document.getElementById('vh-team').value;
-      const plate = document.getElementById('vh-plate').value.trim();
-      const inspectDate = document.getElementById('vh-date').value;
-      if (!teamCode || !plate || !inspectDate) return showToast('กรุณาระบุวันที่ รหัสทีม และทะเบียนรถให้ครบถ้วนครับ', 'warning');
-
-      const chkMap = {};
-      for (let i = 1; i <= 15; i++) chkMap['VH-CHK-' + String(i).padStart(2, '0')] = 'N/A';
-      document.querySelectorAll('.vh-chk-select').forEach(s => chkMap[s.getAttribute('data-vh-id')] = s.value);
-
-      const scoreObj = recalcVehicleScore();
-      const inspectId = 'VH-' + Date.now().toString().slice(-7);
-
-      const record = {
-        Inspect_ID: inspectId,
-        Timestamp: new Date().toLocaleString('th-TH'),
-        Inspect_Date: inspectDate,
-        Inspection_Mode: document.getElementById('vh-mode').value,
-        Team_Code: teamCode,
-        Team_Type: document.getElementById('vh-teamtype').value,
-        Client_Project: document.getElementById('vh-client').value,
-        Driver_Name: document.getElementById('vh-driver').value,
-        License_Plate: plate,
-        Vehicle_Category: document.getElementById('vh-category').value,
-        Tax_Insurance_Expiry: document.getElementById('vh-tax-exp').value,
-        Mileage: document.getElementById('vh-mileage').value,
-        GPS_Location: document.getElementById('vh-gps').value,
-        Google_Maps_Link: document.getElementById('vh-maps').value,
-        ...chkMap,
-        Score_Percent: scoreObj.pct + '%',
-        Overall_Result: scoreObj.overall,
-        Defect_Detail: document.getElementById('vh-defect').value,
-        Photo_Link_Main: getManualPhotoLinks('vhMain'),
-        Photo_Link_Defect: getManualPhotoLinks('vhDefect'),
-        Due_Date: document.getElementById('vh-due-date').value,
-        CAPA_Status: scoreObj.overall === 'FAIL' ? 'Open' : 'N/A',
-        CAPA_Close_Photo: '',
-        Inspector_Name: document.getElementById('vh-inspector').value
-      };
-
-      await postToSheet('Vehicle_Inspection_Log', record, {
-        Photo_Link_Main: PHOTO_STORES.vhMain,
-        Photo_Link_Defect: PHOTO_STORES.vhDefect
-      }, inspectId);
-
-      if (scoreObj.overall === 'FAIL') {
-        await postToSheet('App_CAPA', {
-          CAPA_ID: 'CAPA-' + Date.now().toString().slice(-6),
-          Created_Date: inspectDate,
-          Source_Module: 'Vehicle Inspection (' + record.Inspection_Mode + ')',
-          Source_Ref_ID: inspectId,
-          Team_Code: teamCode,
-          Team_Type: record.Team_Type,
-          Issue_Description: `รถทะเบียน ${plate}: ` + (record.Defect_Detail || 'ไม่ผ่านเกณฑ์ตรวจสภาพรถ'),
-          Severity: 'Critical',
-          Due_Date: record.Due_Date,
-          CAPA_Status: 'Open'
-        });
-      }
-
-      resetPhotoStore('vhMain');
-      resetPhotoStore('vhDefect');
-      showToast('บันทึกผลการตรวจสภาพรถทะเบียน ' + plate + ' เรียบร้อยแล้ว!', 'success');
-      fetchAllData(true);
-    }
-
     function renderVehicleLogsTable() {
       const all = DB.Vehicle_Inspection_Log || [];
       document.getElementById('vh-log-count').textContent = all.length + ' รายการ';
@@ -3530,89 +3824,6 @@
             <td class="px-3 py-2 font-bold ${r['Overall_Result'] === 'FAIL' ? 'text-rose-600' : 'text-emerald-600'}">${r['Overall_Result']} (${r['Score_Percent']})</td>
             <td class="px-3 py-2 text-center">
               <button onclick="viewAuditReport(${idx})" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap">
-                📄 ดูรายงาน (${photoCount} รูป)
-              </button>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    function onIncidentTeamChange() {
-      const sel = document.getElementById('inc-team');
-      const opt = sel.options[sel.selectedIndex];
-      document.getElementById('inc-teamtype').value = opt ? (opt.getAttribute('data-type') || '') : '';
-    }
-
-    async function submitIncidentReport() {
-      const incDate = document.getElementById('inc-date').value;
-      const teamCode = document.getElementById('inc-team').value;
-      const desc = document.getElementById('inc-desc').value.trim();
-      if (!incDate || !teamCode || !desc) return showToast('กรุณาระบุวันที่ ทีมงาน และรายละเอียดเหตุการณ์ครับ', 'warning');
-
-      const [empId, empName] = (document.getElementById('inc-person').value || '|').split('|');
-      const incId = 'INC-' + Date.now().toString().slice(-7);
-      const capaId = 'CAPA-' + Date.now().toString().slice(-6);
-
-      await postToSheet('App_Incidents', {
-        Incident_ID: incId,
-        Timestamp: new Date().toLocaleString('th-TH'),
-        Incident_Date: incDate,
-        Incident_Time: document.getElementById('inc-time').value,
-        Incident_Type: document.getElementById('inc-type').value,
-        Team_Code: teamCode,
-        Team_Type: document.getElementById('inc-teamtype').value,
-        Location_GPS: document.getElementById('inc-gps').value,
-        Injured_Person_ID: empId,
-        Injured_Person_Name: empName,
-        Incident_Description: desc,
-        Immediate_Action: document.getElementById('inc-immediate').value,
-        Root_Cause: document.getElementById('inc-root').value,
-        Photo_Link: getManualPhotoLinks('incident'),
-        CAPA_ID: capaId,
-        Status: 'Open',
-        Investigator_Name: 'นาย ณัฐพล แก้วกันทา'
-      }, { Photo_Link: PHOTO_STORES.incident }, incId);
-
-      await postToSheet('App_CAPA', {
-        CAPA_ID: capaId,
-        Created_Date: incDate,
-        Source_Module: 'Incident / Near Miss',
-        Source_Ref_ID: incId,
-        Team_Code: teamCode,
-        Team_Type: document.getElementById('inc-teamtype').value,
-        Issue_Description: `[${document.getElementById('inc-type').value}] ${desc}`,
-        Severity: 'Critical',
-        CAPA_Status: 'Open'
-      });
-
-      document.getElementById('inc-desc').value = '';
-      resetPhotoStore('incident');
-      showToast('บันทึกรายงานเหตุการณ์และเปิดรหัส CAPA ติดตามแก้ไขเรียบร้อยแล้ว', 'success');
-      fetchAllData(true);
-    }
-
-    function renderIncidentTable() {
-      const all = DB.App_Incidents || [];
-      document.getElementById('inc-count-badge').textContent = all.length + ' รายการ';
-      const tbody = document.getElementById('inc-tbody');
-      if (all.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-emerald-600 font-semibold">🎉 ยังไม่มีรายงานอุบัติเหตุ / Near Miss (Zero Accident)</td></tr>';
-        return;
-      }
-      const indices = all.map((_, i) => i).reverse();
-      tbody.innerHTML = indices.map(idx => {
-        const r = all[idx];
-        const photoCount = parsePhotoLinks(r['Photo_Link']).length;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-mono font-bold whitespace-nowrap">${r['Incident_ID']}</td>
-            <td class="px-3 py-2 whitespace-nowrap">${r['Incident_Date']}</td>
-            <td class="px-3 py-2 font-semibold text-rose-700">${r['Incident_Type']}</td>
-            <td class="px-3 py-2 font-bold">${r['Team_Code']}</td>
-            <td class="px-3 py-2 max-w-xs truncate">${r['Incident_Description']}</td>
-            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">${r['Status']}</span></td>
-            <td class="px-3 py-2 text-center">
-              <button onclick="viewIncidentReport(${idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap">
                 📄 ดูรายงาน (${photoCount} รูป)
               </button>
             </td>
