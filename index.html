@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#0f172a" />
   <title>PS-SMS | Poonsub Safety Management System</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     html, body {
       font-family: 'Sarabun', sans-serif;
-      background-color: #f1f5f9;
+      background: radial-gradient(circle at top left, #e0f2fe 0%, #f1f5f9 35%, #eef2ff 100%);
       color: #0f172a;
       overflow-x: hidden;
       width: 100%;
@@ -28,8 +29,39 @@
       padding-right: clamp(12px, 2.2vw, 28px);
     }
 
+    /* Vibrant 3D Cards & Interactive Hover Effects */
+    .kpi-card-3d {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card-3d:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 28px -6px rgba(2, 132, 199, 0.16), 0 6px 12px -3px rgba(15, 23, 42, 0.08);
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Editable Policy Mode */
+    .policy-editable-active {
+      outline: 2px dashed #0284c7;
+      outline-offset: 6px;
+      background-color: #f8fafc !important;
+    }
+    .policy-editable-active [contenteditable="true"]:hover {
+      background-color: #e0f2fe;
+      border-radius: 4px;
+    }
+    .policy-editable-active [contenteditable="true"]:focus {
+      background-color: #fef9c3;
+      outline: 1px solid #eab308;
+      border-radius: 4px;
+    }
+
     /* Active Navigation & Segmented Control */
-    .nav-item-active { background-color: #0284c7; color: #ffffff; font-weight: 700; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35); }
+    .nav-item-active { background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4); }
     .subtab-active { border-bottom: 3px solid #0284c7; color: #0284c7; font-weight: 700; }
 
     /* Custom Table Wrapper */
@@ -156,54 +188,47 @@
   </div>
 
   <!-- #5 TOP NAVBAR -->
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white shadow-lg sticky top-0 z-40 no-print">
     <div class="fluid-container py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- #52 Hamburger Button บนมือถือ -->
         <button onclick="toggleMobileDrawer(true)" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0" aria-label="เปิดเมนู">
           ☰
         </button>
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-extrabold text-xl shadow shrink-0">PS</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-xl shadow-md shadow-sky-500/30 shrink-0">PS</div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-wide leading-tight truncate">PS-SMS</h1>
+            <h1 class="text-base sm:text-lg font-bold tracking-wide leading-tight truncate bg-gradient-to-r from-white to-sky-200 bg-clip-text text-transparent">PS-SMS</h1>
             <span class="hidden sm:inline-block text-[11px] bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full">PDCA Safety OS</span>
           </div>
-          <p class="text-[11px] text-slate-300 truncate">บจก. พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส | จป. นาย ณัฐพล แก้วกันทา (NK)</p>
+          <p class="text-[11px] text-slate-300 truncate">บจก. พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส | จป.ผู้ดูแล: นาย ณัฐพล แก้วกันทา (Safety Tech. Officer)</p>
         </div>
       </div>
 
+      <!-- Desktop Navigation & Sync Status -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- #49 ปุ่มเรียก Command Palette -->
-        <button onclick="openCommandPalette()" title="ค้นหาเมนูด่วน (Ctrl+K)" class="hidden md:flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg border border-slate-700 transition">
-          <span>🔍 ค้นหาด่วน...</span>
-          <kbd class="text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-slate-400">Ctrl K</kbd>
+        <nav class="hidden lg:flex items-center gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-700/80 text-xs">
+          <button onclick="switchMainTab('dashboard')" id="nav-dashboard" class="nav-item-active px-3 py-1.5 rounded-lg transition">📊 Dashboard</button>
+          <button onclick="switchMainTab('plan')" id="nav-plan" class="text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition">🅿️ PLAN</button>
+          <button onclick="switchMainTab('do')" id="nav-do" class="text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition">🇩 DO</button>
+          <button onclick="switchMainTab('check')" id="nav-check" class="text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition">🇨 CHECK</button>
+          <button onclick="switchMainTab('act')" id="nav-act" class="text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition">🇦 ACT</button>
+        </nav>
+
+        <button onclick="openCommandPalette()" title="ค้นหาคำสั่งด่วน (Ctrl+K)" class="hidden sm:flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
+          <span>🔍</span>
+          <span class="text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded">Ctrl+K</span>
         </button>
 
-        <!-- #13 Badge สถานะซิงค์ -->
-        <span id="sync-status" class="text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">⏳ กำลังเชื่อมต่อ...</span>
-
-        <!-- #6 Icon Button รีเฟรช -->
-        <button onclick="fetchAllData()" title="รีเฟรชข้อมูลล่าสุด" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1 shadow-sm">
-          <span>🔄</span><span class="hidden sm:inline">รีเฟรช</span>
-        </button>
+        <span id="sync-status" class="text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">
+          ⏳ กำลังซิงค์...
+        </span>
       </div>
     </div>
-
-    <!-- #10 MAIN PDCA TABS -->
-    <nav class="bg-slate-800/95 border-t border-slate-700 overflow-x-auto">
-      <div class="fluid-container flex space-x-1.5 py-1.5 text-xs sm:text-sm whitespace-nowrap">
-        <button onclick="switchMainTab('dashboard')" id="nav-dashboard" class="nav-item-active px-3.5 py-2 rounded-lg transition">📊 Dashboard ภาพรวม</button>
-        <button onclick="switchMainTab('plan')" id="nav-plan" class="px-3.5 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🅿️ PLAN (นโยบาย / HIRA / ใบเซอร์)</button>
-        <button onclick="switchMainTab('do')" id="nav-do" class="px-3.5 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🇩 DO (ปฏิบัติการหน้างาน / รถ / PPE)</button>
-        <button onclick="switchMainTab('check')" id="nav-check" class="px-3.5 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🇨 CHECK (สุ่มตรวจ จป. / อุบัติเหตุ)</button>
-        <button onclick="switchMainTab('act')" id="nav-act" class="px-3.5 py-2 rounded-lg text-slate-300 hover:bg-slate-700 transition">🇦 ACT (CAPA บอร์ด / ประชุมทบทวน)</button>
-      </div>
-    </nav>
   </header>
 
-  <!-- #8 BREADCRUMBS & #26 FILTER CHIPS BAR -->
-  <section class="bg-white border-b border-slate-200 shadow-xs no-print">
+  <!-- #8 BREADCRUMBS & #26 FILTER CHIPS BAR (MULTI-SELECT & INTERACTIVE FILTERS) -->
+  <section class="glass-panel border-b border-slate-200/80 shadow-xs no-print">
     <div class="fluid-container py-2.5 space-y-2">
       <!-- Breadcrumb บอกตำแหน่งหน้าปัจจุบัน -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
@@ -214,45 +239,70 @@
           <span id="breadcrumb-sep" class="hidden">/</span>
           <span id="breadcrumb-sub" class="text-slate-600"></span>
         </div>
-        <!-- #26 Quick Filter Chips (ป้ายกดกรองด่วน) -->
+        <!-- #26 Quick Filter Chips (กดเลือกได้หลายป้ายพร้อมกัน Multi-Toggle) -->
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-slate-400">กรองด่วน:</span>
-          <button onclick="quickFilterTeamType('ALL')" id="chip-type-ALL" class="px-2 py-0.5 rounded-full bg-sky-600 text-white font-semibold transition">ทั้งหมด</button>
-          <button onclick="quickFilterTeamType('CM')" id="chip-type-CM" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">CM/NOD</button>
-          <button onclick="quickFilterTeamType('OFC')" id="chip-type-OFC" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">OFC</button>
-          <button onclick="quickFilterTeamType('B2B')" id="chip-type-B2B" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">B2B</button>
-          <button onclick="quickFilterTeamType('PM')" id="chip-type-PM" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">PM</button>
+          <span class="text-slate-400">กรองกลุ่มทีม (เลือกได้หลายกลุ่ม):</span>
+          <button onclick="toggleMultiChip('ALL')" id="chip-type-ALL" class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-sky-600 to-blue-600 text-white font-semibold shadow-xs transition">ทั้งหมด</button>
+          <button onclick="toggleMultiChip('NOD')" id="chip-type-NOD" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">CM/NOD</button>
+          <button onclick="toggleMultiChip('OFC')" id="chip-type-OFC" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">OFC</button>
+          <button onclick="toggleMultiChip('B2B')" id="chip-type-B2B" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">B2B</button>
+          <button onclick="toggleMultiChip('PM')" id="chip-type-PM" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">PM</button>
         </div>
       </div>
 
-      <!-- Advanced Dropdown Filters (#50 Select) -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:flex-wrap items-center gap-2 text-xs pt-1 border-t border-slate-100">
-        <span class="font-bold text-slate-700 col-span-2 sm:col-span-3 md:col-span-4 lg:col-span-1 mr-1">🔍 ตัวกรองละเอียด:</span>
-        <select id="filter-year" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 w-full lg:w-auto">
-          <option value="ALL">ปี: ทั้งหมด</option>
-          <option value="2026" selected>ปี: 2026</option>
-          <option value="2025">ปี: 2025</option>
-        </select>
-        <select id="filter-month" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 w-full lg:w-auto">
-          <option value="ALL">เดือน: ทั้งหมด</option>
-          <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option>
-          <option value="04">เมษายน</option><option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option>
-          <option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option><option value="09">กันยายน</option>
-          <option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
-        </select>
-        <select id="filter-location" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 w-full lg:w-auto">
-          <option value="ALL">จังหวัด/พื้นที่: ทั้งหมด</option>
-        </select>
-        <select id="filter-zone" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 w-full lg:w-auto">
-          <option value="ALL">Zone: ทั้งหมด</option>
-        </select>
-        <select id="filter-teamtype" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 w-full lg:w-auto">
-          <option value="ALL">ประเภททีม: ทั้งหมด</option>
-        </select>
-        <select id="filter-team" onchange="applyGlobalFilters()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 w-full lg:w-auto">
-          <option value="ALL">รหัสทีม: ทั้งหมด</option>
-        </select>
-        <button onclick="resetFilters()" class="text-sky-600 hover:underline font-semibold text-left lg:ml-auto py-1">ล้างตัวกรอง</button>
+      <!-- Multi-Select Custom Dropdown Filters -->
+      <div class="flex flex-wrap items-center gap-2 text-xs pt-1.5 border-t border-slate-100 relative">
+        <span class="font-bold text-slate-700 mr-1">🎛️ ตัวกรองหลายตัวเลือก:</span>
+
+        <!-- Multi-Select: ปี -->
+        <div class="relative multi-filter-wrapper">
+          <button type="button" onclick="toggleMultiDropdown('ms-year')" id="btn-ms-year" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
+            <span>📅 ปี: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
+          </button>
+          <div id="ms-year" class="hidden absolute left-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Multi-Select: เดือน -->
+        <div class="relative multi-filter-wrapper">
+          <button type="button" onclick="toggleMultiDropdown('ms-month')" id="btn-ms-month" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
+            <span>🗓️ เดือน: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
+          </button>
+          <div id="ms-month" class="hidden absolute left-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Multi-Select: จังหวัด/พื้นที่ -->
+        <div class="relative multi-filter-wrapper">
+          <button type="button" onclick="toggleMultiDropdown('ms-location')" id="btn-ms-location" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
+            <span>📍 พื้นที่: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
+          </button>
+          <div id="ms-location" class="hidden absolute left-0 mt-1 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Multi-Select: Zone -->
+        <div class="relative multi-filter-wrapper">
+          <button type="button" onclick="toggleMultiDropdown('ms-zone')" id="btn-ms-zone" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
+            <span>🗺️ Zone: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
+          </button>
+          <div id="ms-zone" class="hidden absolute left-0 mt-1 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Multi-Select: ประเภททีม -->
+        <div class="relative multi-filter-wrapper">
+          <button type="button" onclick="toggleMultiDropdown('ms-teamtype')" id="btn-ms-teamtype" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
+            <span>🏷️ ประเภททีม: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
+          </button>
+          <div id="ms-teamtype" class="hidden absolute left-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Multi-Select: รหัสทีม -->
+        <div class="relative multi-filter-wrapper">
+          <button type="button" onclick="toggleMultiDropdown('ms-team')" id="btn-ms-team" class="border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs">
+            <span>👷 รหัสทีม: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>
+          </button>
+          <div id="ms-team" class="hidden absolute left-0 mt-1 w-60 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 max-h-64 overflow-y-auto"></div>
+        </div>
+
+        <button onclick="resetFilters()" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg font-bold ml-auto transition">🔄 ล้างตัวกรองทั้งหมด</button>
       </div>
     </div>
   </section>
@@ -264,102 +314,140 @@
     <div id="view-dashboard" class="space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-slate-800">📊 Executive & Safety Officer Dashboard</h2>
-          <p class="text-xs text-slate-500">สรุปตัวชี้วัดความปลอดภัยและสถานะความพร้อมปฏิบัติงานแบบเรียลไทม์ (คำนวณตามเกณฑ์ KPI_Denominator_Rule)</p>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">📊 Interactive Safety Command Dashboard</span>
+          </h2>
+          <p class="text-xs text-slate-500">คลิกที่การ์ด KPI, กราฟ หรือรายการในตารางเพื่อเจาะลึกข้อมูลรายทีมและรายบุคคลได้ทันที</p>
         </div>
         <!-- Quick Action Buttons -->
         <div class="flex flex-wrap gap-2 text-xs">
-          <button onclick="switchMainTab('do'); switchSubTab('do','daily')" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-xs">+ บันทึกตรวจรายวัน</button>
-          <button onclick="switchMainTab('check'); switchSubTab('check','audit')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-xs">+ สุ่มตรวจ จป.</button>
-          <button onclick="switchMainTab('check'); switchSubTab('check','incident')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-xs">+ แจ้งอุบัติเหตุ/Near Miss</button>
+          <button onclick="switchMainTab('do'); switchSubTab('do','daily')" class="bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white px-3.5 py-1.5 rounded-xl font-bold shadow-md shadow-sky-500/20 transition">+ บันทึกตรวจรายวัน</button>
+          <button onclick="switchMainTab('check'); switchSubTab('check','audit')" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white px-3.5 py-1.5 rounded-xl font-bold shadow-md shadow-indigo-500/20 transition">+ สุ่มตรวจ จป.</button>
+          <button onclick="switchMainTab('check'); switchSubTab('check','incident')" class="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white px-3.5 py-1.5 rounded-xl font-bold shadow-md shadow-rose-500/20 transition">+ แจ้งอุบัติเหตุ/Near Miss</button>
         </div>
       </div>
 
-      <!-- #42 STAT CARDS + #44 PROGRESS BARS -->
+      <!-- #42 INTERACTIVE 3D GRADIENT STAT CARDS -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 border-l-4 border-l-sky-500 flex flex-col justify-between">
+        <div onclick="scrollToElement('dashboard-team-card')" class="kpi-card-3d cursor-pointer bg-gradient-to-br from-white via-sky-50/60 to-blue-100/50 p-4 rounded-2xl border border-sky-200/80 border-l-4 border-l-sky-500 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-500 font-semibold">กำลังพล Active / ทีมปฏิบัติงาน</span>
-              <span class="text-base">👷</span>
+              <span class="text-xs text-slate-600 font-bold">กำลังพล Active / ทีมปฏิบัติงาน</span>
+              <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-600 flex items-center justify-center text-base">👷</span>
             </div>
             <div class="mt-2 flex items-baseline justify-between">
-              <span id="kpi-manpower" class="text-2xl font-extrabold text-slate-800">-</span>
-              <span id="kpi-teams" class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full">- ทีม</span>
+              <span id="kpi-manpower" class="text-2xl font-extrabold text-slate-900">-</span>
+              <span id="kpi-teams" class="text-xs font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 px-2.5 py-0.5 rounded-full shadow-2xs">- ทีม</span>
             </div>
           </div>
           <div class="mt-3 space-y-1">
-            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-              <div id="bar-manpower" class="bg-sky-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            <div class="w-full bg-slate-200/70 rounded-full h-2 overflow-hidden">
+              <div id="bar-manpower" class="bg-gradient-to-r from-sky-400 to-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
-            <div id="kpi-understaffed" class="text-[11px] text-rose-600 font-medium">กำลังโหลดข้อมูล...</div>
+            <div id="kpi-understaffed" class="text-[11px] text-rose-600 font-semibold">กำลังโหลดข้อมูล...</div>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 border-l-4 border-l-amber-500 flex flex-col justify-between">
+        <div onclick="scrollToElement('dashboard-cert-card')" class="kpi-card-3d cursor-pointer bg-gradient-to-br from-white via-amber-50/60 to-orange-100/40 p-4 rounded-2xl border border-amber-200/80 border-l-4 border-l-amber-500 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-500 font-semibold">ความพร้อมใบเซอร์ (Training Matrix)</span>
-              <span class="text-base">🎓</span>
+              <span class="text-xs text-slate-600 font-bold">ความพร้อมใบเซอร์ (ที่ยัง Active)</span>
+              <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center text-base">🎓</span>
             </div>
             <div class="mt-2 flex items-baseline justify-between">
-              <span id="kpi-cert-valid" class="text-2xl font-extrabold text-emerald-600">-</span>
-              <span id="kpi-cert-pct" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0%</span>
+              <span id="kpi-cert-valid" class="text-2xl font-extrabold text-emerald-700">-</span>
+              <span id="kpi-cert-pct" class="text-xs font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 px-2.5 py-0.5 rounded-full shadow-2xs">0%</span>
             </div>
           </div>
           <div class="mt-3 space-y-1">
-            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-              <div id="bar-cert" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            <div class="w-full bg-slate-200/70 rounded-full h-2 overflow-hidden">
+              <div id="bar-cert" class="bg-gradient-to-r from-emerald-400 to-teal-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
-            <div id="kpi-cert-alert" class="text-[11px] text-amber-600 font-medium">กำลังตรวจสอบวันหมดอายุ...</div>
+            <div id="kpi-cert-alert" class="text-[11px] text-amber-700 font-semibold">กำลังตรวจสอบวันหมดอายุ...</div>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 border-l-4 border-l-emerald-500 flex flex-col justify-between">
+        <div onclick="switchMainTab('do'); switchSubTab('do','daily')" class="kpi-card-3d cursor-pointer bg-gradient-to-br from-white via-emerald-50/60 to-teal-100/40 p-4 rounded-2xl border border-emerald-200/80 border-l-4 border-l-emerald-500 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-500 font-semibold">ตรวจ Safety รายวัน & ยานพาหนะ</span>
-              <span class="text-base">🚐</span>
+              <span class="text-xs text-slate-600 font-bold">ตรวจ Safety รายวัน & ยานพาหนะ</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-base">🚐</span>
             </div>
             <div class="mt-2 flex items-baseline justify-between">
-              <span id="kpi-daily-count" class="text-2xl font-extrabold text-slate-800">-</span>
-              <span id="kpi-vehicle-count" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">รถตรวจแล้ว - คัน</span>
+              <span id="kpi-daily-count" class="text-2xl font-extrabold text-slate-900">-</span>
+              <span id="kpi-vehicle-count" class="text-xs font-bold text-white bg-gradient-to-r from-emerald-500 to-green-600 px-2.5 py-0.5 rounded-full shadow-2xs">รถตรวจแล้ว - คัน</span>
             </div>
           </div>
           <div class="mt-3 space-y-1">
-            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-              <div id="bar-daily" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 75%"></div>
+            <div class="w-full bg-slate-200/70 rounded-full h-2 overflow-hidden">
+              <div id="bar-daily" class="bg-gradient-to-r from-emerald-400 to-green-600 h-2 rounded-full transition-all duration-500" style="width: 75%"></div>
             </div>
-            <div id="kpi-quiz-count" class="text-[11px] text-slate-500">BBS/Quiz เข้าร่วม: - รายการ</div>
+            <div id="kpi-quiz-count" class="text-[11px] text-slate-600 font-medium">BBS/Quiz เข้าร่วม: - รายการ</div>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 border-l-4 border-l-rose-500 flex flex-col justify-between">
+        <div onclick="switchMainTab('act'); switchSubTab('act','capa')" class="kpi-card-3d cursor-pointer bg-gradient-to-br from-white via-rose-50/60 to-pink-100/40 p-4 rounded-2xl border border-rose-200/80 border-l-4 border-l-rose-500 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-500 font-semibold">CAPA ค้างปิด & สุ่มตรวจ จป.</span>
-              <span class="text-base">🎯</span>
+              <span class="text-xs text-slate-600 font-bold">CAPA ค้างปิด & สุ่มตรวจ จป.</span>
+              <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-600 flex items-center justify-center text-base">🎯</span>
             </div>
             <div class="mt-2 flex items-baseline justify-between">
               <span id="kpi-capa-open" class="text-2xl font-extrabold text-rose-600">-</span>
-              <span id="kpi-capa-pct" class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">ปิดแล้ว 0%</span>
+              <span id="kpi-capa-pct" class="text-xs font-bold text-white bg-gradient-to-r from-rose-500 to-pink-600 px-2.5 py-0.5 rounded-full shadow-2xs">ปิดแล้ว 0%</span>
             </div>
           </div>
           <div class="mt-3 space-y-1">
-            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-              <div id="bar-capa" class="bg-rose-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            <div class="w-full bg-slate-200/70 rounded-full h-2 overflow-hidden">
+              <div id="bar-capa" class="bg-gradient-to-r from-rose-400 to-pink-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
-            <div id="kpi-audit-count" class="text-[11px] text-sky-700 font-medium">สุ่มตรวจ จป. แล้ว: - ครั้ง</div>
+            <div id="kpi-audit-count" class="text-[11px] text-indigo-700 font-semibold">สุ่มตรวจ จป. แล้ว: - ครั้ง</div>
           </div>
         </div>
       </div>
 
-      <!-- TWO-COLUMN SUMMARY TABLES + #39 SKELETON LOADING -->
+      <!-- INTERACTIVE CHARTS SECTION (Chart.js) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-xs text-slate-800">📊 สัดส่วนทีมแยกตามประเภทงาน (คลิกกราฟเพื่อกรอง)</h3>
+            <span class="text-[10px] text-sky-600 font-semibold">Interactive</span>
+          </div>
+          <div class="relative h-52 w-full flex-1 flex items-center justify-center">
+            <canvas id="chart-team-type"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-xs text-slate-800">🎓 สถานะใบรับรองแยกตามหลักสูตร (Active Latest)</h3>
+            <span class="text-[10px] text-amber-600 font-semibold">แจ้งเตือน &lt; 3 เดือน</span>
+          </div>
+          <div class="relative h-52 w-full flex-1 flex items-center justify-center">
+            <canvas id="chart-cert-status"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-xs text-slate-800">📈 กิจกรรมความปลอดภัยตามวงจร PDCA</h3>
+            <span class="text-[10px] text-indigo-600 font-semibold">Real-Time</span>
+          </div>
+          <div class="relative h-52 w-full flex-1 flex items-center justify-center">
+            <canvas id="chart-pdca-activity"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO-COLUMN INTERACTIVE SUMMARY TABLES -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
-          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-            <h3 class="font-bold text-sm text-slate-800">👷 สถานะกำลังพลรายทีม (Team Master)</h3>
-            <span id="team-table-badge" class="text-xs font-semibold text-slate-500">0 ทีม</span>
+        <div id="dashboard-team-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-4 py-3 bg-gradient-to-r from-sky-50 to-indigo-50 border-b border-slate-200 flex justify-between items-center">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">👷 สถานะกำลังพลรายทีม (Team Master)</h3>
+              <p class="text-[11px] text-sky-700">💡 คลิกที่แถวทีมเพื่อดูรายชื่อสมาชิก อายุงาน ใบเซอร์ และรูปถ่าย</p>
+            </div>
+            <span id="team-table-badge" class="text-xs font-bold bg-sky-600 text-white px-2.5 py-0.5 rounded-full">0 ทีม</span>
           </div>
           <div class="table-wrap max-h-80">
             <table class="w-full text-xs text-left">
@@ -375,6 +463,178 @@
               <tbody id="dashboard-team-tbody" class="divide-y divide-slate-100">
                 <tr><td colspan="5" class="p-4"><div class="skeleton-box h-6 w-full mb-2"></div><div class="skeleton-box h-6 w-4/5"></div></td></tr>
               </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="dashboard-cert-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-4 py-3 bg-gradient-to-r from-amber-50 to-rose-50 border-b border-slate-200 flex justify-between items-center">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">⚠️ แจ้งเตือนใบรับรองหมดอายุ / ใกล้หมดอายุ (&lt; 3 เดือน)</h3>
+              <p class="text-[11px] text-amber-700">💡 กรองเฉพาะใบล่าสุดของแต่ละหลักสูตร (ตัดใบเก่าที่มีใบใหม่แทนแล้ว) • คลิกเพื่อดูประวัติ</p>
+            </div>
+            <span id="cert-alert-badge" class="text-xs bg-rose-600 text-white px-2.5 py-0.5 rounded-full font-bold">0 รายการ</span>
+          </div>
+          <div class="table-wrap max-h-80">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">รหัส</th>
+                  <th class="px-3 py-2">ชื่อ-สกุล</th>
+                  <th class="px-3 py-2">หลักสูตร</th>
+                  <th class="px-3 py-2">วันหมดอายุ</th>
+                  <th class="px-3 py-2">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-cert-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="p-4"><div class="skeleton-box h-6 w-full mb-2"></div><div class="skeleton-box h-6 w-4/5"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- #60 TIMELINE เหตุการณ์ความปลอดภัยล่าสุด -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b pb-2.5">
+          <div>
+            <h3 class="font-bold text-sm text-slate-800">🕒 ไทม์ไลน์กิจกรรมความปลอดภัยล่าสุด (Recent Safety Activity Timeline)</h3>
+            <p class="text-[11px] text-slate-500">รวมความเคลื่อนไหวล่าสุดจากทุกโมดูล (ตรวจรายวัน, ตรวจรถ, สุ่มตรวจ จป., แจ้งอุบัติเหตุ) คลิกเพื่อดูรายงานและรูปภาพได้ทันที</p>
+          </div>
+        </div>
+        <div id="dashboard-timeline" class="relative pl-6 border-l-2 border-sky-200 space-y-4 text-xs">
+          <div class="skeleton-box h-12 w-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: PLAN ==================== -->
+    <div id="view-plan" class="hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-xs border border-slate-200 px-4 flex gap-6 text-xs sm:text-sm overflow-x-auto no-print">
+        <button onclick="switchSubTab('plan', 'policy')" id="sub-plan-policy" class="subtab-active py-3 whitespace-nowrap">1. นโยบาย SHE Policy (PS-SHE-POL-001)</button>
+        <button onclick="switchSubTab('plan', 'hira')" id="sub-plan-hira" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">2. ทะเบียนความเสี่ยง HIRA / JSA (6 กลุ่มงาน)</button>
+        <button onclick="switchSubTab('plan', 'training')" id="sub-plan-training" class="py-3 text-slate-500 hover:text-slate-800 whitespace-nowrap">3. คุมใบเซอร์ & คัดกรองย้ายทีม</button>
+      </div>
+
+      <!-- PLAN 1: SHE POLICY (EDITABLE TEXT MODE) -->
+      <div id="pane-plan-policy" class="space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="font-bold text-slate-700">แก้ไขครั้งที่ (Rev.):</label>
+            <input type="text" id="pol-rev-input" value="Rev. 00" class="border border-slate-300 rounded px-2 py-1 w-24" oninput="updatePolicyPreview()" />
+            <label class="font-bold text-slate-700 sm:ml-2">วันที่บังคับใช้:</label>
+            <input type="text" id="pol-date-input" placeholder="เช่น 16 ธันวาคม 2569" class="border border-slate-300 rounded px-2 py-1 w-40" oninput="updatePolicyPreview()" />
+            <button type="button" id="btn-toggle-policy-edit" onclick="togglePolicyEditMode()" class="bg-amber-500 hover:bg-amber-400 text-white px-3 py-1.5 rounded-lg font-bold shadow-2xs transition">
+              ✏️ แก้ไขข้อความนโยบาย
+            </button>
+            <button type="button" onclick="resetPolicyText()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg font-semibold">
+              ↩️ คืนค่าเดิม
+            </button>
+            <button onclick="savePolicyRevision()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-2xs">💾 บันทึกฉบับนโยบาย</button>
+          </div>
+          <button onclick="printElement('policy-a4-sheet')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3.5 py-2 rounded-lg font-semibold flex items-center gap-1">
+            🖨️ พิมพ์ / ส่งออก PDF (A4)
+          </button>
+        </div>
+
+        <div id="policy-edit-banner" class="hidden max-w-4xl mx-auto bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between no-print">
+          <span>✍️ <strong>โหมดแก้ไขข้อความเปิดอยู่:</strong> คลิกที่ข้อความใดๆ ในเอกสารด้านล่างเพื่อพิมพ์แก้ไขได้ทันที เมื่อเสร็จแล้วกดปุ่ม <strong>"บันทึกฉบับนโยบาย"</strong></span>
+          <button onclick="togglePolicyEditMode()" class="text-amber-800 underline font-bold">เสร็จสิ้นการแก้ไข</button>
+        </div>
+
+        <div id="policy-a4-sheet" class="bg-white max-w-4xl mx-auto p-5 sm:p-8 rounded-xl shadow-md border border-slate-300 text-slate-900 leading-relaxed transition-all">
+          <div id="policy-editable-body">
+            <div class="border-b-2 border-slate-900 pb-3 mb-4 flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-slate-900 text-white rounded-lg flex items-center justify-center font-bold text-xl sm:text-2xl shrink-0">PS</div>
+                <div>
+                  <h2 class="font-bold text-sm sm:text-base text-slate-900 pol-text">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด (สำนักงานใหญ่)</h2>
+                  <p class="font-bold text-xs text-slate-700 pol-text">POONSUB TELECOM SALES & SERVICES CO., LTD.</p>
+                  <p class="text-[11px] text-slate-600 pol-text">28 ซอยเฉลิมพระเกียรติ ร.9 ซอย 45 แยก 2 แขวงหนองบอน เขตประเวศ กรุงเทพฯ 10250 | เลขประจำตัวผู้เสียภาษี 0135548000241</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap mb-5">
+              <table class="w-full border-collapse border border-slate-800 text-xs">
+                <tr>
+                  <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5 w-28">ชื่อเอกสาร</td>
+                  <td class="border border-slate-800 font-bold px-2.5 py-1.5 pol-text" colspan="3">นโยบายความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (SHE Policy)</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5">รหัสเอกสาร</td>
+                  <td class="border border-slate-800 px-2.5 py-1.5 font-semibold pol-text">PS-SHE-POL-001</td>
+                  <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5 w-40">แก้ไขครั้งที่ / วันที่บังคับใช้</td>
+                  <td class="border border-slate-800 px-2.5 py-1.5"><span id="pol-rev-display" class="font-bold">Rev. 00</span> | วันที่บังคับใช้: <span id="pol-date-display" class="font-semibold">....................................</span></td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-800 bg-slate-100 font-bold px-2.5 py-1.5">มาตรฐานอ้างอิง</td>
+                  <td class="border border-slate-800 px-2.5 py-1.5 pol-text" colspan="3">พ.ร.บ. ความปลอดภัยฯ พ.ศ. 2554, กฎกระทรวงฯ ที่เกี่ยวข้อง, ISO 45001:2018, กฎพิทักษ์ชีวิต (Life Saving Rules)</td>
+                </tr>
+              </table>
+            </div>
+
+            <h3 class="text-center font-bold text-sm sm:text-base underline mb-3 pol-text">นโยบายความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (SHE Policy)</h3>
+
+            <p class="text-xs indent-8 text-justify mb-2 pol-text">
+              บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด มุ่งมั่นดำเนินธุรกิจผู้รับเหมางานโทรคมนาคมอย่างมีคุณภาพ ควบคู่ไปกับความรับผิดชอบสูงสุดต่อความปลอดภัยและอาชีวอนามัยของพนักงาน ผู้รับเหมาช่วง และผู้เกี่ยวข้องทุกคน ครอบคลุมทุกกลุ่มงานปฏิบัติการ ได้แก่ งานบำรุงรักษาและแก้ไขเหตุขัดข้อง (CM/B2B), งานบำรุงรักษาเชิงป้องกันระบบตู้ Node (PM), งานโครงข่ายสายใยแก้วนำแสง (OFC), งานติดตั้งและซ่อมบำรุงอุปกรณ์บนเสาสัญญาณ (Rigger) ตลอดจนงานโครงการพิเศษและงานติดตั้งเสาสัญญาณชั่วคราว (Special Project)
+            </p>
+            <p class="text-xs indent-8 text-justify mb-3 pol-text">
+              บริษัทฯ ยึดมั่นในเป้าหมาย <strong>"อุบัติเหตุเป็นศูนย์ (Zero Accident)"</strong> เพื่อให้บุคลากรทุกคนปฏิบัติงานอย่างปลอดภัยและกลับสู่ครอบครัวอย่างสวัสดิภาพในทุกวัน จึงกำหนดนโยบายและแนวทางปฏิบัติดังต่อไปนี้
+            </p>
+
+            <div class="space-y-2.5 text-xs text-justify">
+              <div>
+                <p class="font-bold pol-text">1. การปฏิบัติตามกฎหมาย มาตรฐานสากล และข้อกำหนดของผู้ว่าจ้าง</p>
+                <p class="pl-4 pol-text">บริษัทฯ มุ่งมั่นปฏิบัติตามพระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. 2554 รวมถึงกฎกระทรวงที่เกี่ยวข้องอย่างเคร่งครัด พร้อมพัฒนาระบบการจัดการให้สอดคล้องกับมาตรฐานสากล ISO 45001:2018 ตลอดจนระเบียบและข้อกำหนดด้านความปลอดภัยของผู้ว่าจ้างหลักทุกราย (BBTEC, W&W, Ericsson, True) อย่างต่อเนื่อง</p>
+              </div>
+              <div>
+                <p class="font-bold pol-text">2. การบริหารจัดการความเสี่ยงและสภาพแวดล้อมในการทำงานที่ปลอดภัย</p>
+                <p class="pl-4 pol-text">บริษัทฯ จะดำเนินการชี้บ่งอันตราย ประเมินความเสี่ยง (JSA / Risk Assessment) และกำหนดมาตรการควบคุมป้องกันเชิงรุกก่อนเริ่มปฏิบัติงานทุกโครงการ จัดหาอุปกรณ์คุ้มครองความปลอดภัยส่วนบุคคล (PPE) และอุปกรณ์ทำงานบนที่สูงที่ได้มาตรฐานสากล</p>
+              </div>
+              <div>
+                <p class="font-bold pol-text">3. การปฏิบัติตามกฎพิทักษ์ชีวิต (Life Saving Rules) อย่างเคร่งครัด</p>
+                <ul class="pl-8 space-y-0.5 list-disc">
+                  <li class="pol-text"><strong>ข้อที่ 1 ระบบความปลอดภัย:</strong> ต้องได้รับอนุญาตก่อนถอดหรือปลดอุปกรณ์/ระบบความปลอดภัยทุกชนิด</li>
+                  <li class="pol-text"><strong>ข้อที่ 2 การตัดแยกพลังงาน (LOTO):</strong> ต้องตรวจสอบการตัดแยกพลังงานไฟฟ้าและพลังงานอันตรายให้เป็นศูนย์ก่อนเริ่มปฏิบัติงาน</li>
+                  <li class="pol-text"><strong>ข้อที่ 3 ที่อับอากาศ:</strong> ต้องได้รับอนุญาตและตรวจวัดอากาศก่อนเข้าทำงานในบ่อพักสายหรือพื้นที่อับอากาศ</li>
+                  <li class="pol-text"><strong>ข้อที่ 4 งานบนที่สูง:</strong> ต้องใช้อุปกรณ์ป้องกันการตกที่ได้มาตรฐานทุกครั้งเมื่อปฏิบัติงานบนเสาสัญญาณหรือพื้นที่สูง</li>
+                  <li class="pol-text"><strong>ข้อที่ 5 ใบอนุญาตทำงาน (Work Permit):</strong> ต้องมีใบอนุญาตทำงานที่ได้รับอนุมัติก่อนเริ่มปฏิบัติงานที่มีความเสี่ยง</li>
+                  <li class="pol-text"><strong>ข้อที่ 6 เข็มขัดนิรภัย:</strong> ต้องคาดเข็มขัดนิรภัยทุกครั้งตลอดเวลาที่ขับขี่หรือโดยสารยานพาหนะ</li>
+                  <li class="pol-text"><strong>ข้อที่ 7 หมวกกันน็อก:</strong> ต้องสวมหมวกกันน็อกพร้อมรัดสายรัดคางทั้งผู้ขับขี่และผู้โดยสารขณะขับขี่รถจักรยานยนต์</li>
+                  <li class="pol-text"><strong>ข้อที่ 8 วินัยจราจร:</strong> ห้ามใช้โทรศัพท์มือถือขณะขับรถ และไม่ขับรถด้วยความเร็วเกินอัตราที่กฎหมายกำหนด</li>
+                  <li class="pol-text"><strong>ข้อที่ 9 แอลกอฮอล์และสารเสพติด:</strong> ห้ามดื่มเครื่องดื่มที่มีแอลกอฮอล์ หรือใช้สารที่มีฤทธิ์ต่อระบบประสาทขณะปฏิบัติงาน</li>
+                  <li class="pol-text"><strong>ข้อที่ 10 ความรู้และสิทธิในการทำงาน:</strong> ห้ามบุคคลที่ไม่ได้รับการอบรมและไม่ได้รับอนุญาตทำงานที่มีความเสี่ยงร้ายแรง</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-bold pol-text">4. หน้าที่ความรับผิดชอบ การมีส่วนร่วม และการพัฒนาอย่างต่อเนื่อง</p>
+                <p class="pl-4 pol-text">ความปลอดภัยเป็นหน้าที่และความรับผิดชอบของพนักงานทุกคน โดยมีเจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค (นาย ณัฐพล แก้วกันทา) เป็นผู้ประสานงาน ตรวจสอบ และผลักดันระบบการจัดการด้านความปลอดภัยให้เกิดการพัฒนาอย่างต่อเนื่อง</p>
+              </div>
+            </div>
+
+            <table class="w-full border-collapse border border-slate-800 text-xs mt-6 text-center">
+              <tr class="bg-slate-100 font-bold">
+                <td class="border border-slate-800 py-1.5 w-1/2">ผู้จัดทำและทบทวน (Prepared By)</td>
+                <td class="border border-slate-800 py-1.5 w-1/2">ผู้อนุมัติ (Approved By)</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-800 pt-8 pb-3">
+                  <p>ลงชื่อ ......................................................</p>
+                  <p class="font-bold mt-1 pol-text">(นาย ณัฐพล แก้วกันทา)</p>
+                  <p class="pol-text">เจ้าหน้าที่ความปลอดภัยในการทำงานระดับเทคนิค</p>
+                </td>
+                <td class="border border-slate-800 pt-8 pb-3">
+                  <p>ลงชื่อ ......................................................</p>
+                  <p class="font-bold mt-1 pol-text">(นาย พันทอง ทิศหล้า)</p>
+                  <p class="pol-text">กรรมการผู้จัดการ / ผู้บริหารสูงสุด</p>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" class="border border-slate-800 py-1.5 font-bold bg-slate-50">
+                  ประกาศ ณ วันที่ <span id="pol-announce-display">....................................................</span>
+                </td>
+              </tr>
             </table>
           </div>
         </div>
@@ -1434,9 +1694,72 @@
     <div id="lightbox-caption" class="text-slate-300 text-xs text-center" onclick="event.stopPropagation()">กดปุ่มลูกศรซ้าย/ขวาเพื่อเลื่อนดูรูปถัดไป</div>
   </div>
 
+  <!-- ==================== MODAL 4: รายละเอียดทีม & สมาชิก (รูปถ่าย / อายุงาน / ประวัติอบรม) ==================== -->
+  <div id="team-detail-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4" onclick="closeTeamDetailModal()">
+    <div class="bg-white w-full max-w-5xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 via-sky-900 to-indigo-900 text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="td-team-type" class="text-[11px] bg-sky-500 text-white px-2.5 py-0.5 rounded-full font-bold">TEAM</span>
+            <span id="td-team-zone" class="text-xs text-sky-200 font-semibold">-</span>
+          </div>
+          <h3 id="td-team-title" class="font-extrabold text-base sm:text-lg truncate mt-1">รายละเอียดทีมปฏิบัติงาน</h3>
+        </div>
+        <button onclick="closeTeamDetailModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs px-3.5 py-2 rounded-xl font-bold shrink-0">✕ ปิดหน้าต่าง</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 bg-slate-50/60">
+        <!-- สรุปข้อมูลทีม -->
+        <div id="td-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+
+        <!-- รายชื่อสมาชิกในทีม -->
+        <div>
+          <h4 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
+            <span>👥 รายชื่อบุคลากรในทีม & สถานะความพร้อมใบเซอร์</span>
+            <span id="td-member-count" class="text-xs bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full font-bold">0 คน</span>
+          </h4>
+          <div id="td-members-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: รายละเอียดประวัติใบเซอร์รายบุคคล ==================== -->
+  <div id="emp-cert-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[55] flex items-center justify-center p-2 sm:p-4" onclick="closeEmpCertModal()">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-amber-600 to-rose-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="ec-photo" src="" alt="Profile" class="w-11 h-11 rounded-full object-cover border-2 border-white bg-slate-200 shrink-0" />
+          <div class="min-w-0">
+            <h3 id="ec-name" class="font-bold text-sm sm:text-base truncate">-</h3>
+            <p id="ec-meta" class="text-xs text-amber-100 truncate">-</p>
+          </div>
+        </div>
+        <button onclick="closeEmpCertModal()" class="bg-white/20 hover:bg-white/30 text-white text-xs px-3 py-1.5 rounded-lg font-bold shrink-0">✕ ปิด</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs flex-1">
+        <p class="text-slate-500">แสดงประวัติใบรับรองทั้งหมดของพนักงาน (ระบบเปรียบเทียบวันหมดอายุล่าสุดของแต่ละหลักสูตรให้อัตโนมัติ)</p>
+        <div class="table-wrap border rounded-xl">
+          <table class="w-full text-left">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="px-3 py-2">Module</th>
+                <th class="px-3 py-2">หลักสูตร</th>
+                <th class="px-3 py-2">วันหมดอายุ</th>
+                <th class="px-3 py-2">คงเหลือ</th>
+                <th class="px-3 py-2">สถานะการแสดงผล</th>
+              </tr>
+            </thead>
+            <tbody id="ec-cert-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // PS-SMS COMPLETE PDCA ENGINE + ENHANCED UX/UI COMPONENTS
+    // PS-SMS COMPLETE PDCA ENGINE + ENHANCED INTERACTIVE UX/UI
     // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbyZaqzBSuiLDTacf6opUuKi8DSvKwhRDHxHutdlZV-7nZ6fqgxdCvzOs4tz1d5dSX-8cQ/exec';
 
@@ -1469,6 +1792,19 @@
       capaClose: []
     };
 
+    // Multi-Select Filter State
+    const MULTI_FILTERS = {
+      year: new Set(),
+      month: new Set(),
+      location: new Set(),
+      zone: new Set(),
+      teamtype: new Set(),
+      team: new Set()
+    };
+
+    let CHART_INSTANCES = { teamType: null, certStatus: null, pdca: null };
+    let DEFAULT_POLICY_HTML = '';
+    let IS_POLICY_EDITING = false;
     let CURRENT_GALLERY_URLS = [];
     let CURRENT_LIGHTBOX_INDEX = 0;
 
@@ -1494,6 +1830,21 @@
       });
       document.getElementById('mrm-report-date').textContent = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
 
+      // เก็บต้นฉบับนโยบายและโหลดฉบับแก้ไขล่าสุดจาก LocalStorage (ถ้ามี)
+      const polContainer = document.getElementById('policy-editable-body');
+      if (polContainer) {
+        DEFAULT_POLICY_HTML = polContainer.innerHTML;
+        const savedPol = localStorage.getItem('PS_SMS_SAVED_POLICY_HTML');
+        if (savedPol) polContainer.innerHTML = savedPol;
+      }
+
+      // ปิด Multi-Select Dropdown เมื่อคลิกพื้นที่อื่น
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.multi-filter-wrapper')) {
+          document.querySelectorAll('[id^="ms-"]').forEach(el => el.classList.add('hidden'));
+        }
+      });
+
       initPhotoUploader('uploader-daily', 'daily', '📷 รูปถ่ายหลักฐานการตรวจรายวัน (สูงสุด 10 รูป)');
       initPhotoUploader('uploader-vh-main', 'vhMain', '🚐 รูปถ่ายรถภาพรวม (สูงสุด 10 รูป)');
       initPhotoUploader('uploader-vh-defect', 'vhDefect', '⚠️ รูปถ่ายจุดชำรุด (สูงสุด 10 รูป)');
@@ -1518,6 +1869,8 @@
           closeCommandPalette();
           closeImageLightbox();
           closeCaseModal();
+          closeTeamDetailModal();
+          closeEmpCertModal();
         }
         if (!document.getElementById('image-lightbox').classList.contains('hidden')) {
           if (e.key === 'ArrowRight') stepLightbox(1);
@@ -1528,296 +1881,259 @@
       fetchAllData();
     });
 
-    // =========================================================================
-    // #4 TOAST NOTIFICATION (แทน alert เดิมทั้งหมด)
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const styles = {
-        success: 'bg-emerald-900/95 border-emerald-500 text-white',
-        error: 'bg-rose-900/95 border-rose-500 text-white',
-        warning: 'bg-amber-900/95 border-amber-500 text-white',
-        info: 'bg-slate-900/95 border-sky-500 text-white'
-      };
-      const icons = { success: '✅', error: '🚨', warning: '⚠️', info: 'ℹ️' };
-      const toast = document.createElement('div');
-      toast.className = `toast-enter pointer-events-auto border-l-4 ${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-xl flex items-start gap-2.5 text-xs`;
-      toast.innerHTML = `
-        <span class="text-sm shrink-0">${icons[type] || 'ℹ️'}</span>
-        <div class="flex-1 leading-relaxed font-medium">${message}</div>
-        <button onclick="this.parentElement.remove()" class="text-white/60 hover:text-white font-bold">✕</button>
-      `;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
-        toast.style.transition = 'all 0.25s ease';
-        setTimeout(() => toast.remove(), 260);
-      }, 4200);
+    function scrollToElement(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // =========================================================================
-    // #53 MOBILE DRAWER & #49 COMMAND PALETTE
+    // POLICY EDITABLE TEXT FUNCTIONS (แก้ไขข้อความในนโยบายได้โดยตรง)
     // =========================================================================
-    function toggleMobileDrawer(open) {
-      const el = document.getElementById('mobile-drawer-backdrop');
-      if (open) el.classList.remove('hidden');
-      else el.classList.add('hidden');
-    }
+    function togglePolicyEditMode() {
+      IS_POLICY_EDITING = !IS_POLICY_EDITING;
+      const sheet = document.getElementById('policy-a4-sheet');
+      const banner = document.getElementById('policy-edit-banner');
+      const btn = document.getElementById('btn-toggle-policy-edit');
+      const editableEls = document.querySelectorAll('#policy-editable-body .pol-text');
 
-    function openCommandPalette() {
-      const modal = document.getElementById('command-palette-modal');
-      const input = document.getElementById('cmd-search-input');
-      modal.classList.remove('hidden');
-      input.value = '';
-      filterCommandList();
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeCommandPalette() {
-      document.getElementById('command-palette-modal').classList.add('hidden');
-    }
-
-    function filterCommandList() {
-      const q = (document.getElementById('cmd-search-input').value || '').toLowerCase();
-      const listEl = document.getElementById('cmd-results-list');
-      const matched = QUICK_COMMANDS.filter(c => c.title.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q));
-      if (matched.length === 0) {
-        listEl.innerHTML = '<div class="p-6 text-center text-slate-400">ไม่พบคำสั่งที่ค้นหา</div>';
-        return;
+      if (IS_POLICY_EDITING) {
+        sheet.classList.add('policy-editable-active');
+        banner.classList.remove('hidden');
+        btn.innerHTML = '✅ ล็อกข้อความนโยบาย';
+        btn.className = 'bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-2xs transition';
+        editableEls.forEach(el => el.setAttribute('contenteditable', 'true'));
+        showToast('เปิดโหมดแก้ไขข้อความนโยบายแล้ว คลิกที่ตัวหนังสือเพื่อพิมพ์แก้ไขได้เลย', 'info');
+      } else {
+        sheet.classList.remove('policy-editable-active');
+        banner.classList.add('hidden');
+        btn.innerHTML = '✏️ แก้ไขข้อความนโยบาย';
+        btn.className = 'bg-amber-500 hover:bg-amber-400 text-white px-3 py-1.5 rounded-lg font-bold shadow-2xs transition';
+        editableEls.forEach(el => el.removeAttribute('contenteditable'));
+        localStorage.setItem('PS_SMS_SAVED_POLICY_HTML', document.getElementById('policy-editable-body').innerHTML);
+        showToast('บันทึกการแก้ไขข้อความนโยบายลงเครื่องเรียบร้อยแล้ว', 'success');
       }
-      listEl.innerHTML = matched.map((c, idx) => `
-        <button type="button" onclick="executeQuickCommand(${QUICK_COMMANDS.indexOf(c)})" class="w-full text-left px-4 py-3 hover:bg-sky-50 flex items-center gap-3 transition">
-          <span class="text-lg">${c.icon}</span>
-          <div>
-            <div class="font-bold text-slate-800">${c.title}</div>
-            <div class="text-[11px] text-slate-500">${c.desc}</div>
-          </div>
-        </button>
-      `).join('');
     }
 
-    function executeQuickCommand(idx) {
-      closeCommandPalette();
-      if (QUICK_COMMANDS[idx]) QUICK_COMMANDS[idx].action();
+    function resetPolicyText() {
+      if (DEFAULT_POLICY_HTML) {
+        document.getElementById('policy-editable-body').innerHTML = DEFAULT_POLICY_HTML;
+        localStorage.removeItem('PS_SMS_SAVED_POLICY_HTML');
+        updatePolicyPreview();
+        if (IS_POLICY_EDITING) {
+          document.querySelectorAll('#policy-editable-body .pol-text').forEach(el => el.setAttribute('contenteditable', 'true'));
+        }
+        showToast('คืนค่าข้อความนโยบายเป็นฉบับมาตรฐานเริ่มต้นแล้ว', 'info');
+      }
     }
 
     // =========================================================================
-    // #20 SEGMENTED CONTROLS (ตรวจรถ & สุ่มตรวจ จป.)
+    // SMART CERTIFICATE DEDUPLICATION & EXPIRY PARSER
+    // (ตัดใบที่หมดอายุแล้วออก หากมีใบใหม่ของหลักสูตรเดียวกันที่ยังไม่หมดอายุมาแทน)
     // =========================================================================
-    function setVehicleMode(mode) {
-      document.getElementById('vh-mode').value = mode;
-      ['MONTHLY', 'ONSITE_RANDOM', 'ONLINE_RANDOM'].forEach(m => {
-        const btn = document.getElementById('seg-vh-' + m);
-        if (m === mode) {
-          btn.className = 'py-2 px-3 rounded-lg bg-sky-600 text-white font-bold shadow-xs transition';
+    function parseFlexibleDate(dateStr) {
+      if (!dateStr) return null;
+      const s = String(dateStr).trim();
+      // รองรับรูปแบบ DD/MM/YYYY หรือ D/M/YYYY (ทั้ง ค.ศ. และ พ.ศ.)
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmy) {
+        let day = parseInt(dmy[1], 10);
+        let month = parseInt(dmy[2], 10) - 1;
+        let year = parseInt(dmy[3], 10);
+        if (year > 2400) year -= 543;
+        const d = new Date(year, month, day);
+        return isNaN(d.getTime()) ? null : d;
+      }
+      // รองรับ YYYY-MM-DD
+      const ymd = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (ymd) {
+        let year = parseInt(ymd[1], 10);
+        if (year > 2400) year -= 543;
+        const d = new Date(year, parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+        return isNaN(d.getTime()) ? null : d;
+      }
+      const parsed = new Date(s);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function getDeduplicatedCertificates() {
+      const rawCerts = DB.Training_log || [];
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      // จัดกลุ่มตาม Employee ID + (Module หรือ Course) เพื่อหาใบที่ใหม่ที่สุด
+      const latestMap = new Map();
+
+      rawCerts.forEach(c => {
+        const empId = String(c['Employee ID'] || '').trim();
+        const courseKey = String(c['Module'] || c['Course'] || '').trim().toUpperCase();
+        const groupKey = `${empId}__${courseKey}`;
+        const expDate = parseFlexibleDate(c['Expiry Date']);
+        const expTime = expDate ? expDate.getTime() : 0;
+
+        if (!latestMap.has(groupKey)) {
+          latestMap.set(groupKey, { cert: c, expDate, expTime });
         } else {
-          btn.className = 'py-2 px-3 rounded-lg text-slate-600 hover:bg-white/70 font-semibold transition';
+          const existing = latestMap.get(groupKey);
+          // เก็บใบที่มีวันหมดอายุไกลกว่า (ใบใหม่กว่า)
+          if (expTime > existing.expTime) {
+            latestMap.set(groupKey, { cert: c, expDate, expTime });
+          }
         }
       });
-      renderVehicleChecklist();
-    }
 
-    function setAuditMode(mode) {
-      document.getElementById('aud-mode').value = mode;
-      ['ONLINE_RANDOM', 'ONSITE_RANDOM'].forEach(m => {
-        const btn = document.getElementById('seg-aud-' + m);
-        if (m === mode) {
-          btn.className = 'py-2 px-3 rounded-lg bg-indigo-600 text-white font-bold shadow-xs transition';
-        } else {
-          btn.className = 'py-2 px-3 rounded-lg text-slate-700 hover:bg-white/70 font-semibold transition';
+      const activeLatestCerts = [];
+      latestMap.forEach(({ cert, expDate }) => {
+        let daysLeft = null;
+        if (expDate) {
+          daysLeft = Math.ceil((expDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
         }
-      });
-    }
 
-    // =========================================================================
-    // #57 DRAG & DROP PHOTO UPLOADER (1-10 รูป + ลิงก์รูปภาพ)
-    // =========================================================================
-    function initPhotoUploader(containerId, storeKey, labelText) {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <label class="font-bold text-slate-800">${labelText}</label>
-          <span id="count-${storeKey}" class="text-[11px] font-bold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full">0 / 10 รูป</span>
-        </div>
-        <div id="dropzone-${storeKey}"
-             ondragover="event.preventDefault(); this.classList.add('drop-zone-active')"
-             ondragleave="this.classList.remove('drop-zone-active')"
-             ondrop="handlePhotoDrop(event, '${storeKey}')"
-             class="border-2 border-dashed border-slate-300 rounded-xl p-3 bg-white/80 hover:border-sky-400 transition flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-[11px] text-slate-600">
-            <span class="text-lg">📤</span>
-            <span>ลากไฟล์รูปภาพมาวางที่นี่ หรือกดปุ่มเพื่อเลือก/ถ่ายรูป (สูงสุด 10 รูป)</span>
-          </div>
-          <label class="cursor-pointer bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 shadow-xs shrink-0">
-            <span>📁 เลือกรูปภาพ</span>
-            <input type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(event, '${storeKey}')" />
-          </label>
-        </div>
-        <div id="preview-${storeKey}" class="photo-preview-grid mt-2.5"></div>
-        <div class="mt-2.5 pt-2.5 border-t border-slate-200">
-          <label class="font-semibold text-slate-600 block mb-1">🔗 หรือเพิ่มแบบลิงก์รูปภาพ (Link Photo - วางได้หลายลิงก์ คั่นด้วยการขึ้นบรรทัดใหม่หรือเครื่องหมายจุลภาค)</label>
-          <textarea id="links-${storeKey}" rows="2" placeholder="https://drive.google.com/...&#10;https://photos.app.goo.gl/..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-xs"></textarea>
-        </div>
-      `;
-    }
+        const rangeStr = String(cert['Certificate Expiry Range'] || '');
+        const statusStr = String(cert['Certificate Status'] || '');
 
-    async function handlePhotoDrop(event, storeKey) {
-      event.preventDefault();
-      event.currentTarget.classList.remove('drop-zone-active');
-      const files = Array.from(event.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
-      if (files.length === 0) return showToast('กรุณาวางเฉพาะไฟล์รูปภาพเท่านั้น', 'warning');
-      await processSelectedImages(files, storeKey);
-    }
+        let alertLevel = 'VALID'; // VALID | EXPIRING_SOON | EXPIRED
+        let badgeText = rangeStr || '✅ ปกติ';
 
-    async function handlePhotoFiles(event, storeKey) {
-      const files = Array.from(event.target.files || []);
-      event.target.value = '';
-      await processSelectedImages(files, storeKey);
-    }
+        if (daysLeft !== null) {
+          if (daysLeft < 0) {
+            alertLevel = 'EXPIRED';
+            badgeText = `🔴 หมดอายุแล้ว (${Math.abs(daysLeft)} วัน)`;
+          } else if (daysLeft <= 90) {
+            alertLevel = 'EXPIRING_SOON';
+            badgeText = `🟠 ใกล้หมดอายุ (อีก ${daysLeft} วัน)`;
+          } else {
+            alertLevel = 'VALID';
+            badgeText = rangeStr || `🟢 ปกติ (อีก ${daysLeft} วัน)`;
+          }
+        } else {
+          if (rangeStr.includes('🔴') || statusStr.includes('Expired')) alertLevel = 'EXPIRED';
+          else if (rangeStr.includes('🟠') || rangeStr.includes('🟡') || rangeStr.includes('1 Month') || rangeStr.includes('2 Month') || rangeStr.includes('3 Month')) alertLevel = 'EXPIRING_SOON';
+        }
 
-    async function processSelectedImages(files, storeKey) {
-      if (files.length === 0) return;
-      const currentCount = PHOTO_STORES[storeKey].length;
-      if (currentCount + files.length > 10) {
-        showToast(`สามารถเพิ่มรูปภาพได้สูงสุด 10 รูปต่อรายการ (ตอนนี้มีแล้ว ${currentCount} รูป)`, 'warning');
-        return;
-      }
-      for (const file of files) {
-        const compressedBase64 = await compressImageFile(file, 1280, 0.75);
-        PHOTO_STORES[storeKey].push({ name: file.name, data: compressedBase64 });
-      }
-      renderPhotoPreviews(storeKey);
-      showToast(`เพิ่มรูปภาพแล้ว ${files.length} รูป (รวม ${PHOTO_STORES[storeKey].length}/10 รูป)`, 'success');
-    }
-
-    function compressImageFile(file, maxWidth, quality) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = (e) => {
-          const img = new Image();
-          img.src = e.target.result;
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-        };
-      });
-    }
-
-    function renderPhotoPreviews(storeKey) {
-      const list = PHOTO_STORES[storeKey];
-      const countEl = document.getElementById(`count-${storeKey}`);
-      const gridEl = document.getElementById(`preview-${storeKey}`);
-      if (countEl) countEl.textContent = `${list.length} / 10 รูป`;
-      if (!gridEl) return;
-
-      gridEl.innerHTML = list.map((item, idx) => `
-        <div class="relative aspect-[4/3] rounded-lg overflow-hidden border border-slate-300 bg-slate-200 group shadow-xs">
-          <img src="${item.data}" alt="preview" class="w-full h-full object-cover" />
-          <button type="button" onclick="removeSelectedPhoto('${storeKey}', ${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-rose-500">✕</button>
-        </div>
-      `).join('');
-    }
-
-    function removeSelectedPhoto(storeKey, idx) {
-      PHOTO_STORES[storeKey].splice(idx, 1);
-      renderPhotoPreviews(storeKey);
-    }
-
-    function resetPhotoStore(storeKey) {
-      PHOTO_STORES[storeKey] = [];
-      renderPhotoPreviews(storeKey);
-      const linkEl = document.getElementById(`links-${storeKey}`);
-      if (linkEl) linkEl.value = '';
-    }
-
-    function getManualPhotoLinks(storeKey) {
-      const el = document.getElementById(`links-${storeKey}`);
-      if (!el) return '';
-      return el.value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).join(', ');
-    }
-
-    function convertToDirectImageUrl(rawUrl) {
-      const url = String(rawUrl || '').trim();
-      if (!url) return '';
-      if (url.includes('lh3.googleusercontent.com/d/')) return url;
-      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && url.includes('drive.google.com')) {
-        return `https://lh3.googleusercontent.com/d/${match[1]}`;
-      }
-      return url;
-    }
-
-    function parsePhotoLinks(rawString) {
-      if (!rawString) return [];
-      return String(rawString)
-        .split(/[\n,]+/)
-        .map(s => s.trim())
-        .filter(s => s.startsWith('http'));
-    }
-
-    // =========================================================================
-    // CASE REPORT MODAL + #9 CAROUSEL LIGHTBOX
-    // =========================================================================
-    function openCaseReportModal(config) {
-      document.getElementById('modal-case-badge').textContent = config.badge || 'REPORT';
-      document.getElementById('modal-case-title').textContent = config.title || 'รายละเอียดรายงานเคส';
-      document.getElementById('rep-header-title').textContent = config.title || 'รายงานความปลอดภัย';
-      document.getElementById('rep-ref-id').textContent = config.refId || '-';
-      document.getElementById('rep-date').textContent = config.date || '-';
-
-      const fieldsGrid = document.getElementById('rep-fields-grid');
-      fieldsGrid.innerHTML = (config.fields || []).map(f => `
-        <div class="${f.fullWidth ? 'sm:col-span-2' : ''}">
-          <span class="text-slate-500 font-semibold block">${f.label}:</span>
-          <span class="font-bold text-slate-900 break-words">${f.value || '-'}</span>
-        </div>
-      `).join('');
-
-      const allUrls = [];
-      (config.rawPhotoStrings || []).forEach(str => {
-        parsePhotoLinks(str).forEach(u => {
-          if (!allUrls.includes(u)) allUrls.push(u);
+        activeLatestCerts.push({
+          ...cert,
+          _expDate: expDate,
+          _daysLeft: daysLeft,
+          _alertLevel: alertLevel,
+          _badgeText: badgeText
         });
       });
 
-      CURRENT_GALLERY_URLS = allUrls.map(u => convertToDirectImageUrl(u));
-      document.getElementById('rep-photo-count').textContent = allUrls.length;
-      const gallery = document.getElementById('rep-photo-gallery');
+      return activeLatestCerts;
+    }
 
-      if (allUrls.length === 0) {
-        gallery.innerHTML = `
-          <div class="col-span-full py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-400">
-            ไม่มีรูปภาพประกอบในรายงานเคสนี้
-          </div>`;
+    // =========================================================================
+    // INTERACTIVE TEAM DETAIL MODAL & EMPLOYEE CERT MODAL
+    // =========================================================================
+    function calculateWorkTenure(startDateStr) {
+      const start = parseFlexibleDate(startDateStr);
+      if (!start) return '-';
+      const now = new Date();
+      let years = now.getFullYear() - start.getFullYear();
+      let months = now.getMonth() - start.getMonth();
+      if (now.getDate() < start.getDate()) months--;
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      if (years < 0) return 'เริ่มงานใหม่';
+      if (years === 0) return `${months} เดือน`;
+      return `${years} ปี ${months} เดือน`;
+    }
+
+    function getEmployeePhotoUrl(emp) {
+      const raw = emp['Photo'] || emp['Photo URL'] || emp['Image'] || emp['รูปภาพ'] || emp['Link Photo'] || '';
+      const direct = convertToDirectImageUrl(raw);
+      if (direct && direct.startsWith('http')) return direct;
+      const name = encodeURIComponent((emp['Name-Surname'] || 'PS').substring(0, 12));
+      return `https://placehold.co/200x200/0284c7/ffffff?text=${name}`;
+    }
+
+    function openTeamDetailModal(teamCode) {
+      const team = (DB.Team_Master || []).find(t => t['Team'] === teamCode);
+      if (!team) return;
+
+      document.getElementById('td-team-title').textContent = `ทีม ${team['Team']} (${team['Work Location'] || '-'})`;
+      document.getElementById('td-team-type').textContent = team['Team Type'] || 'TEAM';
+      document.getElementById('td-team-zone').textContent = `Zone: ${team['Zone'] || '-'} | พื้นที่: ${team['Work Location'] || '-'}`;
+
+      const members = (DB.Employee_Master || []).filter(e => String(e['Team'] || '').trim() === String(teamCode).trim());
+      const latestCerts = getDeduplicatedCertificates();
+
+      document.getElementById('td-member-count').textContent = `${members.length} คน`;
+      document.getElementById('td-summary-cards').innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <span class="text-slate-500 block">กำลังพลจริง / เกณฑ์</span>
+          <span class="text-base font-extrabold text-sky-700">${team['Current Manpower'] || members.length} / ${team['Required Manpower'] || '-'} คน</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <span class="text-slate-500 block">สถานะกำลังพล</span>
+          <span class="text-sm font-extrabold ${String(team['Manpower Status']).includes('ไม่ครบ') ? 'text-rose-600' : 'text-emerald-600'}">${team['Manpower Status'] || 'Normal'}</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <span class="text-slate-500 block">หัวหน้าทีม / Supervisor</span>
+          <span class="text-sm font-bold text-slate-800">${team['Supervisor'] || team['Leader'] || '-'}</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <span class="text-slate-500 block">ลูกค้า / โครงการหลัก</span>
+          <span class="text-sm font-bold text-indigo-700">${team['Client'] || team['Project'] || 'BBTEC / True'}</span>
+        </div>
+      `;
+
+      const grid = document.getElementById('td-members-grid');
+      if (members.length === 0) {
+        grid.innerHTML = '<div class="col-span-full p-8 text-center bg-white rounded-xl border border-dashed text-slate-400">ไม่พบรายชื่อพนักงานที่สังกัดทีมนี้ใน Employee_Master</div>';
       } else {
-        gallery.innerHTML = allUrls.map((origUrl, idx) => {
-          const directImg = CURRENT_GALLERY_URLS[idx];
+        grid.innerHTML = members.map(emp => {
+          const empId = String(emp['Employee ID'] || '').trim();
+          const photoUrl = getEmployeePhotoUrl(emp);
+          const startDate = emp['Start Date'] || emp['Hire Date'] || emp['วันที่เริ่มงาน'] || '-';
+          const tenure = calculateWorkTenure(startDate);
+          const empCerts = latestCerts.filter(c => String(c['Employee ID'] || '').trim() === empId);
+
+          const certBadgesHtml = empCerts.length === 0
+            ? '<span class="text-[11px] text-slate-400">ไม่มีข้อมูลใบรับรองในระบบ</span>'
+            : empCerts.map(c => {
+                const colorCls = c._alertLevel === 'EXPIRED'
+                  ? 'bg-rose-100 text-rose-800 border-rose-300'
+                  : c._alertLevel === 'EXPIRING_SOON'
+                    ? 'bg-amber-100 text-amber-800 border-amber-300'
+                    : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+                return `
+                  <div class="flex items-center justify-between text-[11px] px-2 py-1 rounded-lg border ${colorCls}">
+                    <span class="font-bold">${c['Module'] || c['Course']}</span>
+                    <span>หมดอายุ: ${c['Expiry Date'] || '-'} (${c._badgeText})</span>
+                  </div>
+                `;
+              }).join('');
+
           return `
-            <div class="group relative rounded-xl overflow-hidden border border-slate-300 bg-slate-100 shadow-xs flex flex-col">
-              <div class="aspect-[4/3] w-full overflow-hidden bg-slate-200 cursor-pointer" onclick="openImageLightbox(${idx})">
-                <img src="${directImg}" alt="รูปภาพประกอบที่ ${idx + 1}" loading="lazy"
-                     class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
-                     onerror="this.onerror=null; this.src='https://placehold.co/600x400/e2e8f0/475569?text=ไม่สามารถแสดงพรีวิวรูปได้';" />
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:border-sky-400 transition flex flex-col gap-3">
+              <div class="flex items-start gap-3">
+                <img src="${photoUrl}" alt="${emp['Name-Surname']}"
+                     onerror="this.onerror=null; this.src='https://placehold.co/200x200/cbd5e1/334155?text=EMP';"
+                     class="w-16 h-16 rounded-xl object-cover border-2 border-sky-200 shadow-xs shrink-0 bg-slate-100" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-mono text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">${empId}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${emp['Status'] === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${emp['Status'] || 'Active'}</span>
+                  </div>
+                  <h5 class="font-extrabold text-sm text-slate-900 mt-1 truncate">${emp['Name-Surname'] || '-'}</h5>
+                  <p class="text-xs text-slate-600">${emp['Position'] || emp['ตำแหน่ง'] || 'ช่างเทคนิคภาคสนาม'}</p>
+                  <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                    <span>📅 เริ่มงาน: <strong>${startDate}</strong></span>
+                    <span>⏳ อายุงาน: <strong class="text-indigo-700">${tenure}</strong></span>
+                  </div>
+                </div>
               </div>
-              <div class="px-2.5 py-1.5 bg-white border-t flex items-center justify-between text-[11px]">
-                <span class="font-bold text-slate-700">รูปที่ ${idx + 1}</span>
-                <div class="flex gap-2 no-print">
-                  <button type="button" onclick="openImageLightbox(${idx})" class="text-sky-600 font-semibold hover:underline">🔍 สไลด์ขยาย</button>
-                  <a href="${origUrl}" target="_blank" class="text-slate-500 hover:underline">แท็บใหม่</a>
+
+              <div class="border-t pt-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-700">🎓 ใบรับรองและการอบรมล่าสุด (${empCerts.length} หลักสูตร)</span>
+                  <button type="button" onclick="openEmpCertModal('${empId}')" class="text-[11px] text-sky-600 hover:underline font-bold">ดูประวัติทั้งหมด ↗</button>
+                </div>
+                <div class="space-y-1 max-h-36 overflow-y-auto pr-0.5">
+                  ${certBadgesHtml}
                 </div>
               </div>
             </div>
@@ -1825,197 +2141,440 @@
         }).join('');
       }
 
-      document.getElementById('case-report-modal').classList.remove('hidden');
+      document.getElementById('team-detail-modal').classList.remove('hidden');
     }
 
-    function closeCaseModal() {
-      document.getElementById('case-report-modal').classList.add('hidden');
+    function closeTeamDetailModal() {
+      document.getElementById('team-detail-modal').classList.add('hidden');
     }
 
-    function openImageLightbox(index) {
-      if (CURRENT_GALLERY_URLS.length === 0) return;
-      CURRENT_LIGHTBOX_INDEX = index;
-      updateLightboxDisplay();
-      document.getElementById('image-lightbox').classList.remove('hidden');
+    function openEmpCertModal(empId) {
+      const emp = (DB.Employee_Master || []).find(e => String(e['Employee ID'] || '').trim() === String(empId).trim()) || {};
+      const allEmpCerts = (DB.Training_log || []).filter(c => String(c['Employee ID'] || '').trim() === String(empId).trim());
+      const latestDeduplicated = getDeduplicatedCertificates().filter(c => String(c['Employee ID'] || '').trim() === String(empId).trim());
+
+      document.getElementById('ec-photo').src = getEmployeePhotoUrl(emp);
+      document.getElementById('ec-name').textContent = `${emp['Name-Surname'] || empId} (${empId})`;
+      document.getElementById('ec-meta').textContent = `ทีม: ${emp['Team'] || '-'} | ตำแหน่ง: ${emp['Position'] || '-'} | อายุงาน: ${calculateWorkTenure(emp['Start Date'])}`;
+
+      const tbody = document.getElementById('ec-cert-tbody');
+      if (allEmpCerts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">ไม่พบประวัติใบรับรอง</td></tr>';
+      } else {
+        tbody.innerHTML = allEmpCerts.map(c => {
+          const isLatest = latestDeduplicated.some(l => l['Module'] === c['Module'] && l['Expiry Date'] === c['Expiry Date']);
+          return `
+            <tr class="${isLatest ? 'bg-white' : 'bg-slate-50 text-slate-400'}">
+              <td class="px-3 py-2 font-bold">${c['Module'] || '-'}</td>
+              <td class="px-3 py-2">${c['Course'] || '-'}</td>
+              <td class="px-3 py-2 font-mono">${c['Expiry Date'] || '-'}</td>
+              <td class="px-3 py-2">${c['Certificate Expiry Range'] || '-'}</td>
+              <td class="px-3 py-2">
+                ${isLatest
+                  ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold text-[11px]">✅ ใบล่าสุด (ใช้งานอยู่)</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[11px]">🗄️ ใบเก่า (มีใบใหม่แทนแล้ว)</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('emp-cert-modal').classList.remove('hidden');
     }
 
-    function stepLightbox(delta) {
-      if (CURRENT_GALLERY_URLS.length <= 1) return;
-      CURRENT_LIGHTBOX_INDEX = (CURRENT_LIGHTBOX_INDEX + delta + CURRENT_GALLERY_URLS.length) % CURRENT_GALLERY_URLS.length;
-      updateLightboxDisplay();
+    function closeEmpCertModal() {
+      document.getElementById('emp-cert-modal').classList.add('hidden');
     }
 
-    function updateLightboxDisplay() {
-      const total = CURRENT_GALLERY_URLS.length;
-      document.getElementById('lightbox-img').src = CURRENT_GALLERY_URLS[CURRENT_LIGHTBOX_INDEX];
-      document.getElementById('lightbox-counter').textContent = `รูปที่ ${CURRENT_LIGHTBOX_INDEX + 1} / ${total}`;
-      document.getElementById('lightbox-prev').style.display = total > 1 ? 'flex' : 'none';
-      document.getElementById('lightbox-next').style.display = total > 1 ? 'flex' : 'none';
+    // =========================================================================
+    // MULTI-SELECT DROPDOWN ENGINE
+    // =========================================================================
+    function toggleMultiDropdown(menuId) {
+      const target = document.getElementById(menuId);
+      const isHidden = target.classList.contains('hidden');
+      document.querySelectorAll('[id^="ms-"]').forEach(el => el.classList.add('hidden'));
+      if (isHidden) target.classList.remove('hidden');
     }
 
-    function closeImageLightbox() {
-      document.getElementById('image-lightbox').classList.add('hidden');
+    function renderMultiSelectMenu(filterKey, containerId, btnId, labelPrefix, items) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100 mb-1 text-[11px]">
+          <button type="button" onclick="clearSingleMultiFilter('${filterKey}')" class="text-sky-600 font-bold hover:underline">เลือกทั้งหมด</button>
+          <span class="text-slate-400">${MULTI_FILTERS[filterKey].size > 0 ? `เลือก ${MULTI_FILTERS[filterKey].size}` : 'ทั้งหมด'}</span>
+        </div>
+        ${items.map(item => {
+          const val = typeof item === 'object' ? item.value : item;
+          const lbl = typeof item === 'object' ? item.label : item;
+          const checked = MULTI_FILTERS[filterKey].has(val) ? 'checked' : '';
+          return `
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-sky-50 cursor-pointer text-xs">
+              <input type="checkbox" ${checked} onchange="onMultiCheckboxChange('${filterKey}', '${val.replace(/'/g, "\\'")}')" class="rounded text-sky-600 focus:ring-sky-500" />
+              <span class="truncate">${lbl}</span>
+            </label>
+          `;
+        }).join('')}
+      `;
+      updateMultiFilterButtonLabel(filterKey, btnId, labelPrefix);
     }
 
-    // เปิดรายงานรายเคสแยกตามแต่ละโมดูล
-    function viewDailyReport(idx) {
-      const r = DB.Daily_Safety_Inspection_Log[idx];
-      if (!r) return;
-      openCaseReportModal({
-        badge: 'DAILY SAFETY',
-        title: `รายงานตรวจความปลอดภัยรายวัน - ทีม ${r['Team_Code']}`,
-        refId: r['Daily_Inspect_ID'],
-        date: r['Inspect_Date'],
-        fields: [
-          { label: 'รหัสทีม / ประเภททีม', value: `${r['Team_Code']} (${r['Team_Type']})` },
-          { label: 'สถานะการปฏิบัติงาน', value: `${r['Work_Status_Code']} - ${r['Work_Status_Display']}` },
-          { label: 'ผลการประเมินภาพรวม', value: r['Overall_Result'] },
-          { label: 'ผู้ตรวจสอบ / บันทึก', value: r['Inspector_Name'] },
-          { label: 'พิกัด GPS หน้างาน', value: r['GPS_Location'] || '-' },
-          { label: 'สถานะ CAPA', value: r['CAPA_Status'] || '-' },
-          { label: 'รายละเอียดภารกิจ', value: r['Mission_Note'] || '-', fullWidth: true },
-          { label: 'รายละเอียดข้อบกพร่อง', value: r['Defect_Detail'] || 'ไม่มีข้อบกพร่อง', fullWidth: true }
-        ],
-        rawPhotoStrings: [r['Photo_Link_Evidence']]
+    function onMultiCheckboxChange(filterKey, val) {
+      if (MULTI_FILTERS[filterKey].has(val)) MULTI_FILTERS[filterKey].delete(val);
+      else MULTI_FILTERS[filterKey].add(val);
+
+      syncQuickChipsWithTeamType();
+      populateFilterDropdowns();
+      applyGlobalFilters();
+    }
+
+    function clearSingleMultiFilter(filterKey) {
+      MULTI_FILTERS[filterKey].clear();
+      syncQuickChipsWithTeamType();
+      populateFilterDropdowns();
+      applyGlobalFilters();
+    }
+
+    function updateMultiFilterButtonLabel(filterKey, btnId, labelPrefix) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const set = MULTI_FILTERS[filterKey];
+      if (set.size === 0) {
+        btn.className = 'border border-slate-300 hover:border-sky-400 rounded-lg px-2.5 py-1.5 bg-white font-medium flex items-center gap-1.5 shadow-2xs';
+        btn.innerHTML = `<span>${labelPrefix}: ทั้งหมด</span><span class="text-[10px] text-slate-400">▼</span>`;
+      } else {
+        const preview = Array.from(set).slice(0, 2).join(', ') + (set.size > 2 ? ` +${set.size - 2}` : '');
+        btn.className = 'border border-sky-500 rounded-lg px-2.5 py-1.5 bg-sky-50 text-sky-800 font-bold flex items-center gap-1.5 shadow-2xs';
+        btn.innerHTML = `<span>${labelPrefix}: ${preview}</span><span class="text-[10px] text-sky-600">▼</span>`;
+      }
+    }
+
+    function toggleMultiChip(type) {
+      if (type === 'ALL') {
+        MULTI_FILTERS.teamtype.clear();
+      } else {
+        if (MULTI_FILTERS.teamtype.has(type)) MULTI_FILTERS.teamtype.delete(type);
+        else MULTI_FILTERS.teamtype.add(type);
+      }
+      syncQuickChipsWithTeamType();
+      populateFilterDropdowns();
+      applyGlobalFilters();
+    }
+
+    function syncQuickChipsWithTeamType() {
+      const activeSet = MULTI_FILTERS.teamtype;
+      const allChip = document.getElementById('chip-type-ALL');
+      if (allChip) {
+        allChip.className = activeSet.size === 0
+          ? 'px-2.5 py-0.5 rounded-full bg-gradient-to-r from-sky-600 to-blue-600 text-white font-semibold shadow-xs transition'
+          : 'px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition';
+      }
+      ['NOD', 'OFC', 'B2B', 'PM'].forEach(t => {
+        const chip = document.getElementById('chip-type-' + t);
+        if (!chip) return;
+        const isSelected = activeSet.has(t);
+        chip.className = isSelected
+          ? 'px-2.5 py-0.5 rounded-full bg-gradient-to-r from-sky-600 to-blue-600 text-white font-semibold shadow-xs transition'
+          : 'px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition';
       });
     }
 
-    function viewVehicleReport(idx) {
-      const r = DB.Vehicle_Inspection_Log[idx];
-      if (!r) return;
-      openCaseReportModal({
-        badge: 'VEHICLE INSPECTION',
-        title: `รายงานตรวจสภาพยานพาหนะ - ทะเบียน ${r['License_Plate']}`,
-        refId: r['Inspect_ID'],
-        date: r['Inspect_Date'],
-        fields: [
-          { label: 'โหมดการตรวจ', value: r['Inspection_Mode'] },
-          { label: 'ทีมงาน / ลูกค้า', value: `${r['Team_Code']} (${r['Team_Type']}) | ลูกค้า: ${r['Client_Project']}` },
-          { label: 'ทะเบียนรถ / ประเภทรถ', value: `${r['License_Plate']} (${r['Vehicle_Category']})` },
-          { label: 'ผู้ขับขี่ / เลขไมล์', value: `${r['Driver_Name'] || '-'} | ไมล์: ${r['Mileage'] || '-'}` },
-          { label: 'คะแนนประเมิน / ผลตรวจ', value: `${r['Score_Percent']} (${r['Overall_Result']})` },
-          { label: 'วันหมดอายุภาษี/ประกัน', value: r['Tax_Insurance_Expiry'] || '-' },
-          { label: 'รายละเอียดข้อบกพร่อง', value: r['Defect_Detail'] || 'สภาพรถสมบูรณ์พร้อมใช้งาน', fullWidth: true }
-        ],
-        rawPhotoStrings: [r['Photo_Link_Main'], r['Photo_Link_Defect'], r['CAPA_Close_Photo']]
-      });
+    function resetFilters() {
+      Object.keys(MULTI_FILTERS).forEach(k => MULTI_FILTERS[k].clear());
+      syncQuickChipsWithTeamType();
+      populateFilterDropdowns();
+      applyGlobalFilters();
+      showToast('ล้างตัวกรองทั้งหมดเรียบร้อยแล้ว', 'info');
     }
 
-    function viewMonthlyPpeReport(idx) {
-      const r = DB.Monthly_Safety_Check_Log[idx];
-      if (!r) return;
-      const team = r['Team CM'] || r['Team OFC'] || r['Team B2B'] || r['Team PM'] || '-';
-      const defects = [];
-      Object.keys(r).forEach(col => {
-        if ((col.includes('[ชำรุด]') || col.includes('[มี,หมดอายุ]')) && Number(r[col]) > 0) {
-          defects.push(`${col.split('[')[0].trim()} (${r[col]})`);
+    function populateFilterDropdowns() {
+      const teams = DB.Team_Master || [];
+      const locs = [...new Set(teams.map(t => t['Work Location']).filter(Boolean))].sort();
+      const zones = [...new Set(teams.map(t => t['Zone']).filter(Boolean))].sort();
+      const types = [...new Set(teams.map(t => t['Team Type']).filter(Boolean))].sort();
+      const teamCodes = [...new Set(teams.map(t => t['Team']).filter(Boolean))].sort();
+
+      const years = ['2026', '2025'];
+      const months = [
+        { value: '01', label: '01 - มกราคม' }, { value: '02', label: '02 - กุมภาพันธ์' },
+        { value: '03', label: '03 - มีนาคม' }, { value: '04', label: '04 - เมษายน' },
+        { value: '05', label: '05 - พฤษภาคม' }, { value: '06', label: '06 - มิถุนายน' },
+        { value: '07', label: '07 - กรกฎาคม' }, { value: '08', label: '08 - สิงหาคม' },
+        { value: '09', label: '09 - กันยายน' }, { value: '10', label: '10 - ตุลาคม' },
+        { value: '11', label: '11 - พฤศจิกายน' }, { value: '12', label: '12 - ธันวาคม' }
+      ];
+
+      renderMultiSelectMenu('year', 'ms-year', 'btn-ms-year', '📅 ปี', years);
+      renderMultiSelectMenu('month', 'ms-month', 'btn-ms-month', '🗓️ เดือน', months);
+      renderMultiSelectMenu('location', 'ms-location', 'btn-ms-location', '📍 พื้นที่', locs);
+      renderMultiSelectMenu('zone', 'ms-zone', 'btn-ms-zone', '🗺️ Zone', zones);
+      renderMultiSelectMenu('teamtype', 'ms-teamtype', 'btn-ms-teamtype', '🏷️ ประเภททีม', types);
+      renderMultiSelectMenu('team', 'ms-team', 'btn-ms-team', '👷 รหัสทีม', teamCodes);
+    }
+
+    // =========================================================================
+    // INTERACTIVE DASHBOARD CHARTS & FILTERED KPIs
+    // =========================================================================
+    function matchDateFilters(dateStr) {
+      if (MULTI_FILTERS.year.size === 0 && MULTI_FILTERS.month.size === 0) return true;
+      const d = parseFlexibleDate(dateStr);
+      if (!d) return false;
+      const y = String(d.getFullYear());
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      if (MULTI_FILTERS.year.size > 0 && !MULTI_FILTERS.year.has(y)) return false;
+      if (MULTI_FILTERS.month.size > 0 && !MULTI_FILTERS.month.has(m)) return false;
+      return true;
+    }
+
+    function applyGlobalFilters() {
+      const fLoc = MULTI_FILTERS.location;
+      const fZone = MULTI_FILTERS.zone;
+      const fType = MULTI_FILTERS.teamtype;
+      const fTeam = MULTI_FILTERS.team;
+
+      const filteredTeams = (DB.Team_Master || []).filter(t => {
+        if (fLoc.size > 0 && !fLoc.has(t['Work Location'])) return false;
+        if (fZone.size > 0 && !fZone.has(t['Zone'])) return false;
+        if (fType.size > 0 && !fType.has(t['Team Type'])) return false;
+        if (fTeam.size > 0 && !fTeam.has(t['Team'])) return false;
+        return true;
+      });
+
+      const allowedTeamCodes = new Set(filteredTeams.map(t => String(t['Team'] || '').trim()));
+
+      // กรองพนักงานตามทีมที่ถูกกรอง
+      const activeEmps = (DB.Employee_Master || []).filter(e => {
+        if (e['Status'] !== 'Active') return false;
+        if (fLoc.size > 0 || fZone.size > 0 || fType.size > 0 || fTeam.size > 0) {
+          return allowedTeamCodes.has(String(e['Team'] || '').trim());
         }
+        return true;
       });
-      openCaseReportModal({
-        badge: 'MONTHLY PPE & EQUIPMENT',
-        title: `รายงานตรวจอุปกรณ์ PPE / ยา / ถังดับเพลิงรายเดือน - ทีม ${team}`,
-        refId: 'MONTHLY-PPE',
-        date: r['ประทับเวลา'],
-        fields: [
-          { label: 'ทีมปฏิบัติงาน', value: team },
-          { label: 'หัวหน้าทีม / ผู้ตรวจสอบ', value: r['ชื่อ-สกุล หัวหน้าทีม / ผู้ตรวจสอบ'] || '-' },
-          { label: 'รายการชำรุด / หมดอายุที่พบ', value: defects.length > 0 ? defects.join(', ') : 'ครบถ้วนสมบูรณ์ทุกรายการ', fullWidth: true }
-        ],
-        rawPhotoStrings: [r['Link Photo']]
+      const allowedEmpIds = new Set(activeEmps.map(e => String(e['Employee ID'] || '').trim()));
+
+      const understaffedCount = filteredTeams.filter(t => String(t['Manpower Status']).includes('ไม่ครบ') || Number(t['Additional Manpower Required']) > 0).length;
+      const readyTeamsPct = filteredTeams.length > 0 ? Math.round(((filteredTeams.length - understaffedCount) / filteredTeams.length) * 100) : 100;
+
+      document.getElementById('kpi-manpower').textContent = activeEmps.length + ' คน';
+      document.getElementById('kpi-teams').textContent = filteredTeams.length + ' ทีม';
+      document.getElementById('bar-manpower').style.width = readyTeamsPct + '%';
+      document.getElementById('kpi-understaffed').textContent = understaffedCount > 0 ? `⚠️ ทีมกำลังคนไม่ครบ: ${understaffedCount} ทีม` : '✅ กำลังพลครบตามเกณฑ์ทุกทีม';
+
+      // Render Team Table (คลิกที่แถวเพื่อเปิด Modal รายละเอียดทีมและสมาชิก)
+      document.getElementById('team-table-badge').textContent = filteredTeams.length + ' ทีม';
+      const teamTbody = document.getElementById('dashboard-team-tbody');
+      if (filteredTeams.length === 0) {
+        teamTbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">ไม่พบข้อมูลทีมตามเงื่อนไขที่กรอง</td></tr>';
+      } else {
+        teamTbody.innerHTML = filteredTeams.map(t => {
+          const isShort = String(t['Manpower Status']).includes('ไม่ครบ') || Number(t['Additional Manpower Required']) > 0;
+          const safeTeam = String(t['Team'] || '').replace(/'/g, "\\'");
+          return `<tr onclick="openTeamDetailModal('${safeTeam}')" class="hover:bg-sky-50/80 cursor-pointer transition group">
+            <td class="px-3 py-2.5 font-bold text-sky-700 group-hover:underline">${t['Team'] || '-'}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${t['Team Type'] || '-'}</span></td>
+            <td class="px-3 py-2.5">${t['Work Location'] || '-'} / ${t['Zone'] || '-'}</td>
+            <td class="px-3 py-2.5 text-center font-bold">${t['Current Manpower'] || 0} / ${t['Required Manpower'] || 0}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isShort ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${t['Manpower Status'] || 'Normal'}</span></td>
+          </tr>`;
+        }).join('');
+      }
+
+      // ใบรับรองที่ผ่านการตัดใบเก่าที่มีใบใหม่มาแทนแล้ว
+      const deduplicatedCerts = getDeduplicatedCertificates().filter(c => {
+        if (fLoc.size > 0 || fZone.size > 0 || fType.size > 0 || fTeam.size > 0) {
+          return allowedEmpIds.has(String(c['Employee ID'] || '').trim());
+        }
+        return true;
+      });
+
+      // แสดงทั้งใบที่หมดอายุแล้ว (EXPIRED) และใบที่ใกล้หมดอายุ < 3 เดือน (EXPIRING_SOON)
+      const alertCerts = deduplicatedCerts
+        .filter(c => c._alertLevel === 'EXPIRED' || c._alertLevel === 'EXPIRING_SOON')
+        .sort((a, b) => (a._daysLeft ?? 999) - (b._daysLeft ?? 999));
+
+      const validCertCount = deduplicatedCerts.filter(c => c._alertLevel === 'VALID').length;
+      const certPct = deduplicatedCerts.length > 0 ? Math.round((validCertCount / deduplicatedCerts.length) * 100) : 100;
+
+      document.getElementById('kpi-cert-valid').textContent = validCertCount + ' รายการ';
+      document.getElementById('kpi-cert-pct').textContent = certPct + '%';
+      document.getElementById('bar-cert').style.width = certPct + '%';
+      document.getElementById('kpi-cert-alert').textContent = `⚠️ หมดอายุ/ใกล้หมดอายุ (<3 เดือน): ${alertCerts.length} รายการ`;
+      document.getElementById('cert-alert-badge').textContent = alertCerts.length + ' รายการ';
+
+      const certTbody = document.getElementById('dashboard-cert-tbody');
+      if (alertCerts.length === 0) {
+        certTbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-emerald-600 font-semibold">✅ ไม่มีใบรับรองหมดอายุหรือใกล้หมดอายุในขณะนี้</td></tr>';
+      } else {
+        certTbody.innerHTML = alertCerts.map(c => {
+          const isExpired = c._alertLevel === 'EXPIRED';
+          const safeEmpId = String(c['Employee ID'] || '').replace(/'/g, "\\'");
+          return `
+            <tr onclick="openEmpCertModal('${safeEmpId}')" class="hover:bg-amber-50/70 cursor-pointer transition">
+              <td class="px-3 py-2.5 font-mono text-slate-600">${c['Employee ID'] || '-'}</td>
+              <td class="px-3 py-2.5 font-bold text-slate-800 hover:text-sky-700">${c['Name-Surname'] || '-'}</td>
+              <td class="px-3 py-2.5 font-semibold text-indigo-700">${c['Module'] || c['Course'] || '-'}</td>
+              <td class="px-3 py-2.5 whitespace-nowrap">${c['Expiry Date'] || '-'}</td>
+              <td class="px-3 py-2.5 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isExpired ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
+                  ${c._badgeText}
+                </span>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      // กรอง Log ต่างๆ ตามทีมและปี/เดือน
+      const filterLogByTeamAndDate = (arr, teamField, dateField) => {
+        return (arr || []).filter(item => {
+          if ((fLoc.size > 0 || fZone.size > 0 || fType.size > 0 || fTeam.size > 0) && teamField) {
+            if (!allowedTeamCodes.has(String(item[teamField] || '').trim())) return false;
+          }
+          if (dateField && !matchDateFilters(item[dateField])) return false;
+          return true;
+        });
+      };
+
+      const filteredDaily = filterLogByTeamAndDate(DB.Daily_Safety_Inspection_Log, 'Team_Code', 'Inspect_Date');
+      const effectiveDaily = filteredDaily.filter(d => d['Is_Effective_Record'] === 'TRUE');
+      const filteredVh = filterLogByTeamAndDate(DB.Vehicle_Inspection_Log, 'Team_Code', 'Inspect_Date');
+      const filteredAud = filterLogByTeamAndDate(DB.App_Safety_Audit_Log, 'Team_Code', 'Audit_Date');
+      const filteredInc = filterLogByTeamAndDate(DB.App_Incidents, 'Team_Code', 'Incident_Date');
+      const filteredCapa = filterLogByTeamAndDate(DB.App_CAPA, 'Team_Code', 'Created_Date');
+
+      document.getElementById('kpi-daily-count').textContent = effectiveDaily.length + ' ครั้ง';
+      document.getElementById('kpi-vehicle-count').textContent = 'รถตรวจแล้ว ' + filteredVh.length + ' คัน';
+      document.getElementById('kpi-quiz-count').textContent = 'BBS/Quiz เข้าร่วม: ' + (DB.BBS_SafetyTalk_Log || []).length + ' รายการ';
+
+      const openCapa = filteredCapa.filter(c => c['CAPA_Status'] !== 'Closed');
+      const closedCapaCount = filteredCapa.length - openCapa.length;
+      const capaClosedPct = filteredCapa.length > 0 ? Math.round((closedCapaCount / filteredCapa.length) * 100) : 100;
+
+      document.getElementById('kpi-capa-open').textContent = openCapa.length + ' งาน';
+      document.getElementById('kpi-capa-pct').textContent = `ปิดแล้ว ${capaClosedPct}%`;
+      document.getElementById('bar-capa').style.width = capaClosedPct + '%';
+      document.getElementById('kpi-audit-count').textContent = 'สุ่มตรวจ จป. แล้ว: ' + filteredAud.length + ' ครั้ง';
+
+      renderInteractiveCharts(filteredTeams, deduplicatedCerts, {
+        hira: (DB.App_JSA_HIRA || []).length,
+        daily: effectiveDaily.length,
+        vehicle: filteredVh.length,
+        audit: filteredAud.length,
+        incident: filteredInc.length,
+        capaClosed: closedCapaCount
       });
     }
 
-    function viewAuditReport(idx) {
-      const r = DB.App_Safety_Audit_Log[idx];
-      if (!r) return;
-      openCaseReportModal({
-        badge: 'SAFETY AUDIT',
-        title: `รายงานสุ่มตรวจความปลอดภัยของ จป. - ทีม ${r['Team_Code']}`,
-        refId: r['Audit_ID'],
-        date: r['Audit_Date'],
-        fields: [
-          { label: 'โหมดการสุ่มตรวจ', value: r['Audit_Mode'] },
-          { label: 'ทีมงาน / ลูกค้า', value: `${r['Team_Code']} (${r['Team_Type']}) | ${r['Client_Project']}` },
-          { label: 'สถานที่ปฏิบัติงาน', value: r['Location_Name'] || '-' },
-          { label: 'พิกัด GPS', value: r['GPS_Location'] || '-' },
-          { label: 'คะแนนประเมิน / ผลลัพธ์', value: `${r['Checklist_Summary']} (${r['Score_Percent']}) - ${r['Overall_Result']}` },
-          { label: 'ผู้สุ่มตรวจ', value: r['Auditor_Name'] || 'นาย ณัฐพล แก้วกันทา' },
-          { label: 'สิ่งที่พบ / ข้อเสนอแนะ', value: r['Findings_Detail'] || 'ปฏิบัติตามมาตรฐานความปลอดภัยครบถ้วน', fullWidth: true }
-        ],
-        rawPhotoStrings: [r['Photo_Link_Evidence']]
+    function renderInteractiveCharts(filteredTeams, deduplicatedCerts, pdcaCounts) {
+      if (typeof Chart === 'undefined') return;
+
+      // 1. Doughnut Chart: สัดส่วนทีมแยกตามประเภทงาน (คลิกเพื่อกรองประเภททีม)
+      const typeMap = {};
+      filteredTeams.forEach(t => {
+        const tp = t['Team Type'] || 'อื่นๆ';
+        typeMap[tp] = (typeMap[tp] || 0) + 1;
       });
-    }
+      const typeLabels = Object.keys(typeMap);
+      const typeValues = Object.values(typeMap);
 
-    function viewIncidentReport(idx) {
-      const r = DB.App_Incidents[idx];
-      if (!r) return;
-      openCaseReportModal({
-        badge: 'INCIDENT & NEAR MISS',
-        title: `รายงานอุบัติเหตุ / Near Miss (${r['Incident_ID']})`,
-        refId: r['Incident_ID'],
-        date: `${r['Incident_Date']} ${r['Incident_Time'] || ''}`,
-        fields: [
-          { label: 'ประเภทเหตุการณ์', value: r['Incident_Type'] },
-          { label: 'ทีมงานที่เกี่ยวข้อง', value: `${r['Team_Code']} (${r['Team_Type']})` },
-          { label: 'ผู้ประสบเหตุ / ผู้เกี่ยวข้อง', value: `${r['Injured_Person_Name'] || 'ไม่มี'} (${r['Injured_Person_ID'] || '-'})` },
-          { label: 'พิกัด GPS จุดเกิดเหตุ', value: r['Location_GPS'] || '-' },
-          { label: 'สาเหตุรากเหง้า (Root Cause)', value: r['Root_Cause'] || '-' },
-          { label: 'สถานะการสอบสวน / รหัส CAPA', value: `${r['Status']} (${r['CAPA_ID'] || '-'})` },
-          { label: 'รายละเอียดเหตุการณ์', value: r['Incident_Description'], fullWidth: true },
-          { label: 'การแก้ไขเบื้องต้นทันที', value: r['Immediate_Action'] || '-', fullWidth: true }
-        ],
-        rawPhotoStrings: [r['Photo_Link']]
+      if (CHART_INSTANCES.teamType) CHART_INSTANCES.teamType.destroy();
+      const ctx1 = document.getElementById('chart-team-type');
+      if (ctx1) {
+        CHART_INSTANCES.teamType = new Chart(ctx1, {
+          type: 'doughnut',
+          data: {
+            labels: typeLabels,
+            datasets: [{
+              data: typeValues,
+              backgroundColor: ['#0284c7', '#10b981', '#6366f1', '#f59e0b', '#ec4899', '#8b5cf6'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, elements) => {
+              if (elements.length > 0) {
+                const clickedLabel = typeLabels[elements[0].index];
+                if (MULTI_FILTERS.teamtype.has(clickedLabel)) MULTI_FILTERS.teamtype.delete(clickedLabel);
+                else MULTI_FILTERS.teamtype.add(clickedLabel);
+                syncQuickChipsWithTeamType();
+                populateFilterDropdowns();
+                applyGlobalFilters();
+                showToast(`กรองประเภททีม: ${clickedLabel}`, 'info');
+              }
+            },
+            plugins: {
+              legend: { position: 'right', labels: { font: { family: 'Sarabun', size: 11 }, boxWidth: 12 } }
+            }
+          }
+        });
+      }
+
+      // 2. Stacked Bar Chart: สถานะใบเซอร์แยกตามหลักสูตร (Valid / Expiring Soon / Expired)
+      const modMap = {};
+      deduplicatedCerts.forEach(c => {
+        const mod = c['Module'] || 'อื่นๆ';
+        if (!modMap[mod]) modMap[mod] = { valid: 0, soon: 0, expired: 0 };
+        if (c._alertLevel === 'EXPIRED') modMap[mod].expired++;
+        else if (c._alertLevel === 'EXPIRING_SOON') modMap[mod].soon++;
+        else modMap[mod].valid++;
       });
-    }
+      const modLabels = Object.keys(modMap).slice(0, 8);
 
-    function viewCapaReport(idx) {
-      const c = DB.App_CAPA[idx];
-      if (!c) return;
-      const refId = c['Source_Ref_ID'];
-      const relatedPhotos = [c['CAPA_Close_Photo']];
-      const dLog = (DB.Daily_Safety_Inspection_Log || []).find(x => x['Daily_Inspect_ID'] === refId);
-      if (dLog) relatedPhotos.push(dLog['Photo_Link_Evidence']);
-      const vLog = (DB.Vehicle_Inspection_Log || []).find(x => x['Inspect_ID'] === refId);
-      if (vLog) relatedPhotos.push(vLog['Photo_Link_Main'], vLog['Photo_Link_Defect']);
-      const aLog = (DB.App_Safety_Audit_Log || []).find(x => x['Audit_ID'] === refId);
-      if (aLog) relatedPhotos.push(aLog['Photo_Link_Evidence']);
-      const iLog = (DB.App_Incidents || []).find(x => x['Incident_ID'] === refId);
-      if (iLog) relatedPhotos.push(iLog['Photo_Link']);
+      if (CHART_INSTANCES.certStatus) CHART_INSTANCES.certStatus.destroy();
+      const ctx2 = document.getElementById('chart-cert-status');
+      if (ctx2) {
+        CHART_INSTANCES.certStatus = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: modLabels,
+            datasets: [
+              { label: 'ปกติ', data: modLabels.map(m => modMap[m].valid), backgroundColor: '#10b981', borderRadius: 4 },
+              { label: 'ใกล้หมดอายุ (<3ด.)', data: modLabels.map(m => modMap[m].soon), backgroundColor: '#f59e0b', borderRadius: 4 },
+              { label: 'หมดอายุแล้ว', data: modLabels.map(m => modMap[m].expired), backgroundColor: '#f43f5e', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, ticks: { font: { family: 'Sarabun', size: 10 } } },
+              y: { stacked: true, beginAtZero: true, ticks: { font: { family: 'Sarabun', size: 10 } } }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { font: { family: 'Sarabun', size: 10 }, boxWidth: 10 } }
+            }
+          }
+        });
+      }
 
-      openCaseReportModal({
-        badge: 'CAPA REPORT',
-        title: `รายงานติดตามการแก้ไขป้องกัน (${c['CAPA_ID']})`,
-        refId: `${c['CAPA_ID']} (อ้างอิง: ${refId || '-'})`,
-        date: c['Created_Date'],
-        fields: [
-          { label: 'แหล่งที่มา', value: c['Source_Module'] },
-          { label: 'ทีมงาน', value: `${c['Team_Code']} (${c['Team_Type']})` },
-          { label: 'สถานะการแก้ไข', value: c['CAPA_Status'] },
-          { label: 'วันที่ปิดงาน / ผู้ทวนสอบ', value: `${c['Completed_Date'] || '-'} (${c['Verified_By'] || '-'})` },
-          { label: 'รายละเอียดปัญหาที่พบ', value: c['Issue_Description'], fullWidth: true },
-          { label: 'มาตรการแก้ไขที่ได้ดำเนินการ', value: c['Corrective_Action'] || 'อยู่ระหว่างดำเนินการแก้ไข', fullWidth: true }
-        ],
-        rawPhotoStrings: relatedPhotos
-      });
-    }
-
-    // =========================================================================
-    // NAVIGATION & BREADCRUMBS
-    // =========================================================================
-    const TAB_NAMES = {
-      dashboard: 'Dashboard ภาพรวม',
-      plan: 'PLAN (วางแผนและนโยบาย)',
-      do: 'DO (ปฏิบัติการหน้างาน)',
-      check: 'CHECK (ตรวจสอบและอุบัติเหตุ)',
-      act: 'ACT (แก้ไขและทบทวน)'
-    };
-
-    function printElement(elementId) {
-      document.querySelectorAll('.print-area').forEach(el => el.classList.remove('print-area'));
-      const target = document.getElementById(elementId);
-      if (target) {
-        target.classList.add('print-area');
-        window.print();
+      // 3. Polar / Bar Chart: กิจกรรม PDCA
+      if (CHART_INSTANCES.pdca) CHART_INSTANCES.pdca.destroy();
+      const ctx3 = document.getElementById('chart-pdca-activity');
+      if (ctx3) {
+        CHART_INSTANCES.pdca = new Chart(ctx3, {
+          type: 'bar',
+          data: {
+            labels: ['HIRA', 'ตรวจรายวัน', 'ตรวจรถ', 'สุ่มตรวจ จป.', 'ปิด CAPA'],
+            datasets: [{
+              label: 'จำนวนรายการ',
+              data: [pdcaCounts.hira, pdcaCounts.daily, pdcaCounts.vehicle, pdcaCounts.audit, pdcaCounts.capaClosed],
+              backgroundColor: ['#6366f1', '#0284c7', '#10b981', '#8b5cf6', '#f43f5e'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { font: { family: 'Sarabun', size: 10 } } },
+              y: { beginAtZero: true, ticks: { font: { family: 'Sarabun', size: 10 } } }
+            }
+          }
+        });
       }
     }
 
@@ -2063,16 +2622,20 @@
     // =========================================================================
     async function fetchAllData() {
       const statusEl = document.getElementById('sync-status');
-      statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap';
-      statusEl.textContent = '⏳ กำลังซิงค์...';
+      if (statusEl) {
+        statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap';
+        statusEl.textContent = '⏳ กำลังซิงค์...';
+      }
 
       try {
         const res = await fetch(API_URL);
         const json = await res.json();
         if (json.status === 'success') {
           DB = { ...DB, ...json.data };
-          statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap';
-          statusEl.textContent = '🟢 ซิงค์แล้ว ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          if (statusEl) {
+            statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap';
+            statusEl.textContent = '🟢 ซิงค์แล้ว ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          }
           
           populateFilterDropdowns();
           populateEmployeeDropdowns();
@@ -2095,31 +2658,12 @@
           throw new Error(json.message);
         }
       } catch (err) {
-        statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap';
-        statusEl.textContent = '🔴 เชื่อมต่อล้มเหลว';
+        if (statusEl) {
+          statusEl.className = 'text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap';
+          statusEl.textContent = '🔴 เชื่อมต่อล้มเหลว';
+        }
         showToast('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + err.message, 'error');
       }
-    }
-
-    function populateFilterDropdowns() {
-      const teams = DB.Team_Master || [];
-      const locs = [...new Set(teams.map(t => t['Work Location']).filter(Boolean))].sort();
-      const zones = [...new Set(teams.map(t => t['Zone']).filter(Boolean))].sort();
-      const types = [...new Set(teams.map(t => t['Team Type']).filter(Boolean))].sort();
-      const teamCodes = [...new Set(teams.map(t => t['Team']).filter(Boolean))].sort();
-
-      fillSelect('filter-location', locs, 'จังหวัด/พื้นที่: ทั้งหมด');
-      fillSelect('filter-zone', zones, 'Zone: ทั้งหมด');
-      fillSelect('filter-teamtype', types, 'ประเภททีม: ทั้งหมด');
-      fillSelect('filter-team', teamCodes, 'รหัสทีม: ทั้งหมด');
-    }
-
-    function fillSelect(id, items, defaultLabel) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const current = el.value;
-      el.innerHTML = `<option value="ALL">${defaultLabel}</option>` + items.map(v => `<option value="${v}">${v}</option>`).join('');
-      if (items.includes(current)) el.value = current;
     }
 
     function populateEmployeeDropdowns() {
@@ -2981,113 +3525,6 @@
       document.getElementById('mrm-capa-open').textContent = capaOpen;
     }
 
-    // ==================== #26 QUICK CHIPS & GLOBAL FILTERS ====================
-    function quickFilterTeamType(type) {
-      ['ALL', 'CM', 'OFC', 'B2B', 'PM'].forEach(t => {
-        const chip = document.getElementById('chip-type-' + t);
-        if (!chip) return;
-        chip.className = (t === type)
-          ? 'px-2 py-0.5 rounded-full bg-sky-600 text-white font-semibold transition'
-          : 'px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition';
-      });
-      const sel = document.getElementById('filter-teamtype');
-      if (type === 'ALL') {
-        sel.value = 'ALL';
-      } else {
-        const foundOpt = Array.from(sel.options).find(o => o.value.toUpperCase().includes(type));
-        sel.value = foundOpt ? foundOpt.value : 'ALL';
-      }
-      applyGlobalFilters();
-    }
-
-    function resetFilters() {
-      ['filter-year', 'filter-month', 'filter-location', 'filter-zone', 'filter-teamtype', 'filter-team'].forEach(id => {
-        document.getElementById(id).value = 'ALL';
-      });
-      quickFilterTeamType('ALL');
-    }
-
-    function applyGlobalFilters() {
-      const fLoc = document.getElementById('filter-location').value;
-      const fZone = document.getElementById('filter-zone').value;
-      const fType = document.getElementById('filter-teamtype').value;
-      const fTeam = document.getElementById('filter-team').value;
-
-      const filteredTeams = (DB.Team_Master || []).filter(t => {
-        if (fLoc !== 'ALL' && t['Work Location'] !== fLoc) return false;
-        if (fZone !== 'ALL' && t['Zone'] !== fZone) return false;
-        if (fType !== 'ALL' && t['Team Type'] !== fType) return false;
-        if (fTeam !== 'ALL' && t['Team'] !== fTeam) return false;
-        return true;
-      });
-
-      const activeEmps = (DB.Employee_Master || []).filter(e => e['Status'] === 'Active');
-      const understaffedCount = filteredTeams.filter(t => String(t['Manpower Status']).includes('ไม่ครบ') || Number(t['Additional Manpower Required']) > 0).length;
-      const readyTeamsPct = filteredTeams.length > 0 ? Math.round(((filteredTeams.length - understaffedCount) / filteredTeams.length) * 100) : 100;
-
-      document.getElementById('kpi-manpower').textContent = activeEmps.length + ' คน';
-      document.getElementById('kpi-teams').textContent = filteredTeams.length + ' ทีม';
-      document.getElementById('bar-manpower').style.width = readyTeamsPct + '%';
-      document.getElementById('kpi-understaffed').textContent = understaffedCount > 0 ? `⚠️ ทีมกำลังคนไม่ครบ: ${understaffedCount} ทีม` : '✅ กำลังพลครบตามเกณฑ์ทุกทีม';
-
-      document.getElementById('team-table-badge').textContent = filteredTeams.length + ' ทีม';
-      const teamTbody = document.getElementById('dashboard-team-tbody');
-      if (filteredTeams.length === 0) {
-        teamTbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">ไม่พบข้อมูลทีมตามเงื่อนไขที่กรอง</td></tr>';
-      } else {
-        teamTbody.innerHTML = filteredTeams.slice(0, 50).map(t => {
-          const isShort = String(t['Manpower Status']).includes('ไม่ครบ') || Number(t['Additional Manpower Required']) > 0;
-          return `<tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-semibold text-slate-800">${t['Team'] || '-'}</td>
-            <td class="px-3 py-2">${t['Team Type'] || '-'}</td>
-            <td class="px-3 py-2">${t['Work Location'] || '-'} / ${t['Zone'] || '-'}</td>
-            <td class="px-3 py-2 text-center font-bold">${t['Current Manpower'] || 0} / ${t['Required Manpower'] || 0}</td>
-            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isShort ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${t['Manpower Status'] || 'ปกติ'}</span></td>
-          </tr>`;
-        }).join('');
-      }
-
-      const certs = DB.Training_log || [];
-      const alertCerts = certs.filter(c => String(c['Certificate Expiry Range']).includes('🔴') || String(c['Certificate Expiry Range']).includes('🟠') || String(c['Certificate Status']).includes('Expired'));
-      const validCertCount = Math.max(0, certs.length - alertCerts.length);
-      const certPct = certs.length > 0 ? Math.round((validCertCount / certs.length) * 100) : 100;
-
-      document.getElementById('kpi-cert-valid').textContent = validCertCount + ' รายการ';
-      document.getElementById('kpi-cert-pct').textContent = certPct + '%';
-      document.getElementById('bar-cert').style.width = certPct + '%';
-      document.getElementById('kpi-cert-alert').textContent = `⚠️ หมดอายุ/ใกล้หมดอายุ (<2 เดือน): ${alertCerts.length} รายการ`;
-      document.getElementById('cert-alert-badge').textContent = alertCerts.length + ' รายการ';
-
-      const certTbody = document.getElementById('dashboard-cert-tbody');
-      if (alertCerts.length === 0) {
-        certTbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-emerald-600 font-semibold">✅ ไม่มีใบรับรองหมดอายุในขณะนี้</td></tr>';
-      } else {
-        certTbody.innerHTML = alertCerts.slice(0, 50).map(c => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-mono">${c['Employee ID'] || '-'}</td>
-            <td class="px-3 py-2 font-semibold">${c['Name-Surname'] || '-'}</td>
-            <td class="px-3 py-2">${c['Module'] || '-'}</td>
-            <td class="px-3 py-2">${c['Expiry Date'] || '-'}</td>
-            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">${c['Certificate Expiry Range'] || c['Certificate Status']}</span></td>
-          </tr>`).join('');
-      }
-
-      const effectiveDaily = (DB.Daily_Safety_Inspection_Log || []).filter(d => d['Is_Effective_Record'] === 'TRUE');
-      document.getElementById('kpi-daily-count').textContent = effectiveDaily.length + ' ครั้ง';
-      document.getElementById('kpi-vehicle-count').textContent = 'รถตรวจแล้ว ' + (DB.Vehicle_Inspection_Log || []).length + ' คัน';
-      document.getElementById('kpi-quiz-count').textContent = 'BBS/Quiz เข้าร่วม: ' + (DB.BBS_SafetyTalk_Log || []).length + ' รายการ';
-
-      const allCapa = DB.App_CAPA || [];
-      const openCapa = allCapa.filter(c => c['CAPA_Status'] !== 'Closed');
-      const closedCapaCount = allCapa.length - openCapa.length;
-      const capaClosedPct = allCapa.length > 0 ? Math.round((closedCapaCount / allCapa.length) * 100) : 100;
-
-      document.getElementById('kpi-capa-open').textContent = openCapa.length + ' งาน';
-      document.getElementById('kpi-capa-pct').textContent = `ปิดแล้ว ${capaClosedPct}%`;
-      document.getElementById('bar-capa').style.width = capaClosedPct + '%';
-      document.getElementById('kpi-audit-count').textContent = 'สุ่มตรวจ จป. แล้ว: ' + (DB.App_Safety_Audit_Log || []).length + ' ครั้ง';
-    }
-
     // ==================== PLAN FUNCTIONS ====================
     function updatePolicyPreview() {
       const rev = document.getElementById('pol-rev-input').value || 'Rev. 00';
@@ -3145,6 +3582,430 @@
       } else {
         container.innerHTML = acks.map(a => `<div class="py-1 border-b border-slate-100 flex justify-between"><span>✅ <strong>${a['Ack_Employee_Name']}</strong> (${a['Ack_Employee_ID']}) - ${a['Revision']}</span><span class="text-slate-400">${a['Ack_Timestamp']}</span></div>`).join('');
       }
+    }
+
+    // ==================== MISSING HELPER & PHOTO UPLOADER FUNCTIONS ====================
+    const TAB_NAMES = {
+      dashboard: 'Dashboard ภาพรวม',
+      plan: 'PLAN (นโยบาย / HIRA / ใบเซอร์)',
+      do: 'DO (ตรวจรายวัน / รถ / PPE)',
+      check: 'CHECK (สุ่มตรวจ จป. / อุบัติเหตุ)',
+      act: 'ACT (CAPA บอร์ด / ประชุมทบทวน)'
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        warning: 'bg-amber-500 text-white border-amber-300',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span class="text-base">${icons[type] || 'ℹ️'}</span><span class="flex-1 leading-snug">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(110%)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function toggleMobileDrawer(open) {
+      const el = document.getElementById('mobile-drawer-backdrop');
+      if (el) el.classList.toggle('hidden', !open);
+    }
+
+    function openCommandPalette() {
+      const modal = document.getElementById('command-palette-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const input = document.getElementById('cmd-search-input');
+      if (input) { input.value = ''; input.focus(); }
+      filterCommandList();
+    }
+
+    function closeCommandPalette() {
+      const modal = document.getElementById('command-palette-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function filterCommandList() {
+      const q = (document.getElementById('cmd-search-input')?.value || '').toLowerCase();
+      const list = document.getElementById('cmd-results-list');
+      if (!list) return;
+      const matches = QUICK_COMMANDS.filter(c => c.title.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q));
+      if (matches.length === 0) {
+        list.innerHTML = '<div class="p-4 text-center text-slate-400">ไม่พบคำสั่งที่ค้นหา</div>';
+        return;
+      }
+      list.innerHTML = matches.map((c, idx) => `
+        <button type="button" onclick="executeQuickCommand(${QUICK_COMMANDS.indexOf(c)})" class="w-full text-left px-4 py-3 hover:bg-sky-50 flex items-center gap-3 transition">
+          <span class="text-lg">${c.icon}</span>
+          <div>
+            <div class="font-bold text-slate-800">${c.title}</div>
+            <div class="text-[11px] text-slate-500">${c.desc}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function executeQuickCommand(idx) {
+      closeCommandPalette();
+      if (QUICK_COMMANDS[idx]) QUICK_COMMANDS[idx].action();
+    }
+
+    function setVehicleMode(mode) {
+      document.getElementById('vh-mode').value = mode;
+      ['MONTHLY', 'ONSITE_RANDOM', 'ONLINE_RANDOM'].forEach(m => {
+        const btn = document.getElementById('seg-vh-' + m);
+        if (!btn) return;
+        btn.className = (m === mode)
+          ? 'py-2 px-3 rounded-lg bg-sky-600 text-white font-bold shadow-xs transition'
+          : 'py-2 px-3 rounded-lg text-slate-600 hover:bg-white/70 font-semibold transition';
+      });
+      renderVehicleChecklist();
+    }
+
+    function setAuditMode(mode) {
+      document.getElementById('aud-mode').value = mode;
+      ['ONLINE_RANDOM', 'ONSITE_RANDOM'].forEach(m => {
+        const btn = document.getElementById('seg-aud-' + m);
+        if (!btn) return;
+        btn.className = (m === mode)
+          ? 'py-2 px-3 rounded-lg bg-indigo-600 text-white font-bold shadow-xs transition'
+          : 'py-2 px-3 rounded-lg text-slate-700 hover:bg-white/70 font-semibold transition';
+      });
+    }
+
+    function printElement(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      document.querySelectorAll('.print-area').forEach(p => p.classList.remove('print-area'));
+      el.classList.add('print-area');
+      window.print();
+    }
+
+    // ==================== MULTI-PHOTO UPLOADER ENGINE ====================
+    function initPhotoUploader(containerId, storeKey, labelText) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="font-bold text-slate-800 text-xs">${labelText}</label>
+            <span id="${storeKey}-count-badge" class="text-[11px] bg-sky-100 text-sky-800 font-bold px-2.5 py-0.5 rounded-full">0 / 10 รูป</span>
+          </div>
+          <div id="${storeKey}-dropzone" class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center bg-white hover:border-sky-400 transition cursor-pointer" onclick="document.getElementById('${storeKey}-file-input').click()">
+            <input type="file" id="${storeKey}-file-input" accept="image/*" multiple class="hidden" onchange="handlePhotoFilesSelect(event, '${storeKey}')" />
+            <p class="text-xs font-semibold text-slate-700">📸 คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์รูปมาวางที่นี่</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">รองรับไฟล์ JPG, PNG (ย่อขนาดอัตโนมัติเพื่อความรวดเร็ว)</p>
+          </div>
+          <div class="flex gap-1.5">
+            <input type="text" id="${storeKey}-manual-url" placeholder="หรือวางลิงก์รูปภาพ Google Drive / URL (คั่นด้วยลูกน้ำ , )" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          </div>
+          <div id="${storeKey}-preview-grid" class="photo-preview-grid"></div>
+        </div>
+      `;
+
+      const dz = document.getElementById(`${storeKey}-dropzone`);
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drop-zone-active'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drop-zone-active'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('drop-zone-active');
+        if (e.dataTransfer?.files) processImageFiles(e.dataTransfer.files, storeKey);
+      });
+    }
+
+    function handlePhotoFilesSelect(event, storeKey) {
+      if (event.target?.files) {
+        processImageFiles(event.target.files, storeKey);
+        event.target.value = '';
+      }
+    }
+
+    async function processImageFiles(fileList, storeKey) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      const remaining = 10 - PHOTO_STORES[storeKey].length;
+      if (remaining <= 0) return showToast('แนบรูปภาพได้สูงสุด 10 รูปต่อรายการครับ', 'warning');
+
+      for (const file of files.slice(0, remaining)) {
+        try {
+          const compressed = await compressImageToDataUrl(file, 1024, 0.78);
+          PHOTO_STORES[storeKey].push({ name: file.name, dataUrl: compressed });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      renderPhotoPreviews(storeKey);
+    }
+
+    function compressImageToDataUrl(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotoPreviews(storeKey) {
+      const grid = document.getElementById(`${storeKey}-preview-grid`);
+      const badge = document.getElementById(`${storeKey}-count-badge`);
+      if (badge) badge.textContent = `${PHOTO_STORES[storeKey].length} / 10 รูป`;
+      if (!grid) return;
+
+      grid.innerHTML = PHOTO_STORES[storeKey].map((item, idx) => `
+        <div class="relative group rounded-lg overflow-hidden border border-slate-200 bg-slate-100 aspect-square">
+          <img src="${item.dataUrl}" alt="${item.name}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removePhotoFromStore('${storeKey}', ${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-rose-500">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removePhotoFromStore(storeKey, idx) {
+      PHOTO_STORES[storeKey].splice(idx, 1);
+      renderPhotoPreviews(storeKey);
+    }
+
+    function resetPhotoStore(storeKey) {
+      PHOTO_STORES[storeKey] = [];
+      const manualEl = document.getElementById(`${storeKey}-manual-url`);
+      if (manualEl) manualEl.value = '';
+      renderPhotoPreviews(storeKey);
+    }
+
+    function getManualPhotoLinks(storeKey) {
+      const manualEl = document.getElementById(`${storeKey}-manual-url`);
+      return manualEl ? manualEl.value.trim() : '';
+    }
+
+    function convertToDirectImageUrl(url) {
+      if (!url) return '';
+      const u = String(url).trim();
+      const driveMatch = u.match(/(?:\/d\/|id=)([a-zA-Z0-9_-]{25,})/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1000`;
+      }
+      return u;
+    }
+
+    function parsePhotoLinks(rawStr) {
+      if (!rawStr) return [];
+      return String(rawStr)
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(s => s.startsWith('http') || s.startsWith('data:image'))
+        .map(convertToDirectImageUrl);
+    }
+
+    // ==================== CASE REPORT MODAL & LIGHTBOX ====================
+    function openCaseReportModal({ badge, title, headerTitle, refId, date, fields, photos }) {
+      document.getElementById('modal-case-badge').textContent = badge;
+      document.getElementById('modal-case-title').textContent = title;
+      document.getElementById('rep-header-title').textContent = headerTitle;
+      document.getElementById('rep-ref-id').textContent = refId;
+      document.getElementById('rep-date').textContent = date;
+
+      document.getElementById('rep-fields-grid').innerHTML = fields.map(f => `
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200/80">
+          <span class="text-[11px] text-slate-500 block">${f.label}</span>
+          <span class="font-bold text-slate-800 break-words">${f.value || '-'}</span>
+        </div>
+      `).join('');
+
+      CURRENT_GALLERY_URLS = photos || [];
+      document.getElementById('rep-photo-count').textContent = CURRENT_GALLERY_URLS.length;
+      const galleryEl = document.getElementById('rep-photo-gallery');
+
+      if (CURRENT_GALLERY_URLS.length === 0) {
+        galleryEl.innerHTML = '<div class="col-span-full p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed">ไม่มีรูปถ่ายแนบในรายการนี้</div>';
+      } else {
+        galleryEl.innerHTML = CURRENT_GALLERY_URLS.map((src, i) => `
+          <div onclick="openImageLightbox(${i})" class="cursor-pointer group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video relative shadow-xs">
+            <img src="${src}" alt="หลักฐานรูปที่ ${i + 1}" onerror="this.onerror=null; this.src='https://placehold.co/600x400/e2e8f0/475569?text=Image+Preview';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">รูปที่ ${i + 1} 🔍</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('case-report-modal').classList.remove('hidden');
+    }
+
+    function closeCaseModal() {
+      document.getElementById('case-report-modal').classList.add('hidden');
+    }
+
+    function openImageLightbox(index) {
+      if (!CURRENT_GALLERY_URLS.length) return;
+      CURRENT_LIGHTBOX_INDEX = index;
+      updateLightboxImage();
+      document.getElementById('image-lightbox').classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+      document.getElementById('image-lightbox').classList.add('hidden');
+    }
+
+    function stepLightbox(delta) {
+      if (!CURRENT_GALLERY_URLS.length) return;
+      CURRENT_LIGHTBOX_INDEX = (CURRENT_LIGHTBOX_INDEX + delta + CURRENT_GALLERY_URLS.length) % CURRENT_GALLERY_URLS.length;
+      updateLightboxImage();
+    }
+
+    function updateLightboxImage() {
+      const total = CURRENT_GALLERY_URLS.length;
+      document.getElementById('lightbox-counter').textContent = `รูปที่ ${CURRENT_LIGHTBOX_INDEX + 1} / ${total}`;
+      document.getElementById('lightbox-img').src = CURRENT_GALLERY_URLS[CURRENT_LIGHTBOX_INDEX];
+    }
+
+    function viewDailyReport(idx) {
+      const r = (DB.Daily_Safety_Inspection_Log || [])[idx];
+      if (!r) return;
+      openCaseReportModal({
+        badge: 'DAILY SAFETY',
+        title: `รายงานตรวจรายวัน - ทีม ${r['Team_Code']}`,
+        headerTitle: 'รายงานการปฏิบัติงานและตรวจความปลอดภัยก่อนเริ่มงาน (Daily Safety)',
+        refId: r['Daily_Inspect_ID'] || '-',
+        date: r['Inspect_Date'] || '-',
+        fields: [
+          { label: 'รหัสทีม / ประเภท', value: `${r['Team_Code']} (${r['Team_Type'] || '-'})` },
+          { label: 'สถานะปฏิบัติงาน', value: `${r['Work_Status_Code']} - ${r['Work_Status_Display'] || ''}` },
+          { label: 'ผู้บันทึก / ผู้ตรวจ', value: r['Inspector_Name'] },
+          { label: 'ผลการประเมินภาพรวม', value: r['Overall_Result'] },
+          { label: 'รายละเอียดภารกิจ', value: r['Mission_Note'] },
+          { label: 'ข้อบกพร่องที่พบ', value: r['Defect_Detail'] || 'ไม่มี' },
+          { label: 'พิกัด GPS', value: r['GPS_Location'] }
+        ],
+        photos: parsePhotoLinks(r['Photo_Link_Evidence'])
+      });
+    }
+
+    function viewVehicleReport(idx) {
+      const r = (DB.Vehicle_Inspection_Log || [])[idx];
+      if (!r) return;
+      const photos = [...parsePhotoLinks(r['Photo_Link_Main']), ...parsePhotoLinks(r['Photo_Link_Defect'])];
+      openCaseReportModal({
+        badge: 'VEHICLE INSPECTION',
+        title: `รายงานตรวจสภาพรถ - ทะเบียน ${r['License_Plate']}`,
+        headerTitle: `รายงานการตรวจสภาพยานพาหนะ (${r['Inspection_Mode']})`,
+        refId: r['Inspect_ID'] || '-',
+        date: r['Inspect_Date'] || '-',
+        fields: [
+          { label: 'รหัสทีม / ลูกค้า', value: `${r['Team_Code']} (${r['Client_Project'] || '-'})` },
+          { label: 'ทะเบียนรถ / ประเภท', value: `${r['License_Plate']} (${r['Vehicle_Category'] || '-'})` },
+          { label: 'ผู้ขับขี่ / เลขไมล์', value: `${r['Driver_Name'] || '-'} / ${r['Mileage'] || '-'} กม.` },
+          { label: 'คะแนนประเมิน / ผลลัพธ์', value: `${r['Score_Percent']} (${r['Overall_Result']})` },
+          { label: 'วันหมดอายุภาษี/ประกัน', value: r['Tax_Insurance_Expiry'] },
+          { label: 'ข้อบกพร่องที่พบ', value: r['Defect_Detail'] || 'ไม่มี' }
+        ],
+        photos
+      });
+    }
+
+    function viewMonthlyPpeReport(idx) {
+      const r = (DB.Monthly_Safety_Check_Log || [])[idx];
+      if (!r) return;
+      const team = r['Team CM'] || r['Team OFC'] || r['Team B2B'] || r['Team PM'] || '-';
+      openCaseReportModal({
+        badge: 'MONTHLY PPE & EQUIP',
+        title: `รายงานตรวจ PPE / อุปกรณ์รายเดือน - ทีม ${team}`,
+        headerTitle: 'รายงานตรวจสอบความพร้อม PPE ชุดปฐมพยาบาล และถังดับเพลิงรายเดือน',
+        refId: `PPE-${idx + 1}`,
+        date: r['ประทับเวลา'] || '-',
+        fields: [
+          { label: 'ทีมงาน', value: team },
+          { label: 'หัวหน้าทีม / ผู้ตรวจสอบ', value: r['ชื่อ-สกุล หัวหน้าทีม / ผู้ตรวจสอบ'] },
+          { label: 'หมายเหตุเพิ่มเติม', value: r['หมายเหตุ'] || '-' }
+        ],
+        photos: parsePhotoLinks(r['Link Photo'])
+      });
+    }
+
+    function viewAuditReport(idx) {
+      const r = (DB.App_Safety_Audit_Log || [])[idx];
+      if (!r) return;
+      openCaseReportModal({
+        badge: 'JOPOR AUDIT',
+        title: `รายงานสุ่มตรวจ จป. - ทีม ${r['Team_Code']}`,
+        headerTitle: `รายงานการสุ่มตรวจความปลอดภัยหน้างาน (${r['Audit_Mode']})`,
+        refId: r['Audit_ID'] || '-',
+        date: r['Audit_Date'] || '-',
+        fields: [
+          { label: 'รหัสทีม / ลูกค้า', value: `${r['Team_Code']} (${r['Client_Project'] || '-'})` },
+          { label: 'สถานที่ปฏิบัติงาน', value: r['Location_Name'] },
+          { label: 'สรุปหัวข้อตรวจ / คะแนน', value: `${r['Checklist_Summary']} (${r['Score_Percent']})` },
+          { label: 'ผลการประเมิน', value: r['Overall_Result'] },
+          { label: 'สิ่งที่พบ / ข้อเสนอแนะ', value: r['Findings_Detail'] || 'ไม่มี' },
+          { label: 'ผู้สุ่มตรวจ', value: r['Auditor_Name'] }
+        ],
+        photos: parsePhotoLinks(r['Photo_Link_Evidence'])
+      });
+    }
+
+    function viewIncidentReport(idx) {
+      const r = (DB.App_Incidents || [])[idx];
+      if (!r) return;
+      openCaseReportModal({
+        badge: 'INCIDENT / NEAR MISS',
+        title: `${r['Incident_Type']} - ทีม ${r['Team_Code']}`,
+        headerTitle: 'รายงานการเกิดอุบัติเหตุและเหตุการณ์เกือบเกิดอุบัติเหตุ',
+        refId: r['Incident_ID'] || '-',
+        date: `${r['Incident_Date']} ${r['Incident_Time'] || ''}`,
+        fields: [
+          { label: 'ประเภทเหตุการณ์', value: r['Incident_Type'] },
+          { label: 'ทีมงานที่เกี่ยวข้อง', value: r['Team_Code'] },
+          { label: 'ผู้ประสบเหตุ', value: r['Injured_Person_Name'] },
+          { label: 'สาเหตุรากเหง้า (Root Cause)', value: r['Root_Cause'] },
+          { label: 'รายละเอียดเหตุการณ์', value: r['Incident_Description'] },
+          { label: 'การแก้ไขเบื้องต้น', value: r['Immediate_Action'] }
+        ],
+        photos: parsePhotoLinks(r['Photo_Link'])
+      });
+    }
+
+    function viewCapaReport(idx) {
+      const c = (DB.App_CAPA || [])[idx];
+      if (!c) return;
+      openCaseReportModal({
+        badge: 'CAPA TRACKER',
+        title: `รายงานติดตามแก้ไข ${c['CAPA_ID']} (ทีม ${c['Team_Code']})`,
+        headerTitle: 'รายงานการแก้ไขและป้องกันข้อบกพร่อง (CAPA Report)',
+        refId: c['CAPA_ID'] || '-',
+        date: c['Created_Date'] || '-',
+        fields: [
+          { label: 'แหล่งที่มา / รหัสอ้างอิง', value: `${c['Source_Module']} (${c['Source_Ref_ID'] || '-'})` },
+          { label: 'ทีมงาน', value: c['Team_Code'] },
+          { label: 'สถานะ CAPA', value: c['CAPA_Status'] },
+          { label: 'รายละเอียดปัญหา', value: c['Issue_Description'] },
+          { label: 'มาตรการแก้ไขที่ทำแล้ว', value: c['Corrective_Action'] || 'รอดำเนินการ' },
+          { label: 'วันที่ปิดงาน / ผู้ตรวจรับ', value: `${c['Completed_Date'] || '-'} (${c['Verified_By'] || '-'})` }
+        ],
+        photos: parsePhotoLinks(c['CAPA_Close_Photo'])
+      });
     }
 
     async function saveHiraRecord() {
