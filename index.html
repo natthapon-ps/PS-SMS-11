@@ -303,6 +303,13 @@
             <span class="truncate">2. ติดตามงานมอบหมายทีม</span>
           </button>
           <button onclick="switchPage('review')" data-nav="review" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+            <i data-lucide="file-text" class="w-4 h-4 text-rose-400"></i>
+            <span class="truncate">3. รายงานทบทวนฝ่ายบริหาร</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
     <!-- ปุ่มตั้งค่าเชื่อมต่อ Google Sheets & ติดตั้งแอป ด้านล่าง Sidebar -->
     <div class="p-3 border-t border-slate-800 space-y-2">
       <button onclick="openInstallAppModal()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-bold flex items-center justify-between shadow transition">
@@ -1585,6 +1592,96 @@
           </div>
           <div class="sm:col-span-3 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-semibold text-slate-700">แนบรูปสั่งงาน / รูปส่งงานจากทีม (1–50 รูป หรือวางลิงก์)</label>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] flex items-center gap-1">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> เพิ่มรูปภาพ
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchPhotoUpload(this, 'taskPhotoInput', 'taskPhotoPreview')" />
+              </label>
+            </div>
+            <input id="taskPhotoInput" type="text" placeholder="ลิงก์รูปภาพ Google Drive..." oninput="document.getElementById('taskPhotoPreview').innerHTML = renderPhotoGalleryHtml(this.value, '')" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+            <div id="taskPhotoPreview"></div>
+          </div>
+        </div>
+
+        <button onclick="saveSafetyTask()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-bold text-xs shadow-lg">
+          💾 บันทึกการสั่งงาน / อัปเดตความคืบหน้า
+        </button>
+      </div>
+
+      <div class="card-3d rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-xs text-slate-900">รายการงานมอบหมายด้านความปลอดภัย</span>
+            <span id="tasksSummaryBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">ทั้งหมด 0 งาน</span>
+          </div>
+          <button onclick="openModuleOfficialReport('tasks')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์รายงานงานมอบหมาย (พร้อมรูป)
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="py-2.5 px-4">รหัส / กำหนดส่ง</th>
+                <th class="py-2.5 px-4">ทีมงาน</th>
+                <th class="py-2.5 px-4">หัวข้อและรายละเอียดงาน</th>
+                <th class="py-2.5 px-4">ความคืบหน้า / สถานะ</th>
+                <th class="py-2.5 px-4">รูปหลักฐาน</th>
+                <th class="py-2.5 px-4 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="tasksTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW A3: รายงานทบทวนฝ่ายบริหาร (Management Review) ==================== -->
+    <section id="view-review" class="page-view hidden space-y-6">
+      <div class="card-3d rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h3 class="font-bold text-sm text-slate-900">รายงานสรุปผลการดำเนินงานด้านความปลอดภัยฉบับทางการ (Management Review)</h3>
+          <p class="text-xs text-slate-500">รวบรวมสถิติและภาคผนวกภาพถ่ายจากทุกโมดูล พร้อมลงนามเสนอผู้บริหารสูงสุด</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggleOfficialEditBtn" onclick="toggleOfficialDocEdit('officialReportPrintArea', 'toggleOfficialEditBtn')" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+            <i data-lucide="edit-3" class="w-4 h-4"></i> แก้ไขข้อความในรายงาน
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์รายงาน / PDF (A4)
+          </button>
+        </div>
+      </div>
+
+      <div id="officialReportPrintArea" class="font-doc bg-white shadow-lg border border-slate-300 p-6 sm:p-10 mx-auto text-slate-900 text-xs sm:text-sm space-y-4" style="max-width: 210mm; min-height: 297mm;">
+        <div class="text-center border-b-2 border-slate-900 pb-3">
+          <h2 contenteditable="false" class="font-bold text-base sm:text-lg">บริษัท พูนทรัพย์เทเลคอมเซลส์แอนด์เซอร์วิสเซส จำกัด (สำนักงานใหญ่)</h2>
+          <p class="text-[11px] text-slate-600">28 ซอยเฉลิมพระเกียรติ ร.9 ซอย 45 แยก 2 แขวงหนองบอน เขตประเวศ กรุงเทพฯ 10250</p>
+          <h3 contenteditable="false" class="font-bold text-sm sm:text-base mt-2 underline">รายงานสรุปผลการดำเนินงานด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (PDCA)</h3>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">รับทราบนโยบาย</p><strong id="revAckCount" class="text-base">0 คน</strong></div>
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">ทะเบียน JSA / RA</p><strong id="revJsaCount" class="text-base">0 รายการ</strong></div>
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">ตรวจ Safety รายวัน</p><strong id="revDailyCount" class="text-base">0 รายการ</strong></div>
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">ตรวจสภาพยานพาหนะ</p><strong id="revVehCount" class="text-base">0 รายการ</strong></div>
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">จป. สุ่มตรวจหน้างาน</p><strong id="revAuditCount" class="text-base">0 ครั้ง</strong></div>
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">รายงานอุบัติเหตุ</p><strong id="revIncCount" class="text-base">0 รายการ</strong></div>
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">รายการ CAPA ทั้งหมด</p><strong id="revCapaTotal" class="text-base">0 รายการ</strong></div>
+          <div class="border border-slate-800 p-2.5 text-center"><p class="text-slate-600">CAPA ปิดงานแล้ว</p><strong id="revCapaClosed" class="text-base">0 รายการ</strong></div>
+        </div>
+        <div class="space-y-2 pt-2">
+          <h4 class="font-bold text-xs border-b border-slate-800 pb-1">ภาคผนวก: ภาพถ่ายหลักฐานการปฏิบัติงานจริง (ดึงอัตโนมัติจากทุกระบบ)</h4>
+          <div id="officialReportPhotoGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    </main>
+  </div>
+
+  <!-- กล่องแจ้งเตือนมุมล่างขวา (Toast Notification) -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-[60] hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-medium leading-relaxed"></div>
+
   <!-- ==================== MODAL: ตั้งค่าเชื่อมต่อ Google Sheets & Google Drive API ==================== -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 my-auto">
@@ -1774,57 +1871,39 @@ function doPost(e) {
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+      <div id="pwaDirectInstallBox" class="hidden">
+        <button onclick="triggerPwaInstall()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow">
+          ติดตั้งแอปลงเครื่องทันที
+        </button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <p>• <strong>iPhone / iPad (Safari):</strong> กดปุ่มแชร์ (Share) แล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)"</strong></p>
+        <p>• <strong>Android / Chrome:</strong> กดเมนูจุดสามจุด (⋮) มุมขวาบน แล้วเลือก <strong>"ติดตั้งแอป / เพิ่มลงหน้าจอหลัก"</strong></p>
+        <p>• <strong>Windows / macOS:</strong> กดไอคอนติดตั้งที่ช่อง URL ด้านขวาบนของเบราว์เซอร์</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <a id="downloadAppIconBtn" download="PS-SMS-Icon.png" href="#" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">ดาวน์โหลดไอคอน</a>
+        <button onclick="closeInstallAppModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">ปิด</button>
+      </div>
+    </div>
+  </div>
 
-    async function syncFromGoogleSheets(isManual = false) {
-      if (!APP_STATE.apiUrl) {
-        if (isManual) showToast('ℹ️ ขณะนี้กำลังใช้งานข้อมูลชุดตั้งต้น (Demo) กดตั้งค่า API เพื่อซิงก์ชีทจริงครับ');
-        return;
-      }
-      if (window._isSyncingSheets) return;
-      window._isSyncingSheets = true;
-      if (isManual) showToast('🔄 กำลังซิงก์ข้อมูลจาก Google Sheets...');
+  <!-- ==================== JavaScript หลักของระบบ PS-SMS ==================== -->
+  <script>
+    function loadSavedFilters_() {
       try {
-        const sep = APP_STATE.apiUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${APP_STATE.apiUrl}${sep}action=bootstrap&_t=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        const json = await res.json();
-        if (json && json.ok && json.data) {
-          Object.keys(json.data).forEach(k => {
-            if (Array.isArray(json.data[k])) {
-              APP_STATE.rawData[k] = json.data[k];
-            }
-          });
-          // บันทึกแคชลงเครื่องเพื่อให้เปิดครั้งถัดไปโหลดเร็วทันที
-          try {
-            localStorage.setItem('ps_sms_cached_data', JSON.stringify(APP_STATE.rawData));
-          } catch (e) {}
-
-          APP_STATE.isConnected = true;
-          updateConnectionUI();
-          populateFilterOptions();
-          applyGlobalFilters();
-          if (isManual) showToast('✅ ซิงก์ข้อมูลจริงจาก Google Sheets เรียบร้อยแล้ว!');
-        } else {
-          if (isManual) showToast('⚠️ ซิงก์ไม่สำเร็จ: ' + (json.error || 'ตรวจสอบสิทธิ์ Deploy ของ Apps Script'));
+        const saved = localStorage.getItem('ps_sms_saved_filters');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            year: Array.isArray(parsed.year) ? parsed.year : [],
+            month: Array.isArray(parsed.month) ? parsed.month : [],
+            location: Array.isArray(parsed.location) ? parsed.location : [],
+            zone: Array.isArray(parsed.zone) ? parsed.zone : [],
+            teamType: Array.isArray(parsed.teamType) ? parsed.teamType : [],
+            teamCode: Array.isArray(parsed.teamCode) ? parsed.teamCode : []
+          };
         }
-      } catch (err) {
-        if (isManual) showToast('❌ เชื่อมต่อไม่ได้: ' + err.message);
-      } finally {
-        window._isSyncingSheets = false;
-      }
-    }
-
-    function startRealtimeAutoSync() {
-      if (window._realtimeSyncTimer) clearInterval(window._realtimeSyncTimer);
-      // ดึงข้อมูลล่าสุดจาก Google Sheets อัตโนมัติทุก 30 วินาที
-      window._realtimeSyncTimer = setInterval(() => {
-        if (APP_STATE.apiUrl && document.visibilityState === 'visible') {
-          syncFromGoogleSheets(false);
-        }
-      }, 30000);
-    }
       } catch (e) {}
       return { year: [], month: [], location: [], zone: [], teamType: [], teamCode: [] };
     }
@@ -1833,6 +1912,15 @@ function doPost(e) {
       try {
         localStorage.setItem('ps_sms_saved_filters', JSON.stringify(APP_STATE.filters));
       } catch (e) {}
+    }
+
+    function startRealtimeAutoSync() {
+      if (window._realtimeSyncTimer) clearInterval(window._realtimeSyncTimer);
+      window._realtimeSyncTimer = setInterval(() => {
+        if (APP_STATE.apiUrl && document.visibilityState === 'visible') {
+          syncFromGoogleSheets(false);
+        }
+      }, 30000);
     }
 
     const APP_STATE = {
@@ -1959,17 +2047,23 @@ function doPost(e) {
       APP_STATE.apiUrl = url;
       localStorage.setItem('ps_sms_api_url', url);
       toggleApiModal(false);
-      await syncFromGoogleSheets();
+      await syncFromGoogleSheets(true);
     }
 
-    async function syncFromGoogleSheets() {
+    async function syncFromGoogleSheets(isManual = false) {
       if (!APP_STATE.apiUrl) {
-        showToast('ℹ️ ขณะนี้กำลังใช้งานข้อมูลชุดตั้งต้น (Demo) กดตั้งค่า API เพื่อซิงก์ชีทจริงครับ');
+        if (isManual) showToast('ℹ️ ขณะนี้กำลังใช้งานข้อมูลชุดตั้งต้น (Demo) กดตั้งค่า API เพื่อซิงก์ชีทจริงครับ');
         return;
       }
-      showToast('🔄 กำลังซิงก์ข้อมูลจาก Google Sheets...');
+      if (window._isSyncingSheets) return;
+      window._isSyncingSheets = true;
+      if (isManual) showToast('🔄 กำลังซิงก์ข้อมูลจาก Google Sheets...');
       try {
-        const res = await fetch(APP_STATE.apiUrl + '?action=bootstrap');
+        const sep = APP_STATE.apiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${APP_STATE.apiUrl}${sep}action=bootstrap&_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
         const json = await res.json();
         if (json && json.ok && json.data) {
           Object.keys(json.data).forEach(k => {
@@ -1977,7 +2071,6 @@ function doPost(e) {
               APP_STATE.rawData[k] = json.data[k];
             }
           });
-          // บันทึกแคชลงเครื่องเพื่อให้เปิดครั้งถัดไปโหลดเร็วทันที
           try {
             localStorage.setItem('ps_sms_cached_data', JSON.stringify(APP_STATE.rawData));
           } catch (e) {}
@@ -1986,12 +2079,14 @@ function doPost(e) {
           updateConnectionUI();
           populateFilterOptions();
           applyGlobalFilters();
-          showToast('✅ ซิงก์ข้อมูลจริงจาก Google Sheets เรียบร้อยแล้ว!');
+          if (isManual) showToast('✅ ซิงก์ข้อมูลจริงจาก Google Sheets เรียบร้อยแล้ว!');
         } else {
-          showToast('⚠️ ซิงก์ไม่สำเร็จ: ' + (json.error || 'ตรวจสอบสิทธิ์ Deploy ของ Apps Script'));
+          if (isManual) showToast('⚠️ ซิงก์ไม่สำเร็จ: ' + (json.error || 'ตรวจสอบสิทธิ์ Deploy ของ Apps Script'));
         }
       } catch (err) {
-        showToast('❌ เชื่อมต่อไม่ได้: ' + err.message);
+        if (isManual) showToast('❌ เชื่อมต่อไม่ได้: ' + err.message);
+      } finally {
+        window._isSyncingSheets = false;
       }
     }
 
@@ -2862,12 +2957,6 @@ function doPost(e) {
     function clearSingleMultiFilter(key) {
       APP_STATE.filters[key] = [];
       saveFiltersToStorage_();
-      populateFilterOptions();
-      applyGlobalFilters();
-    }
-
-    function clearSingleMultiFilter(key) {
-      APP_STATE.filters[key] = [];
       populateFilterOptions();
       applyGlobalFilters();
     }
