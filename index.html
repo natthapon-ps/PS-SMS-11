@@ -196,7 +196,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="font-bold text-base tracking-tight text-white truncate">PS-SMS <span class="text-xs font-normal text-amber-400">PDCA</span></h1>
-          <p class="text-[7px] text-slate-400 leading-tight truncate">POONSUB TELECOM SALES & SERVICES CO., LTD.</p>
+          <p class="text-[11px] text-slate-400 leading-tight truncate">พูนทรัพย์เทเลคอมเซลส์ฯ</p>
         </div>
       </div>
       <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800">
@@ -469,7 +469,7 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow">SMART SHE ANALYTICS</span>
                 <span id="activeFilterSummaryBadge" class="text-xs text-sky-200 bg-white/10 px-2.5 py-0.5 rounded-full">ตัวกรอง: ทั้งบริษัท (ทุกพื้นที่)</span>
               </div>
-              <h3 class="text-base sm:text-lg font-bold tracking-tight">ระบบวิเคราะห์และเสนอแนะเชิงรุกสำหรับ Safety Tech. Officer</h3>
+              <h3 class="text-base sm:text-lg font-bold tracking-tight">ระบบวิเคราะห์และเสนอแนะเชิงรุกสำหรับ จป. ณัฐพล (NK)</h3>
               <div id="smartRecommendationBox" class="mt-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3.5 text-xs text-slate-100 space-y-1.5 leading-relaxed">
                 <!-- เติมคำแนะนำจากการประมวลผลข้อมูลจริงด้วย JS -->
               </div>
@@ -675,7 +675,7 @@
         </div>
       </div>
 
-      <!-- เอกสาร SHE Policy ต้นฉบับทางการตรงตามไฟล์ PS-SHE-POL-001_Safety_Policy_2.pdf ขนาด A4 (ไม่มีรูปภาพ) -->
+      <!-- เอกสาร SHE Policy ต้นฉบับทางการตรงตามไฟล์ PST-SHE-POL-001_Safety_Policy_2.pdf ขนาด A4 (ไม่มีรูปภาพ) -->
       <div id="policyPrintArea" class="font-doc bg-white shadow-lg border border-slate-300 p-6 sm:p-10 mx-auto text-slate-900 text-[12.5px] leading-[1.48] space-y-3" style="max-width: 210mm; min-height: 297mm;">
         <!-- ส่วนหัวบริษัท -->
         <div class="text-center border-b border-slate-900 pb-2">
@@ -692,7 +692,7 @@
           </tr>
           <tr>
             <td class="border border-slate-900 px-2.5 py-1.5 font-bold bg-slate-100">รหัสเอกสาร</td>
-            <td contenteditable="false" class="border border-slate-900 px-2.5 py-1.5 font-bold w-44">PS-SHE-POL-001</td>
+            <td contenteditable="false" class="border border-slate-900 px-2.5 py-1.5 font-bold w-44">PST-SHE-POL-001</td>
             <td class="border border-slate-900 px-2.5 py-1.5 font-bold bg-slate-100 w-44">แก้ไขครั้งที่ / วันที่บังคับใช้</td>
             <td class="border border-slate-900 px-2.5 py-1.5 font-semibold"><span id="docRevDisplay">Rev. 00</span> | วันที่บังคับใช้: <span id="docDateDisplay">01/01/2026</span></td>
           </tr>
@@ -1085,10 +1085,10 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <button id="vMode-MONTHLY" type="button" onclick="setVehicleMode('MONTHLY')" class="v-mode-btn py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-bold text-left">
-            📅 1. ตรวจรายเดือน (MONTHLY)
+            📅 1. ตรวจประจำเดือน (MONTHLY)
           </button>
           <button id="vMode-ONSITE_RANDOM" type="button" onclick="setVehicleMode('ONSITE_RANDOM')" class="v-mode-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-left">
-            📋 2. สุ่มตรวจหน้างาน (ONSITE_RANDOM)
+            实地 2. สุ่มตรวจหน้างาน (ONSITE_RANDOM)
           </button>
           <button id="vMode-ONLINE_RANDOM" type="button" onclick="setVehicleMode('ONLINE_RANDOM')" class="v-mode-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-left">
             📱 3. สุ่มตรวจออนไลน์ (ONLINE_RANDOM)
@@ -1611,84 +1611,143 @@
           <button type="button" onclick="copyAppsScriptCode(event)" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[11px]">คัดลอกโค้ด</button>
         </summary>
         <textarea id="appsScriptCodeBox" readonly rows="8" class="mt-2 w-full bg-slate-950 text-emerald-300 font-mono text-[11px] p-2.5 rounded-lg border border-slate-700">const SHEET_ID = '1o_v9v8lGB-T_jiDu2iYqWXpnOrV2GDRFaODQ806iO-Y';
-const PHOTO_FOLDER_ID = '1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e';
+const DRIVE_FOLDER_ID = '1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e';
+
+const READ_ONLY_SHEETS = ['Attendance_NOD_OFC_Log', 'BBS_SafetyTalk_Log', 'Training_log', 'Monthly_Safety_Check_Log'];
+const MASTER_AND_RULE_SHEETS = ['Lookup_Master', 'Employee_Master', 'Team_Master', 'Training_Requirement_Master', 'PPE_Requirement_Master', 'Master_Inspection_Require', 'Daily_Work_Status_Rules'];
+const APP_TABLES = ['App_Policy_Docs', 'App_JSA_HIRA', 'Daily_Safety_Inspection_Log', 'Vehicle_Inspection_Log', 'App_Safety_Audit_Log', 'App_Incidents', 'App_CAPA', 'App_PPE_Transfer', 'App_Safety_Tasks'];
+const TABLE_PK_MAP = {
+  App_Policy_Docs: 'Policy_ID', App_JSA_HIRA: 'JSA_ID', Daily_Safety_Inspection_Log: 'Daily_Inspect_ID',
+  Vehicle_Inspection_Log: 'Inspect_ID', App_Safety_Audit_Log: 'Audit_ID', App_Incidents: 'Incident_ID',
+  App_CAPA: 'CAPA_ID', App_PPE_Transfer: 'Record_ID', App_Safety_Tasks: 'Task_ID'
+};
+
+function getSS_() {
+  return SpreadsheetApp.openById(SHEET_ID);
+}
+
+function sheetToObjects_(sheet) {
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getValues();
+  if (!values || values.length < 2) return [];
+  const headers = values[0].map(h => String(h || '').trim());
+  const rows = [];
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    if (!row.some(c => c !== '' && c !== null && c !== undefined)) continue;
+    const obj = {};
+    for (let j = 0; j < headers.length; j++) {
+      if (headers[j]) obj[headers[j]] = row[j];
+    }
+    rows.push(obj);
+  }
+  return rows;
+}
+
+function jsonResponse_(payload) {
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
+}
 
 function doGet(e) {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  const data = {};
-  ss.getSheets().forEach(sh => {
-    const vals = sh.getDataRange().getValues();
-    if (vals.length > 1) {
-      const headers = vals[0];
-      data[sh.getName()] = vals.slice(1).map(r => {
-        const obj = {};
-        headers.forEach((h, i) => obj[h] = r[i]);
-        return obj;
-      });
-    } else {
-      data[sh.getName()] = [];
-    }
-  });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, data })).setMimeType(ContentService.MimeType.JSON);
+  try {
+    const ss = getSS_();
+    const data = {};
+    [...MASTER_AND_RULE_SHEETS, ...READ_ONLY_SHEETS, ...APP_TABLES].forEach(name => {
+      data[name] = sheetToObjects_(ss.getSheetByName(name));
+    });
+    return jsonResponse_({ ok: true, serverTime: new Date().toISOString(), data });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message || String(err) });
+  }
 }
 
 function doPost(e) {
   try {
-    const payload = JSON.parse(e.postData.contents);
-    if (payload.operation === 'upload_image') {
-      const folder = DriveApp.getFolderById(PHOTO_FOLDER_ID);
-      const blob = Utilities.newBlob(Utilities.base64Decode(payload.base64), payload.mimeType || 'image/jpeg', payload.fileName || ('PS_SMS_' + Date.now() + '.jpg'));
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    const operation = String(body.operation || 'create').trim();
+
+    if (operation === 'upload_image') {
+      const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
+      const blob = Utilities.newBlob(
+        Utilities.base64Decode(String(body.base64 || '')),
+        String(body.mimeType || 'image/jpeg'),
+        String(body.fileName || ('PS_SMS_' + Date.now() + '.jpg'))
+      );
       const file = folder.createFile(blob);
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
       const fileId = file.getId();
-      return ContentService.createTextOutput(JSON.stringify({
+      return jsonResponse_({
         ok: true,
         fileId: fileId,
-        viewUrl: 'https://drive.google.com/file/d/' + fileId + '/view?usp=sharing'
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    const ss = SpreadsheetApp.openById(SHEET_ID);
-    let sh = ss.getSheetByName(payload.table);
-    const rec = payload.record || {};
-    if (!sh) {
-      sh = ss.insertSheet(payload.table);
-      if (Object.keys(rec).length > 0) sh.appendRow(Object.keys(rec));
-    }
-    const vals = sh.getDataRange().getValues();
-    let headers = vals.length > 0 ? vals[0] : Object.keys(rec);
-    if (vals.length === 0 && headers.length > 0) sh.appendRow(headers);
-
-    if (payload.operation === 'create') {
-      Object.keys(rec).forEach(k => {
-        if (!headers.includes(k)) {
-          headers.push(k);
-          sh.getRange(1, headers.length).setValue(k);
-        }
+        viewUrl: 'https://drive.google.com/uc?export=view&id=' + fileId,
+        webUrl: file.getUrl()
       });
-      const row = headers.map(h => rec[h] !== undefined ? rec[h] : '');
-      sh.appendRow(row);
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'บันทึกลง Google Sheets เรียบร้อยแล้ว' })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    if (payload.operation === 'update' || payload.operation === 'delete') {
-      const targetId = String(payload.id || '');
-      for (let i = 1; i < vals.length; i++) {
-        if (String(vals[i][0]) === targetId) {
-          if (payload.operation === 'delete') {
-            sh.deleteRow(i + 1);
-            return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'ลบข้อมูลเรียบร้อยแล้ว' })).setMimeType(ContentService.MimeType.JSON);
-          } else {
-            const newRow = headers.map((h, idx) => rec[h] !== undefined ? rec[h] : vals[i][idx]);
-            sh.getRange(i + 1, 1, 1, headers.length).setValues([newRow]);
-            return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'อัปเดตข้อมูลเรียบร้อยแล้ว' })).setMimeType(ContentService.MimeType.JSON);
-          }
-        }
+    const tableName = String(body.table || '').trim();
+    if (!APP_TABLES.includes(tableName)) {
+      return jsonResponse_({ ok: false, error: 'ไม่อนุญาตให้แก้ไขตารางนี้: ' + tableName });
+    }
+
+    const ss = getSS_();
+    let sheet = ss.getSheetByName(tableName);
+    const record = body.record || {};
+    if (!sheet) {
+      sheet = ss.insertSheet(tableName);
+      const initHeaders = Object.keys(record);
+      if (initHeaders.length > 0) {
+        sheet.getRange(1, 1, 1, initHeaders.length).setValues([initHeaders]);
+        sheet.setFrozenRows(1);
       }
     }
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'ดำเนินการสำเร็จ' })).setMimeType(ContentService.MimeType.JSON);
+
+    let headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0].map(h => String(h || '').trim());
+    const pkCol = TABLE_PK_MAP[tableName];
+    const pkIndex = headers.indexOf(pkCol);
+
+    if (operation === 'delete') {
+      const targetId = String(body.id || '').trim();
+      const dataRange = sheet.getDataRange().getValues();
+      for (let r = dataRange.length - 1; r >= 1; r--) {
+        if (pkIndex !== -1 && String(dataRange[r][pkIndex]).trim() === targetId) {
+          sheet.deleteRow(r + 1);
+          return jsonResponse_({ ok: true, message: 'ลบข้อมูลเรียบร้อยแล้ว' });
+        }
+      }
+      return jsonResponse_({ ok: false, error: 'ไม่พบรายการที่ต้องการลบ' });
+    }
+
+    if (operation === 'update') {
+      const targetId = String(record[pkCol] || body.id || '').trim();
+      const dataRange = sheet.getDataRange().getValues();
+      for (let r = 1; r < dataRange.length; r++) {
+        if (pkIndex !== -1 && String(dataRange[r][pkIndex]).trim() === targetId) {
+          const updatedRow = headers.map((col, idx) => (record[col] !== undefined && record[col] !== null) ? record[col] : dataRange[r][idx]);
+          sheet.getRange(r + 1, 1, 1, headers.length).setValues([updatedRow]);
+          return jsonResponse_({ ok: true, message: 'อัปเดตข้อมูลเรียบร้อยแล้ว' });
+        }
+      }
+      return jsonResponse_({ ok: false, error: 'ไม่พบรายการที่ต้องการแก้ไข' });
+    }
+
+    // Create: ต่อท้ายคอลัมน์ใหม่หากยังไม่มีในหัวตาราง
+    Object.keys(record).forEach(k => {
+      if (k && !headers.includes(k)) {
+        headers.push(k);
+        sheet.getRange(1, headers.length).setValue(k);
+      }
+    });
+    const rowValues = headers.map(col => {
+      if (col === 'Timestamp' && !record[col]) {
+        return Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+      }
+      return (record[col] !== undefined && record[col] !== null) ? record[col] : '';
+    });
+    sheet.appendRow(rowValues);
+    return jsonResponse_({ ok: true, table: tableName, message: 'บันทึกข้อมูลเรียบร้อยแล้ว' });
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+    return jsonResponse_({ ok: false, error: err.message || String(err) });
   }
 }</textarea>
       </details>
@@ -1716,55 +1775,56 @@ function doPost(e) {
         </button>
       </div>
 
-      <div id="pwaDirectInstallBox" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-emerald-900">อุปกรณ์นี้พร้อมติดตั้งแอป PS-SMS ทันที</span>
-        <button type="button" onclick="triggerPwaInstall()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
-          📲 ติดตั้งทันที
-        </button>
-      </div>
-
-      <div class="space-y-2.5 text-xs text-slate-700">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="font-bold text-slate-900">📱 1. สำหรับ iPhone / iPad (Safari)</p>
-          <p class="mt-0.5 text-slate-600">กดปุ่ม <strong>แชร์ (Share รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น)</strong> ด้านล่างจอ → เลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> → กด <strong>เพิ่ม (Add)</strong></p>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="font-bold text-slate-900">🤖 2. สำหรับ Android (Chrome)</p>
-          <p class="mt-0.5 text-slate-600">กดปุ่ม <strong>จุด 3 จุด (⋮)</strong> มุมขวาบน → เลือก <strong>"ติดตั้งแอป" (Install App)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="font-bold text-slate-900">💻 3. สำหรับคอมพิวเตอร์ Windows / Mac (Chrome / Edge)</p>
-          <p class="mt-0.5 text-slate-600">คลิกที่ไอคอน <strong>ติดตั้งแอป (รูปหน้าจอมีลูกศรลง)</strong> ที่แถบ URL ด้านขวาบนของเบราว์เซอร์ เพื่อเปิดใช้งานแบบแอปเต็มหน้าจอ</p>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-        <a id="downloadAppIconBtn" download="PS-SMS-Icon-512.png" href="#" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
-          <i data-lucide="image" class="w-4 h-4"></i> ดาวน์โหลดไฟล์ไอคอนแอป (PNG 512×512)
-        </a>
-        <button onclick="closeInstallAppModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">ปิดหน้าต่าง</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- แถบแจ้งเตือนลอยมุมขวาล่าง (Toast Notification) -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-2xl border border-slate-700"></div>
-
-  <script>
-    // ==================== สถานะและข้อมูลกลางของแอป (App State) ====================
-    function loadSavedFilters_() {
+    async function syncFromGoogleSheets(isManual = false) {
+      if (!APP_STATE.apiUrl) {
+        if (isManual) showToast('ℹ️ ขณะนี้กำลังใช้งานข้อมูลชุดตั้งต้น (Demo) กดตั้งค่า API เพื่อซิงก์ชีทจริงครับ');
+        return;
+      }
+      if (window._isSyncingSheets) return;
+      window._isSyncingSheets = true;
+      if (isManual) showToast('🔄 กำลังซิงก์ข้อมูลจาก Google Sheets...');
       try {
-        const saved = JSON.parse(localStorage.getItem('ps_sms_saved_filters') || 'null');
-        if (saved && typeof saved === 'object') {
-          return {
-            year: Array.isArray(saved.year) ? saved.year : [],
-            month: Array.isArray(saved.month) ? saved.month : [],
-            location: Array.isArray(saved.location) ? saved.location : [],
-            zone: Array.isArray(saved.zone) ? saved.zone : [],
-            teamType: Array.isArray(saved.teamType) ? saved.teamType : [],
-            teamCode: Array.isArray(saved.teamCode) ? saved.teamCode : []
-          };
+        const sep = APP_STATE.apiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${APP_STATE.apiUrl}${sep}action=bootstrap&_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          Object.keys(json.data).forEach(k => {
+            if (Array.isArray(json.data[k])) {
+              APP_STATE.rawData[k] = json.data[k];
+            }
+          });
+          // บันทึกแคชลงเครื่องเพื่อให้เปิดครั้งถัดไปโหลดเร็วทันที
+          try {
+            localStorage.setItem('ps_sms_cached_data', JSON.stringify(APP_STATE.rawData));
+          } catch (e) {}
+
+          APP_STATE.isConnected = true;
+          updateConnectionUI();
+          populateFilterOptions();
+          applyGlobalFilters();
+          if (isManual) showToast('✅ ซิงก์ข้อมูลจริงจาก Google Sheets เรียบร้อยแล้ว!');
+        } else {
+          if (isManual) showToast('⚠️ ซิงก์ไม่สำเร็จ: ' + (json.error || 'ตรวจสอบสิทธิ์ Deploy ของ Apps Script'));
         }
+      } catch (err) {
+        if (isManual) showToast('❌ เชื่อมต่อไม่ได้: ' + err.message);
+      } finally {
+        window._isSyncingSheets = false;
+      }
+    }
+
+    function startRealtimeAutoSync() {
+      if (window._realtimeSyncTimer) clearInterval(window._realtimeSyncTimer);
+      // ดึงข้อมูลล่าสุดจาก Google Sheets อัตโนมัติทุก 30 วินาที
+      window._realtimeSyncTimer = setInterval(() => {
+        if (APP_STATE.apiUrl && document.visibilityState === 'visible') {
+          syncFromGoogleSheets(false);
+        }
+      }, 30000);
+    }
       } catch (e) {}
       return { year: [], month: [], location: [], zone: [], teamType: [], teamCode: [] };
     }
@@ -2087,8 +2147,9 @@ function doPost(e) {
 
       if (APP_STATE.apiUrl) {
         document.getElementById('apiUrlInput').value = APP_STATE.apiUrl;
-        syncFromGoogleSheets();
+        syncFromGoogleSheets(true);
       }
+      startRealtimeAutoSync();
     };
 
     // ==================== ระบบจัดการรูปภาพอัจฉริยะ (1-50 รูป -> Google Drive + แสดงภาพในแอป) ====================
@@ -2200,6 +2261,7 @@ function doPost(e) {
           try {
             const res = await fetch(APP_STATE.apiUrl, {
               method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
                 operation: 'upload_image',
                 folderId: '1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e',
@@ -2241,6 +2303,7 @@ function doPost(e) {
       try {
         const res = await fetch(APP_STATE.apiUrl, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ operation, table: tableName, record: recordObj, id })
         });
         const json = await res.json();
@@ -2366,7 +2429,7 @@ function doPost(e) {
       const policyHtml = document.getElementById('policyPrintArea')?.innerText || '';
       const rec = {
         Policy_ID: 'POL-' + Date.now(),
-        Doc_Code: 'PS-SHE-POL-001',
+        Doc_Code: 'PST-SHE-POL-001',
         Revision: document.getElementById('policyRevInput').value,
         Effective_Date: document.getElementById('policyDateInput').value,
         Title_TH: 'นโยบายความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (SHE Policy)',
@@ -3457,7 +3520,7 @@ function doPost(e) {
       { id: 'VH-CHK-06', name: 'แตรสัญญาณและสัญญาณเสียงถอยหลัง', modes: ['MONTHLY', 'ONSITE_RANDOM'], clients: ['ALL'] },
       { id: 'VH-CHK-07', name: 'ระดับน้ำมันเครื่อง น้ำมันเบรก และน้ำหล่อเย็นหม้อน้ำ', modes: ['MONTHLY'], clients: ['ALL'] },
       { id: 'VH-CHK-08', name: 'แบตเตอรี่และขั้วสายไฟแน่นหนาไม่มีคราบขี้เกลือ', modes: ['MONTHLY'], clients: ['ALL'] },
-      { id: 'VH-CHK-09', name: 'ถังดับเพลิงประจำรถ (ขนาด 10-15 ปอนด์ แรงดันปกติ)', modes: ['MONTHLY', 'ONSITE_RANDOM', 'ONLINE_RANDOM'], clients: ['ALL'] },
+      { id: 'VH-CHK-09', name: 'ถังดับเพลิงประจำรถ (ขนาด 2-5 ปอนด์ แรงดันปกติ)', modes: ['MONTHLY', 'ONSITE_RANDOM', 'ONLINE_RANDOM'], clients: ['ALL'] },
       { id: 'VH-CHK-10', name: 'ชุดปฐมพยาบาลประจำรถครบถ้วน', modes: ['MONTHLY', 'ONSITE_RANDOM', 'ONLINE_RANDOM'], clients: ['ALL'] },
       { id: 'VH-CHK-11', name: 'กรวยจราจรและป้ายสามเหลี่ยมสะท้อนแสงฉุกเฉิน', modes: ['MONTHLY', 'ONSITE_RANDOM'], clients: ['ALL'] },
       { id: 'VH-CHK-12', name: 'แร็คหลังคาและจุดยึดบันได/อุปกรณ์แน่นหนาไม่ร่วงหล่น', modes: ['MONTHLY', 'ONSITE_RANDOM', 'ONLINE_RANDOM'], clients: ['ALL'] },
@@ -4567,13 +4630,13 @@ function doPost(e) {
 
       const todayLabel = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
       let reportTitle = 'รายงานผลการดำเนินงานด้านความปลอดภัย';
-      let docCode = 'PS-SHE-RPT';
+      let docCode = 'PST-SHE-RPT';
       let tableHtml = '';
       let photos = [];
 
       if (moduleKey === 'daily') {
         reportTitle = 'รายงานการตรวจสอบความปลอดภัยก่อนเริ่มงานประจำวัน (Daily Pre-Work Safety Report)';
-        docCode = 'PS-SHE-DSI-001';
+        docCode = 'PST-SHE-DSI-001';
         const rows = (APP_STATE.rawData.Daily_Safety_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
         tableHtml = `
           <table class="w-full border-collapse border border-slate-800 text-xs">
@@ -4602,7 +4665,7 @@ function doPost(e) {
         rows.forEach(r => extractImageUrls(r.Photo_Link_Evidence).forEach(u => photos.push({ url: u, caption: `ทีม ${r.Team_Code} (${r.Inspect_Date})` })));
       } else if (moduleKey === 'vehicle') {
         reportTitle = 'รายงานผลการตรวจสอบสภาพยานพาหนะประจำบริษัท (Vehicle Safety Inspection Report)';
-        docCode = 'PS-SHE-VEH-001';
+        docCode = 'PST-SHE-VEH-001';
         const rows = (APP_STATE.rawData.Vehicle_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
         tableHtml = `
           <table class="w-full border-collapse border border-slate-800 text-xs">
@@ -4631,7 +4694,7 @@ function doPost(e) {
         rows.forEach(r => extractImageUrls([r.Photo_Link_Main, r.Photo_Link_Defect].filter(Boolean).join(', ')).forEach(u => photos.push({ url: u, caption: `ทะเบียน ${r.License_Plate} (${r.Team_Code})` })));
       } else if (moduleKey === 'audit') {
         reportTitle = 'รายงานการสุ่มตรวจความปลอดภัยในการทำงาน (Safety Audit Report)';
-        docCode = 'PS-SHE-AUD-001';
+        docCode = 'PST-SHE-AUD-001';
         const rows = (APP_STATE.rawData.App_Safety_Audit_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
         tableHtml = `
           <table class="w-full border-collapse border border-slate-800 text-xs">
@@ -4660,7 +4723,7 @@ function doPost(e) {
         rows.forEach(r => extractImageUrls(r.Photo_Link_Evidence).forEach(u => photos.push({ url: u, caption: `สุ่มตรวจ ${r.Team_Code} (${r.Audit_Date})` })));
       } else if (moduleKey === 'incident') {
         reportTitle = 'รายงานการสอบสวนอุบัติเหตุและเหตุการณ์เกือบเกิดอุบัติเหตุ (Incident & Near Miss Report)';
-        docCode = 'PS-SHE-INC-001';
+        docCode = 'PST-SHE-INC-001';
         const rows = (APP_STATE.rawData.App_Incidents || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
         tableHtml = `
           <table class="w-full border-collapse border border-slate-800 text-xs">
@@ -4689,7 +4752,7 @@ function doPost(e) {
         rows.forEach(r => extractImageUrls(r.Photo_Link_Evidence).forEach(u => photos.push({ url: u, caption: `เหตุการณ์ ${r.Team_Code} (${r.Incident_Date})` })));
       } else if (moduleKey === 'tasks') {
         reportTitle = 'รายงานติดตามงานมอบหมายด้านความปลอดภัยของทีมปฏิบัติการ (Safety Task Tracking Report)';
-        docCode = 'PS-SHE-TSK-001';
+        docCode = 'PST-SHE-TSK-001';
         const rows = (APP_STATE.rawData.App_Safety_Tasks || []).filter(t => matchGlobalTeamFilter(t.Team_Code, t.Team_Type));
         tableHtml = `
           <table class="w-full border-collapse border border-slate-800 text-xs">
