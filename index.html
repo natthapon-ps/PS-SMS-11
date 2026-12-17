@@ -1707,146 +1707,338 @@
           <span>📋 คลิกดูโค้ด Google Apps Script (รองรับอัปโหลดรูปเข้า PS-SMS-Photos + บันทึก Sheets)</span>
           <button type="button" onclick="copyAppsScriptCode(event)" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[11px]">คัดลอกโค้ด</button>
         </summary>
-        <textarea id="appsScriptCodeBox" readonly rows="8" class="mt-2 w-full bg-slate-950 text-emerald-300 font-mono text-[11px] p-2.5 rounded-lg border border-slate-700">const SHEET_ID = '1o_v9v8lGB-T_jiDu2iYqWXpnOrV2GDRFaODQ806iO-Y';
+        <textarea id="appsScriptCodeBox" readonly rows="8" class="mt-2 w-full bg-slate-950 text-emerald-300 font-mono text-[11px] p-2.5 rounded-lg border border-slate-700">/**
+ * PS-SMS Google Apps Script API
+ * ใช้กับ Google Sheets และ Google Drive ตาม ID ที่กำหนด
+ */
+const SHEET_ID = '1o_v9v8lGB-T_jiDu2iYqWXpnOrV2GDRFaODQ806iO-Y';
 const DRIVE_FOLDER_ID = '1lRnheu1ln_jUlDmtIKm6R9AiRTOhfW7e';
 
-const READ_ONLY_SHEETS = ['Attendance_NOD_OFC_Log', 'BBS_SafetyTalk_Log', 'Training_log', 'Monthly_Safety_Check_Log'];
-const MASTER_AND_RULE_SHEETS = ['Lookup_Master', 'Employee_Master', 'Team_Master', 'Training_Requirement_Master', 'PPE_Requirement_Master', 'Master_Inspection_Require', 'Daily_Work_Status_Rules'];
-const APP_TABLES = ['App_Policy_Docs', 'App_JSA_HIRA', 'Daily_Safety_Inspection_Log', 'Vehicle_Inspection_Log', 'App_Safety_Audit_Log', 'App_Incidents', 'App_CAPA', 'App_PPE_Transfer', 'App_Safety_Tasks'];
+const READ_ONLY_SHEETS = [
+  'Attendance_NOD_OFC_Log',
+  'BBS_SafetyTalk_Log',
+  'Training_log',
+  'Monthly_Safety_Check_Log'
+];
+
+const MASTER_AND_RULE_SHEETS = [
+  'Lookup_Master',
+  'Employee_Master',
+  'Team_Master',
+  'Training_Requirement_Master',
+  'PPE_Requirement_Master',
+  'Master_Inspection_Require',
+  'Daily_Work_Status_Rules'
+];
+
+const APP_TABLES = [
+  'App_Policy_Docs',
+  'App_JSA_HIRA',
+  'Daily_Safety_Inspection_Log',
+  'Vehicle_Inspection_Log',
+  'App_Safety_Audit_Log',
+  'App_Incidents',
+  'App_CAPA',
+  'App_PPE_Transfer',
+  'App_Safety_Tasks'
+];
+
 const TABLE_PK_MAP = {
-  App_Policy_Docs: 'Policy_ID', App_JSA_HIRA: 'JSA_ID', Daily_Safety_Inspection_Log: 'Daily_Inspect_ID',
-  Vehicle_Inspection_Log: 'Inspect_ID', App_Safety_Audit_Log: 'Audit_ID', App_Incidents: 'Incident_ID',
-  App_CAPA: 'CAPA_ID', App_PPE_Transfer: 'Record_ID', App_Safety_Tasks: 'Task_ID'
+  App_Policy_Docs: 'Policy_ID',
+  App_JSA_HIRA: 'JSA_ID',
+  Daily_Safety_Inspection_Log: 'Daily_Inspect_ID',
+  Vehicle_Inspection_Log: 'Inspect_ID',
+  App_Safety_Audit_Log: 'Audit_ID',
+  App_Incidents: 'Incident_ID',
+  App_CAPA: 'CAPA_ID',
+  App_PPE_Transfer: 'Record_ID',
+  App_Safety_Tasks: 'Task_ID'
 };
 
 function getSS_() {
   return SpreadsheetApp.openById(SHEET_ID);
 }
 
+function jsonResponse_(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function sheetToObjects_(sheet) {
   if (!sheet) return [];
-  const values = sheet.getDataRange().getValues();
-  if (!values || values.length < 2) return [];
-  const headers = values[0].map(h => String(h || '').trim());
+
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+  if (lastRow &lt; 2 || lastCol &lt; 1) return [];
+
+  const values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  const headers = values[0].map(h =&gt; String(h == null ? '' : h).trim());
   const rows = [];
-  for (let i = 1; i < values.length; i++) {
-    const row = values[i];
-    if (!row.some(c => c !== '' && c !== null && c !== undefined)) continue;
+
+  for (let r = 1; r &lt; values.length; r++) {
+    const row = values[r];
+    if (!row.some(v =&gt; v !== '' &amp;&amp; v !== null &amp;&amp; v !== undefined)) continue;
+
     const obj = {};
-    for (let j = 0; j < headers.length; j++) {
-      if (headers[j]) obj[headers[j]] = row[j];
-    }
+    headers.forEach((header, c) =&gt; {
+      if (header) obj[header] = row[c];
+    });
     rows.push(obj);
   }
   return rows;
 }
 
-function jsonResponse_(payload) {
-  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
-}
-
 function doGet(e) {
   try {
     const ss = getSS_();
+    const names = [...new Set([
+      ...MASTER_AND_RULE_SHEETS,
+      ...READ_ONLY_SHEETS,
+      ...APP_TABLES
+    ])];
+
     const data = {};
-    [...MASTER_AND_RULE_SHEETS, ...READ_ONLY_SHEETS, ...APP_TABLES].forEach(name => {
+    names.forEach(name =&gt; {
       data[name] = sheetToObjects_(ss.getSheetByName(name));
     });
-    return jsonResponse_({ ok: true, serverTime: new Date().toISOString(), data });
+
+    return jsonResponse_({
+      ok: true,
+      serverTime: new Date().toISOString(),
+      data: data
+    });
   } catch (err) {
-    return jsonResponse_({ ok: false, error: err.message || String(err) });
+    console.error('doGet error:', err);
+    return jsonResponse_({
+      ok: false,
+      error: err &amp;&amp; err.message ? err.message : String(err)
+    });
   }
 }
 
-function doPost(e) {
-  try {
-    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
-    const body = JSON.parse(raw);
-    const operation = String(body.operation || 'create').trim();
+/**
+ * เพิ่มคอลัมน์ใหม่เมื่อมีฟิลด์ที่ยังไม่มีในหัวตาราง
+ * คืน headers ที่อัปเดตแล้ว
+ */
+function ensureHeaders_(sheet, record, pkCol) {
+  const lastCol = sheet.getLastColumn();
+  let headers = lastCol &gt; 0
+    ? sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h =&gt; String(h == null ? '' : h).trim())
+    : [];
 
+  // ตัดช่องว่างท้ายหัวตาราง แต่คงตำแหน่งคอลัมน์เดิมไว้
+  while (headers.length &amp;&amp; !headers[headers.length - 1]) headers.pop();
+
+  if (headers.length === 0) {
+    headers = [pkCol, 'Timestamp'];
+  } else if (!headers.includes(pkCol)) {
+    headers.push(pkCol);
+  }
+
+  Object.keys(record || {}).forEach(key =&gt; {
+    const cleanKey = String(key || '').trim();
+    if (cleanKey &amp;&amp; !headers.includes(cleanKey)) headers.push(cleanKey);
+  });
+
+  if (headers.length &gt; 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+  }
+  return headers;
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+
+  try {
+    const raw = e &amp;&amp; e.postData &amp;&amp; e.postData.contents
+      ? e.postData.contents
+      : '{}';
+
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch (parseErr) {
+      return jsonResponse_({ ok: false, error: 'ข้อมูล JSON ไม่ถูกต้อง' });
+    }
+
+    const operation = String(body.operation || 'create').trim().toLowerCase();
+
+    // ป้องกันการเขียนพร้อมกันจนข้อมูลทับกัน
+    lock.waitLock(30000);
+
+    // อัปโหลดภาพเข้า Google Drive
     if (operation === 'upload_image') {
+      const base64 = String(body.base64 || '').trim();
+      if (!base64) {
+        return jsonResponse_({ ok: false, error: 'ไม่พบข้อมูลภาพสำหรับอัปโหลด' });
+      }
+      if (base64.length &gt; 12000000) {
+        return jsonResponse_({ ok: false, error: 'ไฟล์ภาพมีขนาดใหญ่เกินกำหนด กรุณาลดขนาดภาพแล้วลองใหม่' });
+      }
+
+      const mimeType = String(body.mimeType || 'image/jpeg').toLowerCase();
+      if (!/^image\/(jpeg|jpg|png|webp|gif)$/.test(mimeType)) {
+        return jsonResponse_({ ok: false, error: 'รองรับเฉพาะไฟล์ภาพ JPEG, PNG, WEBP และ GIF' });
+      }
+
       const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
-      const blob = Utilities.newBlob(
-        Utilities.base64Decode(String(body.base64 || '')),
-        String(body.mimeType || 'image/jpeg'),
-        String(body.fileName || ('PS_SMS_' + Date.now() + '.jpg'))
-      );
+      const bytes = Utilities.base64Decode(base64);
+      const fileName = String(body.fileName || ('PS_SMS_' + Date.now() + '.jpg'))
+        .replace(/[\\\/:*?"&lt;&gt;|#%{}~&amp;]/g, '_')
+        .slice(0, 180);
+
+      const blob = Utilities.newBlob(bytes, mimeType, fileName);
       const file = folder.createFile(blob);
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+      try {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (sharingErr) {
+        // ไฟล์ถูกสร้างแล้ว แต่แจ้งเตือนหากนโยบาย Google Workspace ไม่อนุญาตแชร์สาธารณะ
+        return jsonResponse_({
+          ok: false,
+          error: 'อัปโหลดไฟล์แล้ว แต่ตั้งค่าสิทธิ์ Anyone with the link ไม่สำเร็จ: ' + sharingErr.message,
+          fileId: file.getId(),
+          webUrl: file.getUrl()
+        });
+      }
+
       const fileId = file.getId();
       return jsonResponse_({
         ok: true,
         fileId: fileId,
-        viewUrl: 'https://drive.google.com/uc?export=view&id=' + fileId,
-        webUrl: file.getUrl()
+        viewUrl: 'https://drive.google.com/uc?export=view&amp;id=' + fileId,
+        webUrl: file.getUrl(),
+        message: 'อัปโหลดรูปภาพเรียบร้อยแล้ว'
       });
     }
 
     const tableName = String(body.table || '').trim();
-    if (!APP_TABLES.includes(tableName)) {
-      return jsonResponse_({ ok: false, error: 'ไม่อนุญาตให้แก้ไขตารางนี้: ' + tableName });
+    if (!Object.prototype.hasOwnProperty.call(TABLE_PK_MAP, tableName)) {
+      return jsonResponse_({
+        ok: false,
+        error: 'ไม่อนุญาตให้แก้ไขตารางนี้: ' + (tableName || '(ไม่ระบุตาราง)')
+      });
+    }
+
+    if (!['create', 'update', 'delete'].includes(operation)) {
+      return jsonResponse_({ ok: false, error: 'ไม่รองรับคำสั่ง: ' + operation });
     }
 
     const ss = getSS_();
     let sheet = ss.getSheetByName(tableName);
-    const record = body.record || {};
+    const pkCol = TABLE_PK_MAP[tableName];
+    const record = body.record &amp;&amp; typeof body.record === 'object' &amp;&amp; !Array.isArray(body.record)
+      ? body.record
+      : {};
+
+    // ห้ามสร้างชีตเปล่าโดยไม่จำเป็นเมื่อสั่ง update/delete
+    if (!sheet &amp;&amp; operation !== 'create') {
+      return jsonResponse_({ ok: false, error: 'ไม่พบชีต ' + tableName });
+    }
+
     if (!sheet) {
       sheet = ss.insertSheet(tableName);
-      const initHeaders = Object.keys(record);
-      if (initHeaders.length > 0) {
-        sheet.getRange(1, 1, 1, initHeaders.length).setValues([initHeaders]);
-        sheet.setFrozenRows(1);
-      }
     }
 
-    let headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0].map(h => String(h || '').trim());
-    const pkCol = TABLE_PK_MAP[tableName];
-    const pkIndex = headers.indexOf(pkCol);
+    if (operation === 'delete' || operation === 'update') {
+      const targetId = String(
+        (operation === 'update' &amp;&amp; record[pkCol] != null &amp;&amp; record[pkCol] !== '')
+          ? record[pkCol]
+          : (body.id || '')
+      ).trim();
 
-    if (operation === 'delete') {
-      const targetId = String(body.id || '').trim();
-      const dataRange = sheet.getDataRange().getValues();
-      for (let r = dataRange.length - 1; r >= 1; r--) {
-        if (pkIndex !== -1 && String(dataRange[r][pkIndex]).trim() === targetId) {
-          sheet.deleteRow(r + 1);
-          return jsonResponse_({ ok: true, message: 'ลบข้อมูลเรียบร้อยแล้ว' });
+      if (!targetId) {
+        return jsonResponse_({ ok: false, error: 'ไม่พบรหัสรายการสำหรับดำเนินการ' });
+      }
+
+      const headers = ensureHeaders_(sheet, {}, pkCol);
+      const pkIndex = headers.indexOf(pkCol);
+      if (pkIndex &lt; 0) {
+        return jsonResponse_({ ok: false, error: 'ไม่พบคอลัมน์รหัสหลัก ' + pkCol });
+      }
+
+      const lastRow = sheet.getLastRow();
+      if (lastRow &lt; 2) {
+        return jsonResponse_({ ok: false, error: 'ไม่พบรายการที่ต้องการ' });
+      }
+
+      const rows = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+      for (let i = rows.length - 1; i &gt;= 0; i--) {
+        if (String(rows[i][pkIndex] == null ? '' : rows[i][pkIndex]).trim() !== targetId) continue;
+
+        const sheetRow = i + 2;
+        if (operation === 'delete') {
+          sheet.deleteRow(sheetRow);
+          return jsonResponse_({ ok: true, message: 'ลบข้อมูลเรียบร้อยแล้ว', id: targetId });
         }
+
+        // เพิ่มคอลัมน์จากข้อมูล update ก่อนเขียน เพื่อไม่ให้ฟิลด์ใหม่สูญหาย
+        const updatedHeaders = ensureHeaders_(sheet, record, pkCol);
+        const currentRow = sheet.getRange(sheetRow, 1, 1, updatedHeaders.length).getValues()[0];
+        const updatedRow = updatedHeaders.map((header, c) =&gt; {
+          if (Object.prototype.hasOwnProperty.call(record, header) &amp;&amp; record[header] !== undefined) {
+            return record[header] === null ? '' : record[header];
+          }
+          return currentRow[c] === undefined ? '' : currentRow[c];
+        });
+
+        sheet.getRange(sheetRow, 1, 1, updatedHeaders.length).setValues([updatedRow]);
+        SpreadsheetApp.flush();
+        return jsonResponse_({ ok: true, message: 'อัปเดตข้อมูลเรียบร้อยแล้ว', id: targetId });
       }
-      return jsonResponse_({ ok: false, error: 'ไม่พบรายการที่ต้องการลบ' });
+
+      return jsonResponse_({ ok: false, error: 'ไม่พบรายการรหัส ' + targetId + ' ในชีต ' + tableName });
     }
 
-    if (operation === 'update') {
-      const targetId = String(record[pkCol] || body.id || '').trim();
-      const dataRange = sheet.getDataRange().getValues();
-      for (let r = 1; r < dataRange.length; r++) {
-        if (pkIndex !== -1 && String(dataRange[r][pkIndex]).trim() === targetId) {
-          const updatedRow = headers.map((col, idx) => (record[col] !== undefined && record[col] !== null) ? record[col] : dataRange[r][idx]);
-          sheet.getRange(r + 1, 1, 1, headers.length).setValues([updatedRow]);
-          return jsonResponse_({ ok: true, message: 'อัปเดตข้อมูลเรียบร้อยแล้ว' });
-        }
-      }
-      return jsonResponse_({ ok: false, error: 'ไม่พบรายการที่ต้องการแก้ไข' });
+    // CREATE
+    const cleanRecord = Object.assign({}, record);
+
+    if (!cleanRecord[pkCol]) {
+      cleanRecord[pkCol] = tableName.replace(/^App_/, '').toUpperCase() + '-' + Utilities.getUuid();
     }
 
-    // Create: ต่อท้ายคอลัมน์ใหม่หากยังไม่มีในหัวตาราง
-    Object.keys(record).forEach(k => {
-      if (k && !headers.includes(k)) {
-        headers.push(k);
-        sheet.getRange(1, headers.length).setValue(k);
-      }
+    if (!cleanRecord.Timestamp) {
+      cleanRecord.Timestamp = Utilities.formatDate(
+        new Date(),
+        Session.getScriptTimeZone() || 'Asia/Bangkok',
+        'yyyy-MM-dd HH:mm:ss'
+      );
+    }
+
+    // ส่ง cleanRecord เพื่อให้คอลัมน์ PK และ Timestamp ถูกสร้างในหัวตารางเสมอ
+    const headers = ensureHeaders_(sheet, cleanRecord, pkCol);
+    const rowValues = headers.map(header =&gt; {
+      const value = cleanRecord[header];
+      return value === undefined || value === null ? '' : value;
     });
-    const rowValues = headers.map(col => {
-      if (col === 'Timestamp' && !record[col]) {
-        return Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
-      }
-      return (record[col] !== undefined && record[col] !== null) ? record[col] : '';
+
+    const nextRow = Math.max(sheet.getLastRow() + 1, 2);
+    sheet.getRange(nextRow, 1, 1, headers.length).setValues([rowValues]);
+    SpreadsheetApp.flush();
+
+    return jsonResponse_({
+      ok: true,
+      table: tableName,
+      id: cleanRecord[pkCol],
+      message: 'บันทึกข้อมูลเรียบร้อยแล้ว'
     });
-    sheet.appendRow(rowValues);
-    return jsonResponse_({ ok: true, table: tableName, message: 'บันทึกข้อมูลเรียบร้อยแล้ว' });
+
   } catch (err) {
-    return jsonResponse_({ ok: false, error: err.message || String(err) });
+    console.error('doPost error:', err);
+    return jsonResponse_({
+      ok: false,
+      error: err &amp;&amp; err.message ? err.message : String(err)
+    });
+  } finally {
+    try {
+      // ปลดล็อกเฉพาะเมื่อสคริปต์นี้ได้ล็อกสำเร็จ
+      if (lock.hasLock()) lock.releaseLock();
+    } catch (ignore) {}
   }
-}</textarea>
+}
+</textarea>
       </details>
 
       <div class="flex items-center justify-end gap-2 pt-2">
@@ -2206,8 +2398,12 @@ function doPost(e) {
     }
 
     window.onload = function () {
-      initAppIconsAndPwaManifest();
-      lucide.createIcons();
+      try {
+        initAppIconsAndPwaManifest();
+      } catch (e) { console.warn('PWA Icon init skipped:', e); }
+      try {
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      } catch (e) { console.warn('Lucide init skipped:', e); }
       const todayStr = new Date().toISOString().slice(0, 10);
       if (document.getElementById('dailyDateInput')) document.getElementById('dailyDateInput').value = todayStr;
       if (document.getElementById('taskDueDateInput')) document.getElementById('taskDueDateInput').value = todayStr;
@@ -2225,16 +2421,17 @@ function doPost(e) {
         } catch (e) {}
       }
 
-      renderRiskMatrixGrid();
-      populateFilterOptions();
-      renderDashboard();
-      renderJsaTable();
-      renderTrainingModule();
-      initDoModules();
-      initCheckActModules();
+      try { renderRiskMatrixGrid(); } catch (e) { console.error(e); }
+      try { populateFilterOptions(); } catch (e) { console.error(e); }
+      try { renderDashboard(); } catch (e) { console.error(e); }
+      try { renderJsaTable(); } catch (e) { console.error(e); }
+      try { renderTrainingModule(); } catch (e) { console.error(e); }
+      try { initDoModules(); } catch (e) { console.error(e); }
+      try { initCheckActModules(); } catch (e) { console.error(e); }
 
       if (APP_STATE.apiUrl) {
-        document.getElementById('apiUrlInput').value = APP_STATE.apiUrl;
+        const apiInput = document.getElementById('apiUrlInput');
+        if (apiInput) apiInput.value = APP_STATE.apiUrl;
         syncFromGoogleSheets(true);
       }
       startRealtimeAutoSync();
@@ -4077,21 +4274,47 @@ function doPost(e) {
     function renderQuizMonitor() {
       const tbody = document.getElementById('quizTableBody');
       if (!tbody) return;
-      const rows = (APP_STATE.rawData.BBS_SafetyTalk_Log || []).filter(r => matchGlobalTeamFilter(r['ทีมงาน'], '', '', '', formatDateDisplay(r['ประทับเวลา'])));
+      const emps = APP_STATE.rawData.Employee_Master || [];
+      const rows = (APP_STATE.rawData.BBS_SafetyTalk_Log || []).filter(r => {
+        // 1. ดึงรหัสทีมจากหลายชื่อคอลัมน์ที่อาจมีในชีทจริง (รวมถึง Team CM/OFC/B2B/PM)
+        let teamCode = String(getCol(r, 'ทีมงาน', 'Team', 'Team_Code', 'รหัสทีม', 'Team CM', 'Team OFC', 'Team B2B', 'Team PM', 'Team Rigger', 'Team Special') || '').trim();
+        const participant = String(getCol(r, 'ชื่อ-สกุล ผู้เข้าร่วม', 'Name-Surname', 'Name', 'ชื่อ-สกุล', 'ผู้เข้าร่วม', 'พนักงาน') || '').trim();
+        const tsRaw = getCol(r, 'ประทับเวลา', 'Timestamp', 'Date', 'วันที่', 'วันที่ทำแบบทดสอบ');
+        const ts = formatDateDisplay(tsRaw);
+
+        // 2. หากในแถวไม่มีรหัสทีม แต่มีชื่อผู้เข้าร่วม ให้ลองค้นหาทีมจาก Employee_Master
+        if (!teamCode && participant) {
+          const foundEmp = emps.find(e => String(getCol(e, 'Name-Surname', 'Name')).trim() === participant);
+          if (foundEmp) teamCode = String(getCol(foundEmp, 'Team', 'Team_Code') || '').trim();
+        }
+
+        // 3. ส่งค่าเข้าตัวกรองกลาง
+        const teamType = String(getCol(r, 'Team Type', 'Team_Type', 'ประเภททีม') || '').trim();
+        return matchGlobalTeamFilter(teamCode, teamType, '', '', ts);
+      });
       if (rows.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">ไม่พบผลการทำ Safety Quiz &amp; Talk ตามตัวกรองที่เลือก</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => {
-        const resultText = r['Result'] || r['ผลการประเมิน'] || 'ผ่านเกณฑ์';
+        const ts = formatDateDisplay(getCol(r, 'ประทับเวลา', 'Timestamp', 'Date', 'วันที่', 'วันที่ทำแบบทดสอบ'));
+        let teamCode = String(getCol(r, 'ทีมงาน', 'Team', 'Team_Code', 'รหัสทีม', 'Team CM', 'Team OFC', 'Team B2B', 'Team PM', 'Team Rigger', 'Team Special') || '').trim();
+        const participant = String(getCol(r, 'ชื่อ-สกุล ผู้เข้าร่วม', 'Name-Surname', 'Name', 'ชื่อ-สกุล', 'ผู้เข้าร่วม', 'พนักงาน') || '-').trim();
+        if (!teamCode && participant !== '-') {
+          const foundEmp = emps.find(e => String(getCol(e, 'Name-Surname', 'Name')).trim() === participant);
+          if (foundEmp) teamCode = String(getCol(foundEmp, 'Team', 'Team_Code') || '').trim();
+        }
+        const topic = getCol(r, 'เรื่อง', 'Topic', 'Title', 'หัวข้อ', 'หัวข้ออบรม', 'หัวข้อ Safety Talk') || '-';
+        const score = getCol(r, 'คะแนน', 'Score', 'คะแนนที่ได้') || '-';
+        const resultText = getCol(r, 'Result', 'ผลการประเมิน', 'Status', 'สถานะ') || 'ผ่านเกณฑ์';
         const isPass = !String(resultText).includes('ไม่ผ่าน');
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 whitespace-nowrap">${formatDateDisplay(r['ประทับเวลา'])}</td>
-            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${r['ทีมงาน'] || '-'}</td>
-            <td class="py-3 px-4 font-medium">${r['ชื่อ-สกุล ผู้เข้าร่วม'] || '-'}</td>
-            <td class="py-3 px-4">${r['เรื่อง'] || '-'}</td>
-            <td class="py-3 px-4 text-center font-bold whitespace-nowrap">${r['คะแนน'] || '-'}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${ts}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${teamCode || '-'}</td>
+            <td class="py-3 px-4 font-medium">${participant}</td>
+            <td class="py-3 px-4">${topic}</td>
+            <td class="py-3 px-4 text-center font-bold whitespace-nowrap">${score}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPass ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
                 ${resultText}
