@@ -401,7 +401,7 @@
               <span id="msLabel-location" class="truncate">จังหวัด/พื้นที่: ทั้งหมด</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
             </button>
-            <div id="msDropdown-location" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute left-0 mt-1.5 w-56 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
+            <div id="msDropdown-location" onclick="event.stopPropagation()" class="ms-dropdown hidden absolute right-0 sm:left-0 mt-1.5 w-56 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1.5 text-xs">
               <div class="flex items-center justify-between pb-1 border-b border-slate-100 text-[11px]">
                 <span class="font-bold text-slate-600">เลือกพื้นที่ (ต่อเนื่อง)</span>
                 <button type="button" onclick="clearSingleMultiFilter('location')" class="text-blue-600 hover:underline font-semibold">ทั้งหมด</button>
@@ -3085,14 +3085,59 @@ function doPost(e) {
     function matchDateFilter(dateStr) {
       const f = APP_STATE.filters;
       if ((!f.year || f.year.length === 0) && (!f.month || f.month.length === 0)) return true;
-      if (!dateStr) return true;
+      if (!dateStr) return false;
       const s = String(dateStr).trim();
-      const ymMatch = s.match(/(\d{4})-(\d{2})/);
-      if (!ymMatch) return true;
-      const y = ymMatch[1];
-      const m = ymMatch[2];
+      let y = '';
+      let m = '';
+
+      // 1. รูปแบบ YYYY-MM-DD หรือ ISO String (2026-12-15T...)
+      const isoMatch = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoMatch) {
+        y = isoMatch[1];
+        m = isoMatch[2].padStart(2, '0');
+      } else {
+        // 2. รูปแบบ DD/MM/YYYY หรือ DD-MM-YYYY (รองรับทั้ง ค.ศ. และ พ.ศ.)
+        const dmyMatch = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (dmyMatch) {
+          m = dmyMatch[2].padStart(2, '0');
+          y = dmyMatch[3];
+        } else {
+          // 3. ลองแปลงผ่าน Date object
+          const parsed = new Date(s);
+          if (!isNaN(parsed.getTime())) {
+            y = String(parsed.getFullYear());
+            m = String(parsed.getMonth() + 1).padStart(2, '0');
+          } else {
+            return true;
+          }
+        }
+      }
+
+      // แปลงปี พ.ศ. เป็น ค.ศ. อัตโนมัติเพื่อให้ตรงกับตัวกรอง
+      if (Number(y) > 2400) {
+        y = String(Number(y) - 543);
+      }
+
       if (f.year.length > 0 && !f.year.includes(y)) return false;
       if (f.month.length > 0 && !f.month.includes(m)) return false;
+      return true;
+    }
+
+    function matchGlobalTeamFilter(teamCode, teamType, workLoc, zone, recordDate = '') {
+      const f = APP_STATE.filters;
+
+      if (recordDate && !matchDateFilter(recordDate)) return false;
+
+      const cleanCode = String(teamCode || '').trim();
+      const teamInfo = (APP_STATE.rawData.Team_Master || []).find(t => String(getCol(t, 'Team', 'Team_Code')).trim() === cleanCode) || {};
+      const effLoc = String(workLoc || getCol(teamInfo, 'Work Location', 'Work_Location') || '').trim();
+      const effZone = String(zone || getCol(teamInfo, 'Zone') || '').trim();
+      const effType = String(teamType || getCol(teamInfo, 'Team Type', 'Team_Type') || '').trim().toUpperCase();
+
+      if (f.location.length > 0 && (!effLoc || !f.location.includes(effLoc))) return false;
+      if (f.zone.length > 0 && (!effZone || !f.zone.includes(effZone))) return false;
+      if (f.teamType.length > 0 && (!effType || !f.teamType.includes(effType))) return false;
+      if (f.teamCode.length > 0 && (!cleanCode || !f.teamCode.includes(cleanCode))) return false;
       return true;
     }
 
@@ -3794,9 +3839,9 @@ function doPost(e) {
     function renderDailyLogTable() {
       const tbody = document.getElementById('dailyLogTableBody');
       if (!tbody) return;
-      const logs = (APP_STATE.rawData.Daily_Safety_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
+      const logs = (APP_STATE.rawData.Daily_Safety_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type, '', '', r.Inspect_Date));
       if (logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-4 px-4 text-center text-slate-400">ยังไม่มีรายการบันทึกใหม่ในรอบนี้</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-4 px-4 text-center text-slate-400">ไม่พบรายการตรวจความปลอดภัยรายวันตามตัวกรองที่เลือก</td></tr>';
         return;
       }
       tbody.innerHTML = logs.slice(0, 20).map(r => `
@@ -4002,9 +4047,9 @@ function doPost(e) {
     function renderVehicleLogTable() {
       const tbody = document.getElementById('vehicleLogTableBody');
       if (!tbody) return;
-      const rows = (APP_STATE.rawData.Vehicle_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
+      const rows = (APP_STATE.rawData.Vehicle_Inspection_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type, '', '', r.Inspect_Date));
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-4 px-4 text-center text-slate-400">ยังไม่มีประวัติการตรวจสภาพรถในรอบนี้</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-4 px-4 text-center text-slate-400">ไม่พบประวัติการตรวจสภาพรถตามตัวกรองที่เลือก</td></tr>';
         return;
       }
       tbody.innerHTML = rows.slice(0, 20).map(r => `
@@ -4042,6 +4087,10 @@ function doPost(e) {
         const ts = formatDateDisplay(r['ประทับเวลา']);
         return matchGlobalTeamFilter(teamCode, '', '', '', ts);
       });
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">ไม่พบรายการตรวจเช็กอุปกรณ์ตามตัวกรองที่เลือก</td></tr>';
+        return;
+      }
       tbody.innerHTML = rows.map((r, idx) => {
         const teamCode = r['Team CM'] || r['Team OFC'] || r['Team B2B'] || r['Team PM'] || 'PS-TEAM';
         const inspector = r['ชื่อ-สกุล หัวหน้าทีม / ผู้ตรวจสอบ'] || '-';
@@ -4081,304 +4130,8 @@ function doPost(e) {
       const tbody = document.getElementById('quizTableBody');
       if (!tbody) return;
       const rows = (APP_STATE.rawData.BBS_SafetyTalk_Log || []).filter(r => matchGlobalTeamFilter(r['ทีมงาน'], '', '', '', formatDateDisplay(r['ประทับเวลา'])));
-      tbody.innerHTML = rows.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4 whitespace-nowrap">${r['ประทับเวลา'] || '-'}</td>
-          <td class="py-3 px-4 font-bold whitespace-nowrap">${r['ทีมงาน'] || '-'}</td>
-          <td class="py-3 px-4">${r['ชื่อ-สกุล ผู้เข้าร่วม'] || '-'}</td>
-          <td class="py-3 px-4">${r['เรื่อง'] || '-'}</td>
-          <td class="py-3 px-4 text-center font-bold text-blue-700 whitespace-nowrap">${r['คะแนน'] || '-'}</td>
-          <td class="py-3 px-4 text-center whitespace-nowrap">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold whitespace-nowrap">${r.Result || 'ผ่านเกณฑ์'}</span>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    // ==================== C1, C2, A1, A2 & A3: ฟังก์ชันของหมวด CHECK & ACT ====================
-    function initCheckActModules() {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      if (document.getElementById('incDateInput') && !document.getElementById('incDateInput').value) {
-        document.getElementById('incDateInput').value = todayStr;
-      }
-      if (document.getElementById('taskDueDateInput') && !document.getElementById('taskDueDateInput').value) {
-        document.getElementById('taskDueDateInput').value = todayStr;
-      }
-
-      const teams = APP_STATE.rawData.Team_Master || [];
-      const optionsHtml = '<option value="">-- เลือกทีมงาน --</option>' +
-        teams.map(t => {
-          const code = getCol(t, 'Team', 'Team_Code');
-          const type = getCol(t, 'Team Type', 'Team_Type');
-          const loc = getCol(t, 'Work Location', 'Work_Location');
-          const zone = getCol(t, 'Zone');
-          return `<option value="${code}" data-type="${type}" data-loc="${loc}" data-zone="${zone}">${code} (${type})</option>`;
-        }).join('');
-
-      ['auditTeamSelect', 'incTeamSelect', 'taskTeamSelect'].forEach(selId => {
-        const el = document.getElementById(selId);
-        if (el) el.innerHTML = optionsHtml;
-      });
-
-      renderAuditChecklists();
-      renderAuditTable();
-      renderIncidentTable();
-      renderCapaTable();
-      renderTasksTable();
-      renderManagementReview();
-    }
-
-    function updateAuditLinkedJsa() {
-      const teamSel = document.getElementById('auditTeamSelect');
-      const box = document.getElementById('auditLinkedJsaContent');
-      if (!teamSel || !box) return;
-      const opt = teamSel.options[teamSel.selectedIndex];
-      const teamType = String(opt?.dataset?.type || '').toUpperCase();
-      if (!teamType) {
-        box.textContent = 'เลือกทีมงานที่สุ่มตรวจเพื่อแสดงจุดเสี่ยงและมาตรการควบคุมบังคับ';
-        return;
-      }
-      const matched = (APP_STATE.rawData.App_JSA_HIRA || []).filter(j => {
-        const wg = String(j.Work_Group_6 || '').toUpperCase();
-        return wg.includes(teamType) || (teamType === 'NOD' && wg.includes('CM'));
-      });
-      if (matched.length === 0) {
-        box.textContent = `กลุ่มงาน ${teamType}: ตรวจสอบการสวม PPE กฎพิทักษ์ชีวิต 10 ข้อ การกั้นเขตพื้นที่ และความพร้อมของยานพาหนะ`;
-      } else {
-        box.innerHTML = matched.map(m =>
-          `• <strong>${m.Activity_Name}:</strong> ${m.Control_Measures} <span class="font-semibold text-amber-800">(${m.Life_Saving_Rule_Ref})</span>`
-        ).join('<br/>');
-      }
-    }
-
-    function toggleAuditVehicleSection() {
-      const isChecked = document.getElementById('auditIncludeVehicleChk')?.checked;
-      const grid = document.getElementById('auditVehicleChecklistGrid');
-      if (grid) grid.classList.toggle('hidden', !isChecked);
-      recalcAuditScore();
-    }
-
-    function renderAuditChecklists() {
-      const dailyGrid = document.getElementById('auditDailyChecklistGrid');
-      const vehGrid = document.getElementById('auditVehicleChecklistGrid');
-      const mode = document.getElementById('auditModeSelect')?.value || 'ONSITE_RANDOM';
-      const client = document.getElementById('auditClientSelect')?.value || 'ALL';
-
-      if (dailyGrid) {
-        dailyGrid.innerHTML = DAILY_CATEGORIES.map(c => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/80 flex flex-col justify-between gap-2">
-            <div>
-              <p class="font-bold text-slate-900">${c.label}</p>
-              <p class="text-[11px] text-slate-500">${c.desc}</p>
-            </div>
-            <select id="aud_dchk_${c.key}" onchange="recalcAuditScore()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-xs">
-              <option value="PASS">✅ ผ่านเกณฑ์ (PASS)</option>
-              <option value="N/A">➖ ไม่เกี่ยวข้องกับงานนี้ (N/A)</option>
-              <option value="FAIL">❌ ไม่ผ่านเกณฑ์ (FAIL - เปิด CAPA)</option>
-            </select>
-          </div>
-        `).join('');
-      }
-
-      if (vehGrid) {
-        const activeVehItems = VEHICLE_ITEMS.filter(item => {
-          const modeOk = item.modes.includes(mode);
-          const clientOk = item.clients.includes('ALL') || item.clients.includes(client);
-          return modeOk && clientOk;
-        });
-
-        vehGrid.innerHTML = VEHICLE_ITEMS.map(item => {
-          const isRequired = activeVehItems.some(a => a.id === item.id);
-          return `
-            <div class="p-2.5 rounded-xl border ${isRequired ? 'border-slate-200 bg-slate-50' : 'border-slate-100 bg-slate-50/40 opacity-60'} flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <span class="font-mono font-bold text-amber-700 text-[11px]">${item.id}</span>
-                <p class="font-medium text-slate-800 truncate">${item.name}</p>
-              </div>
-              <select id="aud_vchk_${item.id}" onchange="recalcAuditScore()" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold shrink-0">
-                <option value="${isRequired ? 'PASS' : 'N/A'}" selected>${isRequired ? 'ผ่าน' : 'N/A'}</option>
-                <option value="FAIL">ชำรุด/ไม่ผ่าน</option>
-                <option value="N/A">N/A</option>
-              </select>
-            </div>
-          `;
-        }).join('');
-      }
-
-      recalcAuditScore();
-    }
-
-    function recalcAuditScore() {
-      let total = 0;
-      let pass = 0;
-      let fail = 0;
-      const failedLabels = [];
-
-      DAILY_CATEGORIES.forEach(c => {
-        const val = document.getElementById('aud_dchk_' + c.key)?.value || 'N/A';
-        if (val !== 'N/A') {
-          total++;
-          if (val === 'PASS') pass++;
-          if (val === 'FAIL') { fail++; failedLabels.push(c.label); }
-        }
-      });
-
-      const includeVeh = document.getElementById('auditIncludeVehicleChk')?.checked;
-      if (includeVeh) {
-        VEHICLE_ITEMS.forEach(item => {
-          const val = document.getElementById('aud_vchk_' + item.id)?.value || 'N/A';
-          if (val !== 'N/A') {
-            total++;
-            if (val === 'PASS') pass++;
-            if (val === 'FAIL') { fail++; failedLabels.push(`${item.id}: ${item.name}`); }
-          }
-        });
-      }
-
-      const pct = total > 0 ? Math.round((pass / total) * 100) : 100;
-      const badge = document.getElementById('auditLiveScoreBadge');
-      const levelSel = document.getElementById('auditFindingLevelSelect');
-
-      if (badge) {
-        badge.className = fail > 0
-          ? 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold'
-          : 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
-        badge.textContent = `คะแนนประเมินรวม: ${pct}% (${fail > 0 ? 'พบไม่ผ่าน ' + fail + ' ข้อ' : 'Compliant'})`;
-      }
-
-      if (levelSel) {
-        if (fail >= 3) levelSel.value = '001-Critical';
-        else if (fail >= 1) levelSel.value = '002-Major';
-        else levelSel.value = 'Compliant';
-      }
-
-      return { pct, fail, failedLabels };
-    }
-
-    async function submitSafetyAudit() {
-      const teamSel = document.getElementById('auditTeamSelect');
-      const teamCode = teamSel.value;
-      if (!teamCode) {
-        showToast('กรุณาเลือกทีมงานที่สุ่มตรวจก่อนบันทึกครับ');
-        return;
-      }
-
-      const { pct, fail, failedLabels } = recalcAuditScore();
-      let summary = document.getElementById('auditSummaryInput').value.trim();
-      if (!summary) {
-        summary = fail > 0
-          ? `สุ่มตรวจพบข้อไม่ผ่านเกณฑ์ ${fail} รายการ: ${failedLabels.join(', ')}`
-          : `สุ่มตรวจหน้างานและยานพาหนะ ผ่านเกณฑ์มาตรฐานครบถ้วน (${pct}%)`;
-      }
-
-      const opt = teamSel.options[teamSel.selectedIndex];
-      const findingLevel = document.getElementById('auditFindingLevelSelect').value;
-      const needCapa = findingLevel !== 'Compliant' || fail > 0;
-      const gps = document.getElementById('auditGpsInput').value.trim();
-      const plate = document.getElementById('auditPlateInput')?.value.trim() || '';
-
-      const checklistDetail = {};
-      DAILY_CATEGORIES.forEach(c => {
-        checklistDetail[c.key] = document.getElementById('aud_dchk_' + c.key)?.value || 'N/A';
-      });
-      const includeVeh = document.getElementById('auditIncludeVehicleChk')?.checked;
-      if (includeVeh) {
-        VEHICLE_ITEMS.forEach(item => {
-          checklistDetail[item.id] = document.getElementById('aud_vchk_' + item.id)?.value || 'N/A';
-        });
-      }
-
-      const record = {
-        Audit_ID: 'AUD-' + Date.now(),
-        Audit_Date: new Date().toISOString().slice(0, 10),
-        Audit_Mode: document.getElementById('auditModeSelect').value,
-        Work_Location: opt?.dataset?.loc || '',
-        Zone: opt?.dataset?.zone || '',
-        Team_Type: opt?.dataset?.type || '',
-        Team_Code: teamCode,
-        License_Plate: plate,
-        Client_Project: document.getElementById('auditClientSelect').value,
-        Auditor_Name: 'นาย ณัฐพล แก้วกันทา',
-        GPS_Location: gps,
-        Google_Maps_Link: gps ? `https://maps.google.com/?q=${gps.replace(/\s+/g, '')}` : '',
-        Score_Percent: pct,
-        Finding_Level: findingLevel,
-        Summary_Finding: summary,
-        Checklist_JSON: JSON.stringify(checklistDetail),
-        Photo_Link_Evidence: document.getElementById('auditPhotoInput').value.trim(),
-        CAPA_Required: needCapa ? 'TRUE' : 'FALSE',
-        CAPA_Status: needCapa ? 'OPEN' : 'NONE'
-      };
-
-      APP_STATE.rawData.App_Safety_Audit_Log = APP_STATE.rawData.App_Safety_Audit_Log || [];
-      APP_STATE.rawData.App_Safety_Audit_Log.unshift(record);
-      renderAuditTable();
-      await postRecordToSheet('App_Safety_Audit_Log', record);
-
-      if (needCapa) {
-        const capaRec = {
-          CAPA_ID: 'CAPA-' + Date.now(),
-          Created_Date: record.Audit_Date,
-          Source_Module: 'จป. Random Audit (' + record.Audit_Mode + ')',
-          Source_Ref_ID: record.Audit_ID,
-          Team_Code: teamCode,
-          Team_Type: record.Team_Type,
-          Finding_Detail: summary,
-          Finding_Level: findingLevel,
-          Status: 'Open'
-        };
-        APP_STATE.rawData.App_CAPA = APP_STATE.rawData.App_CAPA || [];
-        APP_STATE.rawData.App_CAPA.unshift(capaRec);
-        renderCapaTable();
-        await postRecordToSheet('App_CAPA', capaRec);
-      }
-      renderDashboard();
-    }
-
-    function editAuditLog(auditId) {
-      const r = (APP_STATE.rawData.App_Safety_Audit_Log || []).find(item => item.Audit_ID === auditId);
-      if (!r) return;
-      document.getElementById('auditModeSelect').value = r.Audit_Mode || 'ONSITE_RANDOM';
-      renderAuditChecklists();
-      document.getElementById('auditTeamSelect').value = r.Team_Code || '';
-      updateAuditLinkedJsa();
-      document.getElementById('auditClientSelect').value = r.Client_Project || 'BBTEC';
-      if (document.getElementById('auditPlateInput')) document.getElementById('auditPlateInput').value = r.License_Plate || '';
-      document.getElementById('auditFindingLevelSelect').value = r.Finding_Level || 'Compliant';
-      document.getElementById('auditGpsInput').value = r.GPS_Location || '';
-      document.getElementById('auditSummaryInput').value = r.Summary_Finding || '';
-      document.getElementById('auditPhotoInput').value = r.Photo_Link_Evidence || '';
-      document.getElementById('auditPhotoPreview').innerHTML = renderPhotoGalleryHtml(r.Photo_Link_Evidence || '', '');
-      if (r.Checklist_JSON) {
-        try {
-          const parsed = JSON.parse(r.Checklist_JSON);
-          Object.keys(parsed).forEach(k => {
-            const dEl = document.getElementById('aud_dchk_' + k);
-            if (dEl) dEl.value = parsed[k];
-            const vEl = document.getElementById('aud_vchk_' + k);
-            if (vEl) vEl.value = parsed[k];
-          });
-          recalcAuditScore();
-        } catch (e) {}
-      }
-      deleteAuditLog(auditId, true);
-      showToast('✏️ ดึงรายการสุ่มตรวจขึ้นฟอร์มแล้ว แก้ไขเสร็จกดบันทึกใหม่ได้เลยครับ');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    async function deleteAuditLog(auditId, silent = false) {
-      APP_STATE.rawData.App_Safety_Audit_Log = (APP_STATE.rawData.App_Safety_Audit_Log || []).filter(r => r.Audit_ID !== auditId);
-      renderAuditTable();
-      renderDashboard();
-      if (!silent) await mutateSheetRecord('delete', 'App_Safety_Audit_Log', {}, auditId);
-    }
-
-    function renderAuditTable() {
-      const tbody = document.getElementById('auditLogTableBody');
-      if (!tbody) return;
-      const rows = (APP_STATE.rawData.App_Safety_Audit_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-4 px-4 text-center text-slate-400">ยังไม่มีรายการบันทึกการสุ่มตรวจ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">ไม่พบผลการทำ Safety Quiz &amp; Talk ตามตัวกรองที่เลือก</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => `
@@ -4403,12 +4156,12 @@ function doPost(e) {
         </tr>
       `).join('');
     }
-
-    async function submitIncidentReport() {
-      const teamSel = document.getElementById('incTeamSelect');
-      const teamCode = teamSel.value;
-      if (!teamCode) {
-        showToast('กรุณาเลือกทีมงานที่เกี่ยวข้องก่อนบันทึกครับ');
+    function renderAuditTable() {
+      const tbody = document.getElementById('auditLogTableBody');
+      if (!tbody) return;
+      const rows = (APP_STATE.rawData.App_Safety_Audit_Log || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type, r.Work_Location, r.Zone, r.Audit_Date));
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-4 px-4 text-center text-slate-400">ไม่พบรายการสุ่มตรวจตามตัวกรองที่เลือก</td></tr>';
         return;
       }
       const opt = teamSel.options[teamSel.selectedIndex];
@@ -4481,9 +4234,9 @@ function doPost(e) {
     function renderIncidentTable() {
       const tbody = document.getElementById('incidentTableBody');
       if (!tbody) return;
-      const rows = (APP_STATE.rawData.App_Incidents || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type));
+      const rows = (APP_STATE.rawData.App_Incidents || []).filter(r => matchGlobalTeamFilter(r.Team_Code, r.Team_Type, r.Work_Location, r.Zone, r.Incident_Date));
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-4 px-4 text-center text-slate-400">ยังไม่มีรายงานอุบัติเหตุ / Near Miss (Zero Accident)</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-4 px-4 text-center text-slate-400">ไม่พบรายงานอุบัติเหตุ / Near Miss ตามตัวกรองที่เลือก</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => `
@@ -4595,7 +4348,7 @@ function doPost(e) {
     function renderTasksTable() {
       const tbody = document.getElementById('tasksTableBody');
       if (!tbody) return;
-      const rows = (APP_STATE.rawData.App_Safety_Tasks || []).filter(t => matchGlobalTeamFilter(t.Team_Code, t.Team_Type));
+      const rows = (APP_STATE.rawData.App_Safety_Tasks || []).filter(t => matchGlobalTeamFilter(t.Team_Code, t.Team_Type, t.Work_Location, t.Zone, t.Assigned_Date));
       const badge = document.getElementById('tasksSummaryBadge');
       if (badge) badge.textContent = `ทั้งหมด ${rows.length} งาน`;
 
@@ -4651,7 +4404,7 @@ function doPost(e) {
     function renderCapaTable() {
       const tbody = document.getElementById('capaTableBody');
       if (!tbody) return;
-      const rows = (APP_STATE.rawData.App_CAPA || []).filter(c => matchGlobalTeamFilter(c.Team_Code, c.Team_Type));
+      const rows = (APP_STATE.rawData.App_CAPA || []).filter(c => matchGlobalTeamFilter(c.Team_Code, c.Team_Type, '', '', c.Created_Date));
       const openCount = rows.filter(c => String(c.Status).toLowerCase() !== 'closed').length;
       const badge = document.getElementById('capaSummaryBadge');
       if (badge) badge.textContent = `ค้างดำเนินการ (Open): ${openCount} รายการ`;
